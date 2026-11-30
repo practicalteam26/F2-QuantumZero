@@ -1155,13 +1155,25 @@
         });
         setTimeout(() => { cleanupAlMunadilUI(); attachContextFilter(); }, 300);
     }
-
     // ================= 10. المزامنة السحابية الشاملة =================
+    window.MED26_DELETED_IDS = new Set();
+
+    function applyDeletedIdsInPlace(delList) {
+        const arr = Array.isArray(delList) ? delList.map(Number).filter(n => !isNaN(n)) : [];
+        window.MED26_DELETED_IDS = new Set(arr);
+        if (!arr.length) return;
+        const qArr = getQuestionsArray();
+        for (let i = qArr.length - 1; i >= 0; i--) {
+            if (window.MED26_DELETED_IDS.has(Number(qArr[i]?.id))) qArr.splice(i, 1);
+        }
+    }
+
     function mergeDynamicStationsInPlace(list) {
         if (!Array.isArray(list) || !list.length) return;
         const qArr = getQuestionsArray();
         list.forEach(st => {
             if (!st || !st.id) return;
+            if (window.MED26_DELETED_IDS.has(Number(st.id))) return;
             const idx = qArr.findIndex(q => q.id === st.id);
             if (idx !== -1) qArr[idx] = st;
             else qArr.push(st);
@@ -1324,6 +1336,7 @@
         if (_cloudSyncStarted) return;
         _cloudSyncStarted = true;
 
+        try { applyDeletedIdsInPlace(JSON.parse(localStorage.getItem('med26_deleted_ids') || '[]')); } catch (e) {}
         try { mergeDynamicStationsInPlace(JSON.parse(localStorage.getItem('med26_dynamic_stations') || '[]')); } catch (e) {}
         try {
             const localSet = JSON.parse(localStorage.getItem('med26_site_settings_cache') || 'null');
@@ -1347,20 +1360,27 @@
 
             if (!needStations && !needSubjects && !needSettings) return;
 
-            const [stRes, subRes, setRes] = await Promise.all([
+            const [stRes, delRes, subRes, setRes] = await Promise.all([
                 needStations ? fetch(`${FB_URL}/content/stations.json?t=${Date.now()}`, { cache: 'no-store' }) : Promise.resolve(null),
+                needStations ? fetch(`${FB_URL}/content/deletedIds.json?t=${Date.now()}`, { cache: 'no-store' }) : Promise.resolve(null),
                 needSubjects ? fetch(`${FB_URL}/content/subjects.json?t=${Date.now()}`, { cache: 'no-store' }) : Promise.resolve(null),
                 needSettings ? fetch(`${FB_URL}/settings.json?t=${Date.now()}`, { cache: 'no-store' }) : Promise.resolve(null)
             ]);
 
             let shouldRefreshUI = false;
+            if (delRes && delRes.ok) {
+                const cloudDel = await delRes.json();
+                const delArr = Array.isArray(cloudDel) ? cloudDel : [];
+                localStorage.setItem('med26_deleted_ids', JSON.stringify(delArr));
+                applyDeletedIdsInPlace(delArr);
+                shouldRefreshUI = true;
+            }
             if (stRes && stRes.ok) {
                 const cloudDyn = await stRes.json();
-                if (Array.isArray(cloudDyn)) {
-                    localStorage.setItem('med26_dynamic_stations', JSON.stringify(cloudDyn));
-                    mergeDynamicStationsInPlace(cloudDyn);
-                    shouldRefreshUI = true;
-                }
+                const dynArr = Array.isArray(cloudDyn) ? cloudDyn : [];
+                localStorage.setItem('med26_dynamic_stations', JSON.stringify(dynArr));
+                mergeDynamicStationsInPlace(dynArr);
+                shouldRefreshUI = true;
                 if (hasVer) localStorage.setItem('med26_ver_stations', String(cloudVer.stations || 0));
             }
             if (subRes && subRes.ok) {
