@@ -281,6 +281,7 @@
         ['إخفاء المادة واللاب', 'إخفاء المادة والمحاضرة'],
         ['قسم التدريبات العملية', 'قسم التدريبات النظرية'],
         ['التدريبات العملية', 'التدريبات النظرية'],
+        ['تدريب عملي', 'تدريب نظري'],
         ['أسطورة الـ OSPE', 'أسطورة النظري'],
         ['وحش العملي', 'وحش النظري'],
         ['بصمة "المناضل" السريعة', 'ربط "المناضل" السريع'],
@@ -1449,6 +1450,12 @@
                 else { yrEl.classList.remove('hidden'); yrEl.innerText = /^\d{4}$/.test(rawLabel) ? ('دفعة ' + rawLabel) : rawLabel; }
             }
 
+            const compTagEl = document.getElementById('q-compilation-tag');
+            if (compTagEl) {
+                const isComp = (q.category || 'compilation') === 'compilation';
+                compTagEl.innerText = isComp ? '📌 تجميعات سابقة موثقة' : (IS_THEORY ? '🧪 تدريب نظري' : '🧪 تدريب عملي');
+            }
+
             const aiBtn = document.getElementById('ai-floating-btn');
             if (aiBtn) aiBtn.classList.remove('hidden');
 
@@ -1473,19 +1480,64 @@
                 alert(IS_THEORY ? '📖 لا توجد أسئلة نظري منشورة بعد — سيضيفها فريق التجميعات قريباً!' : 'لا توجد محطات مطابقة حالياً.');
                 return;
             }
-            if (opts.category === 'practice') {
-                const matches = trackQs.filter(q => q.category === 'practice' && (!opts.subject || String(q.subject || '').trim().toLowerCase() === String(opts.subject).trim().toLowerCase()) && (!opts.lab || String(q.lab || '').trim().toLowerCase().includes(String(opts.lab).trim().toLowerCase())));
+            if (opts.category === 'practice' || opts.category === 'compilation') {
+                const wantCat = opts.category;
+                const subLow = opts.subject ? String(opts.subject).trim().toLowerCase() : '';
+                const labLow = opts.lab ? String(opts.lab).trim().toLowerCase() : '';
+                const matches = trackQs.filter(q => {
+                    const qCat = String(q.category || 'compilation').trim().toLowerCase();
+                    if (qCat !== wantCat) return false;
+                    if (subLow && String(q.subject || '').trim().toLowerCase() !== subLow) return false;
+                    if (labLow && !String(q.lab || '').trim().toLowerCase().includes(labLow)) return false;
+                    if (opts.year && String(q.year || '') !== String(opts.year)) return false;
+                    if (opts.highYield && !q.highYield) return false;
+                    return true;
+                });
+
                 if (matches.length > 0) {
-                    clearInterval(timerInterval); isExamSimulator = false; isBlitzMode = false; sessionResults = {}; sessionStartTime = Date.now();
+                    clearInterval(timerInterval);
+                    if (typeof activeVsOpponent !== 'undefined') activeVsOpponent = null;
+                    if (typeof is1v1CreatorMode !== 'undefined') is1v1CreatorMode = false;
+                    isExamSimulator = false; isBlitzMode = false;
+                    if (typeof activeTimerSeconds !== 'undefined') activeTimerSeconds = opts.timer || 0;
+                    sessionResults = {}; sessionStartTime = Date.now();
+                    if (typeof currentStreak !== 'undefined') currentStreak = 0;
+                    if (typeof maxSessionStreak !== 'undefined') maxSessionStreak = 0;
+                    if (typeof updateStreakUI === 'function') updateStreakUI();
                     currentList = matches; currentIndex = 0;
-                    document.getElementById('trainer-title').innerText = `🧪 تدريبات ${opts.subject || 'شاملة'} (${matches.length} ${IS_THEORY ? 'سؤال' : 'محطة'})`;
-                    switchView('trainer'); renderQuestion(); return;
+                    const unit = IS_THEORY ? 'سؤال' : 'محطة';
+                    const titleEl = document.getElementById('trainer-title');
+                    if (titleEl) {
+                        titleEl.innerText = wantCat === 'practice'
+                            ? `🧪 تدريبات ${opts.subject || 'شاملة'} (${matches.length} ${unit})`
+                            : `📌 تجميعات ${opts.subject || 'شاملة'} فقط (${matches.length} ${unit})`;
+                    }
+                    switchView('trainer');
+                    if (typeof updateVsLiveBanner === 'function') updateVsLiveBanner();
+                    if (typeof playExamStartSound === 'function') playExamStartSound();
+                    renderQuestion();
+                    if (IS_THEORY) setTimeout(applyTheoryVisualAndTerminologyPass, 40);
+                    return;
                 }
+
+                if (wantCat === 'practice') {
+                    const noPracSub = document.getElementById('no-practice-subject');
+                    if (noPracSub) {
+                        const lbl = IS_THEORY ? 'قسم التدريبات النظرية' : 'قسم التدريبات العملية';
+                        noPracSub.innerText = opts.subject ? `${lbl} • ${opts.subject}` : `${lbl} • MED26`;
+                    }
+                    switchView('no-practice');
+                    if (IS_THEORY) setTimeout(applyTheoryVisualAndTerminologyPass, 40);
+                    return;
+                }
+
+                alert(IS_THEORY ? 'لا توجد تجميعات نظري مطابقة لهذا الخيار حالياً.' : 'لا توجد تجميعات مطابقة لهذا الخيار حالياً.');
+                return;
             }
             if (typeof origStartTrain === 'function') {
                 origStartTrain(opts);
                 if (Array.isArray(currentList)) {
-                    const filtered = currentList.filter(window.isQuestionVisibleInTrack);
+                    const filtered = currentList.filter(q => window.isQuestionVisibleInTrack(q) && (!opts.category || opts.category === 'all' || String(q.category || 'compilation').trim().toLowerCase() === String(opts.category).trim().toLowerCase()));
                     if (!filtered.length) {
                         switchView('home');
                         alert(IS_THEORY ? 'لا توجد أسئلة نظري مطابقة لهذا الخيار حالياً.' : 'لا توجد محطات مطابقة لهذا الخيار حالياً.');
