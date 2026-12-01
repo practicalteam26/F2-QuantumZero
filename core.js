@@ -351,6 +351,29 @@ function updateThemeLabelsUI(mode) {
 
 applyThemeMode(localStorage.getItem('med26_theme_mode') || 'dark');
 
+// ================= التحكم في حركة الخلفية المتحركة (إيقاف/تشغيل) =================
+function getBgMotionEnabled() {
+    return localStorage.getItem('med26_bg_motion_v2') !== 'off';
+}
+function updateBgMotionLabelsUI(enabled) {
+    const on = typeof enabled === 'boolean' ? enabled : getBgMotionEnabled();
+    const txt = on ? '⏸️ إيقاف حركة الخلفية' : '✨ تشغيل حركة الخلفية';
+    ['desktop-bg-motion-label', 'mob-bg-motion-label'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerText = txt;
+    });
+}
+function applyBgMotionPref(enabled) {
+    const on = typeof enabled === 'boolean' ? enabled : getBgMotionEnabled();
+    document.body.classList.toggle('no-bg-motion', !on);
+    localStorage.setItem('med26_bg_motion_v2', on ? 'on' : 'off');
+    updateBgMotionLabelsUI(on);
+}
+function toggleBgMotion() {
+    applyBgMotionPref(!getBgMotionEnabled());
+}
+applyBgMotionPref(getBgMotionEnabled());
+
 function formatPomoTime(sec) {
     return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
 }
@@ -464,6 +487,7 @@ function toggleAdhkarDrawer() {
                     <button onclick="printCustomPDF('both');document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between"><span>🖨️ طباعة أخطائي ومفضلتي PDF</span><span>📄</span></button>
                     <button onclick="changeUsernamePrompt();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-amber-300"><span>🔑 اسمي وكود المزامنة</span><span>👤</span></button>
                     <button onclick="toggleTheme();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between"><span id="mob-theme-label">🖤 تبديل المظهر (داكن/AMOLED/فاتح)</span><span>🎨</span></button>
+                    <button onclick="toggleBgMotion();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-sky-300"><span id="mob-bg-motion-label">⏸️ إيقاف حركة الخلفية</span><span>🌌</span></button>
                     <a href="https://t.me/Med26JU_bot" target="_blank" class="w-full text-right px-3 py-2 rounded-xl text-xs font-extrabold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-[var(--gold-bright)] border-t border-[var(--border-color)] pt-2"><span>✈️ بوت الدفعة</span><span dir="ltr">@Med26JU_bot</span></a>
                 </div>
             </div>
@@ -498,6 +522,7 @@ function toggleAdhkarDrawer() {
                             <button onclick="printCustomPDF('both');document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between"><span>🖨️ طباعة أخطائي ومفضلتي PDF</span><span>📄</span></button>
                             <button onclick="changeUsernamePrompt();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-amber-300"><span>🔑 اسمي وكود مزامنة أجهزتي</span><span>👤</span></button>
                             <button onclick="toggleTheme();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between"><span id="desktop-theme-label">🖤 تبديل المظهر (داكن/AMOLED/فاتح)</span><span>🎨</span></button>
+                            <button onclick="toggleBgMotion();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-sky-300"><span id="desktop-bg-motion-label">⏸️ إيقاف حركة الخلفية</span><span>🌌</span></button>
                             <a href="https://t.me/Med26JU_bot" target="_blank" class="w-full text-right px-3 py-2 rounded-xl text-xs font-extrabold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-[var(--gold-bright)] border-t border-[var(--border-color)] pt-2"><span>✈️ بوت الدفعة الرسمي</span><span dir="ltr">@Med26JU_bot</span></a>
                         </div>
                     </div>
@@ -1012,6 +1037,7 @@ function toggleAdhkarDrawer() {
     </footer>`;
 
     updateThemeLabelsUI(localStorage.getItem('med26_theme_mode') || 'dark');
+    updateBgMotionLabelsUI(getBgMotionEnabled());
 })();
 // ================= 2. المؤثرات الصوتية والنطق الطبي =================
 function playToneSequence(freqs, type = 'sine', vol = 0.14, step = 0.08, dur = 0.24) {
@@ -1296,6 +1322,13 @@ function updateStatsUI() {
 }
 function updateSubjectCardsLabColors() { fixTheorySubjectCardTopBorders(); }
 function updateStreakUI() {
+    const sc = document.getElementById('station-card');
+    if (sc) {
+        sc.classList.remove('streak-glow-1', 'streak-glow-2', 'streak-glow-3');
+        if (currentStreak >= 15) sc.classList.add('streak-glow-3');
+        else if (currentStreak >= 10) sc.classList.add('streak-glow-2');
+        else if (currentStreak >= 5) sc.classList.add('streak-glow-1');
+    }
     const b = document.getElementById('streak-badge'), t = document.getElementById('streak-text');
     if (!b || !t) return;
     if (currentStreak >= 3) {
