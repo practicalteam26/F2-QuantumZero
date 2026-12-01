@@ -660,9 +660,64 @@ body.amoled-mode .footer-marquee-wrap {
     .print-station-box { page-break-inside: avoid; border: 2px solid #b88f4d !important; border-radius: 14px; padding: 14px; margin-bottom: 16px; background: #fdfbf7 !important; color: #111 !important; }
 }
 
-/* شريط التنقّل السفلي الثابت داخل شاشة الأسئلة على الجوال فقط */
+/* شريط التنقّل السفلي الثابت داخل شاشة الأسئلة للجوال والآيباد + منع تحرك الصفحة للأسفل عند الضغط على الإجابة */
+html, body, #view-trainer, #view-trainer * {
+    overflow-anchor: none !important;
+}
+
+/* تثبيت شارة السلسلة (Streak) كشريط عائم علوي حتى لا تدفع بطاقة السؤال للأسفل عند ظهورها أو اختفائها */
+#streak-badge {
+    position: fixed !important;
+    top: 10px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    z-index: 75 !important;
+    pointer-events: none !important;
+    white-space: nowrap !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45) !important;
+}
+
 #mobile-trainer-sticky-bar {
-    padding-bottom: max(8px, env(safe-area-inset-bottom));
+    display: none;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+}
+
+@media (max-width: 1279px) {
+    body.in-trainer-view #mobile-trainer-sticky-bar:not(.hidden) {
+        display: flex !important;
+    }
+    body.in-trainer-view {
+        padding-bottom: 92px !important;
+    }
+    body.in-trainer-view #ai-floating-btn,
+    body.in-trainer-view #med26-pomo-widget {
+        bottom: 76px !important;
+    }
+    body.in-trainer-view #smart-mistake-toast {
+        bottom: 78px !important;
+    }
+    #station-card-nav-btns {
+        display: none !important;
+    }
+}
+
+html.is-ipad-or-touch body.in-trainer-view #mobile-trainer-sticky-bar:not(.hidden) {
+    display: flex !important;
+}
+html.is-ipad-or-touch body.in-trainer-view {
+    padding-bottom: 92px !important;
+}
+html.is-ipad-or-touch body.in-trainer-view #ai-floating-btn,
+html.is-ipad-or-touch body.in-trainer-view #med26-pomo-widget {
+    bottom: 76px !important;
+}
+html.is-ipad-or-touch body.in-trainer-view #smart-mistake-toast {
+    bottom: 78px !important;
+}
+html.is-ipad-or-touch #station-card-nav-btns {
+    display: none !important;
 }
 
 /* استجابة الجوال والآيباد + تصغير الأزرار العائمة لتحرير مساحة القراءة */
