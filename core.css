@@ -329,26 +329,62 @@ body[data-track="theory"] #trainer-top-progress-bar {
     transition: opacity 0.18s ease, transform 0.18s ease;
     flex-shrink: 0;
 }
+#mcq-container .mcq-option-btn.mcq-opt-correct,
+#mcq-container .mcq-option-btn.mcq-opt-correct:hover,
+#mcq-container .mcq-option-btn.mcq-opt-correct:active,
+#mcq-container .mcq-option-btn.mcq-opt-correct:focus,
 .mcq-opt-correct {
     background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important;
+    background-color: #059669 !important;
     border-color: #6ee7b7 !important;
     color: #ffffff !important;
     animation: mcqCorrectPulse 0.4s ease-out;
 }
+#mcq-container .mcq-option-btn.mcq-opt-correct *,
+#mcq-container .mcq-option-btn.mcq-opt-correct:hover *,
+#mcq-container .mcq-option-btn.mcq-opt-correct:active * {
+    color: #ffffff !important;
+}
+#mcq-container .mcq-option-btn.mcq-opt-correct .mcq-letter-badge,
+#mcq-container .mcq-option-btn.mcq-opt-correct:hover .mcq-letter-badge,
 .mcq-opt-correct .mcq-letter-badge {
     background: rgba(255, 255, 255, 0.24) !important;
     border-color: rgba(255, 255, 255, 0.55) !important;
     color: #ffffff !important;
 }
+#mcq-container .mcq-option-btn.mcq-opt-wrong,
+#mcq-container .mcq-option-btn.mcq-opt-wrong:hover,
+#mcq-container .mcq-option-btn.mcq-opt-wrong:active,
+#mcq-container .mcq-option-btn.mcq-opt-wrong:focus,
 .mcq-opt-wrong {
     background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%) !important;
+    background-color: #dc2626 !important;
     border-color: #fca5a5 !important;
     color: #ffffff !important;
 }
+#mcq-container .mcq-option-btn.mcq-opt-wrong *,
+#mcq-container .mcq-option-btn.mcq-opt-wrong:hover *,
+#mcq-container .mcq-option-btn.mcq-opt-wrong:active * {
+    color: #ffffff !important;
+}
+#mcq-container .mcq-option-btn.mcq-opt-wrong .mcq-letter-badge,
+#mcq-container .mcq-option-btn.mcq-opt-wrong:hover .mcq-letter-badge,
 .mcq-opt-wrong .mcq-letter-badge {
     background: rgba(255, 255, 255, 0.22) !important;
     border-color: rgba(255, 255, 255, 0.5) !important;
     color: #ffffff !important;
+}
+/* منع بقاء تأثير اللمس/التمرير عالقاً على الخيارات المعطلة أو على الجوال والآيباد */
+#mcq-container .mcq-option-btn:disabled:not(.mcq-opt-correct):not(.mcq-opt-wrong):hover,
+#mcq-container .mcq-option-btn:disabled:not(.mcq-opt-correct):not(.mcq-opt-wrong):active {
+    background: var(--bg-secondary) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-main) !important;
+}
+#mcq-container .mcq-option-btn:disabled:not(.mcq-opt-correct):not(.mcq-opt-wrong):hover .mcq-letter-badge {
+    background: rgba(207, 169, 107, 0.14) !important;
+    border-color: var(--border-color) !important;
+    color: var(--gold-bright) !important;
 }
 .mcq-opt-correct .mcq-status-icon,
 .mcq-opt-wrong .mcq-status-icon {
