@@ -68,6 +68,42 @@
         return String(str || '').toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g, '_').replace(/^_+|_+$/g, '') || 'item';
     }
 
+    // أيقونات SVG موحّدة ومصغّرة لكل مادة طبية
+    window.getMed26SubjectIconSvg = function(subjectName, size = 20) {
+        const key = String(subjectName || '').trim().toLowerCase();
+        const s = Number(size) || 20;
+        let inner = '';
+        if (key.includes('genet')) {
+            // شريط DNA للـ Genetics
+            inner = `<path d="M8 3c0 4 8 4 8 9s-8 5-8 9"/><path d="M16 3c0 4-8 4-8 9s8 5 8 9"/><line x1="9" y1="6" x2="15" y2="6"/><line x1="9.5" y1="12" x2="14.5" y2="12"/><line x1="9" y1="18" x2="15" y2="18"/>`;
+        } else if (key.includes('micro')) {
+            // ميكروب للـ Microbiology
+            inner = `<circle cx="12" cy="12" r="5.2"/><circle cx="10.5" cy="10.8" r="1" fill="currentColor" stroke="none"/><circle cx="13.8" cy="13.2" r="0.9" fill="currentColor" stroke="none"/><line x1="12" y1="3" x2="12" y2="6.8"/><line x1="12" y1="17.2" x2="12" y2="21"/><line x1="3" y1="12" x2="6.8" y2="12"/><line x1="17.2" y1="12" x2="21" y2="12"/><line x1="5.6" y1="5.6" x2="8.3" y2="8.3"/><line x1="15.7" y1="15.7" x2="18.4" y2="18.4"/><line x1="18.4" y1="5.6" x2="15.7" y2="8.3"/><line x1="8.3" y1="15.7" x2="5.6" y2="18.4"/>`;
+        } else if (key.includes('histo')) {
+            // خلية بنواة للـ Histology
+            inner = `<path d="M12 3.5c4.9 0 8.5 3.3 8.5 8.1 0 4.9-3.9 8.9-8.8 8.9-4.7 0-8.2-3.4-8.2-8.2 0-5 3.6-8.8 8.5-8.8z"/><circle cx="11.5" cy="12" r="3.1"/><circle cx="12" cy="11.6" r="1" fill="currentColor" stroke="none"/><circle cx="16.4" cy="9.5" r="0.8" fill="currentColor" stroke="none"/><circle cx="15.8" cy="15.5" r="0.8" fill="currentColor" stroke="none"/>`;
+        } else if (key.includes('pharm')) {
+            // كبسولة للـ Pharmacology
+            inner = `<path d="M10.5 4.5a4.24 4.24 0 0 1 6 6l-6 6a4.24 4.24 0 0 1-6-6l6-6z"/><line x1="7.5" y1="7.5" x2="13.5" y2="13.5"/><line x1="12.2" y1="6.8" x2="14.2" y2="8.8"/>`;
+        } else if (key.includes('patho')) {
+            // مجهر للـ Pathology
+            inner = `<path d="M6 19.5h12"/><path d="M10 19.5v-2.5"/><path d="M14.5 17a5.5 5.5 0 0 0-1-10.9"/><path d="M9.5 4.5l3 1.5-2.5 5-3-1.5 2.5-5z"/><line x1="7" y1="13.5" x2="13" y2="13.5"/>`;
+        } else if (key.includes('bioch')) {
+            // حلقة جزيئية للـ Biochemistry
+            inner = `<polygon points="12,4 18,7.5 18,14.5 12,18 6,14.5 6,7.5"/><line x1="12" y1="4" x2="12" y2="1.8"/><line x1="18" y1="14.5" x2="20.5" y2="16"/><line x1="6" y1="14.5" x2="3.5" y2="16"/><circle cx="12" cy="11" r="2.2"/>`;
+        } else if (key.includes('physio')) {
+            // نبض ECG للـ Physiology
+            inner = `<path d="M2.5 12h4l2.2-6 3.1 12 2.4-7.5 1.8 1.5h5.5"/>`;
+        } else if (key.includes('surg')) {
+            // مشرط/جراحة للـ Surgery
+            inner = `<path d="M14.5 4.5l5 5-8.5 8.5-5.5 1.5 1.5-5.5 7.5-9.5z"/><line x1="12.5" y1="6.5" x2="17.5" y2="11.5"/>`;
+        } else {
+            // أيقونة طبية عامة للمواد الأخرى
+            inner = `<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/>`;
+        }
+        return `<span class="subject-svg-icon" aria-hidden="true"><svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${inner}</svg></span>`;
+    };
+
     // التحقق من أن السؤال يتبع المسار الحالي (عملي أو نظري) وغير مخفي في Draft Mode
     window.isQuestionVisibleInTrack = function(q) {
         if (!q) return false;
@@ -219,7 +255,7 @@
             if (bgStage && bgStage.dataset.practicalArt !== '1') {
                 bgStage.dataset.practicalArt = '1';
                 bgStage.innerHTML = `
-                    <svg class="w-full h-full opacity-25" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+                    <svg class="bg-streaks-svg" xmlns="http://www.w3.org/2000/svg">
                         <defs>
                             <pattern id="practical-streaks" width="90" height="90" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
                                 <line x1="15" y1="0" x2="15" y2="55" stroke="#ebd2a4" stroke-width="4" stroke-linecap="round" opacity="0.45"/>
@@ -317,7 +353,7 @@
         if (bgStage && bgStage.dataset.theoryArt !== '1') {
             bgStage.dataset.theoryArt = '1';
             bgStage.innerHTML = `
-                <svg class="w-full h-full opacity-25" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+                <svg class="bg-streaks-svg" xmlns="http://www.w3.org/2000/svg">
                     <defs>
                         <pattern id="theory-streaks" width="90" height="90" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
                             <line x1="15" y1="0" x2="15" y2="55" stroke="#fb7185" stroke-width="4" stroke-linecap="round" opacity="0.45"/>
@@ -719,7 +755,7 @@
                 return `
                     <label class="flex flex-wrap items-center gap-2 cursor-pointer font-bold text-xs sm:text-sm bg-[var(--bg-card)] p-3 rounded-xl border border-[var(--border-color)]" style="border-top: 3px solid ${subColor};">
                         <input type="checkbox" class="custom-sub-main-cb w-4 h-4" style="accent-color:${accentColor}" value="${subName.replace(/"/g, '&quot;')}" checked>
-                        <span class="font-black" style="color:${subColor}">${subName}</span>
+                        <span class="font-black inline-flex items-center gap-1.5" style="color:${subColor}">${window.getMed26SubjectIconSvg(subName, 16)}<span>${subName}</span></span>
                         <div class="sublabs-container-box w-full mt-2 pt-2 border-t border-slate-700/70 space-y-1 text-right" dir="rtl" onclick="event.stopPropagation()">
                             <div class="text-[11px] font-black text-[var(--gold-bright)] mb-1 flex justify-between items-center">
                                 <span>${IS_THEORY ? '📖' : '🔬'} ${subGroupWord} ${subName} (${subLabs.length}):</span>
@@ -869,7 +905,7 @@
                                 <span class="w-11 h-11 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center text-xl sm:text-2xl font-black shrink-0" style="background: rgba(${rgb}, 0.18); color: ${subColor}; border: 1px solid rgba(${rgb}, 0.45);">${numStr}</span>
                                 <div>
                                     <div class="flex items-center gap-2 flex-wrap">
-                                        <h3 class="text-lg sm:text-2xl font-black tracking-wide">${subName}</h3>
+                                        <h3 class="text-lg sm:text-2xl font-black tracking-wide inline-flex items-center gap-2"><span style="color:${subColor}">${window.getMed26SubjectIconSvg(subName, 22)}</span><span>${subName}</span></h3>
                                         <span class="text-[10px] px-2 py-0.5 rounded-full font-extrabold" style="background: rgba(${rgb}, 0.18); color: ${subColor}; border: 1px solid rgba(${rgb}, 0.45);">${visibleLabs.length} ${subTagWord}</span>
                                     </div>
                                     <p class="text-xs text-[var(--text-muted)]">${subQs.length} ${itemUnit} في البنك</p>
@@ -1436,11 +1472,16 @@
 
             const subCfg = window.MED26_ALL_SUBJECTS.find(s => s.name.trim().toLowerCase() === String(q.subject || '').trim().toLowerCase());
             const subEl = document.getElementById('q-subject');
-            if (subEl && subCfg && subCfg.color) {
-                const rgb = hexToRgbTuple(subCfg.color);
-                subEl.style.background = `rgba(${rgb}, 0.18)`;
-                subEl.style.color = subCfg.color;
-                subEl.style.border = `1px solid rgba(${rgb}, 0.45)`;
+            if (subEl) {
+                subEl.classList.add('inline-flex', 'items-center', 'gap-1.5');
+                const safeQSub = String(q.subject || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                subEl.innerHTML = `${window.getMed26SubjectIconSvg(q.subject, 13)}<span>${safeQSub}</span>`;
+                if (subCfg && subCfg.color) {
+                    const rgb = hexToRgbTuple(subCfg.color);
+                    subEl.style.background = `rgba(${rgb}, 0.18)`;
+                    subEl.style.color = subCfg.color;
+                    subEl.style.border = `1px solid rgba(${rgb}, 0.45)`;
+                }
             }
 
             const yrEl = document.getElementById('q-year');
