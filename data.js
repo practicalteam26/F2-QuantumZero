@@ -31259,6 +31259,2436 @@
     "track": "theory",
     "type": "mcq",
     "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">C. Staphylococcus</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 2,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2120,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Streptococcus",
+      "B. Enterococcus",
+      "C. Staphylococcus",
+      "D. Streptococcus pneumoniae"
+    ],
+    "page": 2120,
+    "plainA": "C. Staphylococcus",
+    "q": "A Gram-positive coccus appears in clusters and is catalase-positive. Which organism group is most likely?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">D. Staphylococcus aureus</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 3,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2121,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Staphylococcus epidermidis",
+      "B. Staphylococcus saprophyticus",
+      "C. Streptococcus pyogenes",
+      "D. Staphylococcus aureus"
+    ],
+    "page": 2121,
+    "plainA": "D. Staphylococcus aureus",
+    "q": "A catalase-positive, coagulase-positive isolate is obtained from a skin abscess. Which organism is most likely?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">C. Staphylococcus epidermidis</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 2,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2122,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Staphylococcus saprophyticus",
+      "B. Staphylococcus aureus",
+      "C. Staphylococcus epidermidis",
+      "D. Streptococcus pyogenes"
+    ],
+    "page": 2122,
+    "plainA": "C. Staphylococcus epidermidis",
+    "q": "A coagulase-negative Staphylococcus isolate is novobiocin-sensitive. Which organism is most likely?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">B. Staphylococcus saprophyticus</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 1,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2123,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Staphylococcus epidermidis",
+      "B. Staphylococcus saprophyticus",
+      "C. Staphylococcus aureus",
+      "D. Streptococcus pyogenes"
+    ],
+    "page": 2123,
+    "plainA": "B. Staphylococcus saprophyticus",
+    "q": "A coagulase-negative Staphylococcus isolate is novobiocin-resistant. Which organism is most likely?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">B. Staphylococcus aureus</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 1,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2124,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. S. albus",
+      "B. Staphylococcus aureus",
+      "C. S. citreus",
+      "D. S. epidermidis"
+    ],
+    "page": 2124,
+    "plainA": "B. Staphylococcus aureus",
+    "q": "A culture on nutrient agar produces golden-yellow colonies. Which organism does this pigment suggest?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">B. Streptococcus / Enterococcus</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 1,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2125,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Staphylococcus",
+      "B. Streptococcus / Enterococcus",
+      "C. S. aureus",
+      "D. S. saprophyticus"
+    ],
+    "page": 2125,
+    "plainA": "B. Streptococcus / Enterococcus",
+    "q": "A Gram-positive coccus from a skin specimen is catalase-negative and appears in chains. Which group is most likely?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">D. Biofilm formation on the device</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 3,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2126,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Spore formation",
+      "B. M-protein production",
+      "C. Desmoglein-1 cleavage",
+      "D. Biofilm formation on the device"
+    ],
+    "page": 2126,
+    "plainA": "D. Biofilm formation on the device",
+    "q": "A patient with a prosthetic valve develops a persistent device-associated infection. Which S. aureus mechanism is important?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">A. Biofilm</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 0,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2127,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Biofilm",
+      "B. Endospore",
+      "C. Capsule",
+      "D. Peptidoglycan layer"
+    ],
+    "page": 2127,
+    "plainA": "A. Biofilm",
+    "q": "Bacteria attached to an intravenous catheter survive within a gel-like layer containing EPS. What is this structure?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">B. The EPS layer makes antibiotic penetration difficult</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 1,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2128,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. The bacteria become Gram-negative",
+      "B. The EPS layer makes antibiotic penetration difficult",
+      "C. The bacteria produce spores",
+      "D. The bacteria lose their cell wall"
+    ],
+    "page": 2128,
+    "plainA": "B. The EPS layer makes antibiotic penetration difficult",
+    "q": "Why are bacteria in a S. aureus biofilm difficult to eliminate with antibiotics?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">B. Reduced antimicrobial susceptibility and increased tolerance to host defenses</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 1,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2129,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Increased motility and rapid division",
+      "B. Reduced antimicrobial susceptibility and increased tolerance to host defenses",
+      "C. Obligate anaerobic growth",
+      "D. Complete loss of cell-wall structure"
+    ],
+    "page": 2129,
+    "plainA": "B. Reduced antimicrobial susceptibility and increased tolerance to host defenses",
+    "q": "A device-associated infection persists despite antimicrobial treatment. Which feature of biofilm-associated bacteria is described in the lecture?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">A. Toxic Shock Syndrome Toxin-1 (TSST-1)</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 0,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2130,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Toxic Shock Syndrome Toxin-1 (TSST-1)",
+      "B. PVL",
+      "C. Alpha-hemolysin",
+      "D. Exfoliative toxin"
+    ],
+    "page": 2130,
+    "plainA": "A. Toxic Shock Syndrome Toxin-1 (TSST-1)",
+    "q": "A toxin-mediated illness presents with fever, diffuse rash, hypotension and poor end-organ perfusion. Which toxin is responsible?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">D. Bridges MHC class II molecules and T-cell receptors, triggering excessive cytokine release</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 3,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2131,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Cleaves desmoglein-1",
+      "B. Forms pores in neutrophils",
+      "C. Releases Fe2+ from hemoglobin",
+      "D. Bridges MHC class II molecules and T-cell receptors, triggering excessive cytokine release"
+    ],
+    "page": 2131,
+    "plainA": "D. Bridges MHC class II molecules and T-cell receptors, triggering excessive cytokine release",
+    "q": "Which mechanism describes TSST-1?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">A. TSST-1</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 0,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2132,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. TSST-1",
+      "B. PVL",
+      "C. Alpha-hemolysin",
+      "D. ETA"
+    ],
+    "page": 2132,
+    "plainA": "A. TSST-1",
+    "q": "A toxin activates T cells through a superantigen mechanism and causes excessive cytokine release. Which toxin is involved?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">C. Panton-Valentine leukocidin (PVL)</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 2,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2133,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. TSST-1",
+      "B. Alpha-hemolysin",
+      "C. Panton-Valentine leukocidin (PVL)",
+      "D. ETA"
+    ],
+    "page": 2133,
+    "plainA": "C. Panton-Valentine leukocidin (PVL)",
+    "q": "A toxin targets leukocytes, particularly neutrophils, and is associated with recurrent skin and soft-tissue infections. Which toxin is it?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">A. PVL</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 0,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2134,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. PVL",
+      "B. TSST-1",
+      "C. Alpha-hemolysin",
+      "D. ETB"
+    ],
+    "page": 2134,
+    "plainA": "A. PVL",
+    "q": "The lecture diagram links leukocyte injury to necrosis, inflammation, necrotizing pneumonia and organ failure. Which toxin is involved?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">C. PVL</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 2,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2135,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. TSST-1",
+      "B. Alpha-hemolysin",
+      "C. PVL",
+      "D. Exfoliative toxin"
+    ],
+    "page": 2135,
+    "plainA": "C. PVL",
+    "q": "A patient develops severe necrotizing pneumonia caused by a strain producing a two-component pore-forming leukotoxin. Which toxin is most likely?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">D. A pore-forming cytotoxin that damages host-cell membranes</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 3,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2136,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. A superantigen that bridges MHC II and T-cell receptors",
+      "B. A leukotoxin that targets neutrophils",
+      "C. An exfoliative toxin that cleaves desmoglein-1",
+      "D. A pore-forming cytotoxin that damages host-cell membranes"
+    ],
+    "page": 2136,
+    "plainA": "D. A pore-forming cytotoxin that damages host-cell membranes",
+    "q": "Which description matches alpha-hemolysin?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">C. Its own metabolism</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 2,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2137,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Cleaving desmoglein-1",
+      "B. Binding MHC class II",
+      "C. Its own metabolism",
+      "D. Forming EPS"
+    ],
+    "page": 2137,
+    "plainA": "C. Its own metabolism",
+    "q": "The hemolysin illustration shows erythrocyte damage, hemoglobin release and Fe2+ availability. S. aureus uses Fe2+ for:",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">A. Staphylococcal Scalded Skin Syndrome (SSSS)</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 0,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2138,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Staphylococcal Scalded Skin Syndrome (SSSS)",
+      "B. Toxic shock syndrome",
+      "C. Necrotizing pneumonia",
+      "D. Biofilm-associated infection"
+    ],
+    "page": 2138,
+    "plainA": "A. Staphylococcal Scalded Skin Syndrome (SSSS)",
+    "q": "A neonate develops superficial blistering and detachment of the outermost epidermal layer. Which disease is most likely?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">A. Exfoliative toxins ETA and ETB</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 0,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2139,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Exfoliative toxins ETA and ETB",
+      "B. TSST-1",
+      "C. PVL",
+      "D. Alpha-hemolysin"
+    ],
+    "page": 2139,
+    "plainA": "A. Exfoliative toxins ETA and ETB",
+    "q": "A toxin causes loss of superficial epidermal adhesion by cleaving desmoglein-1. Which toxin group is responsible?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">C. Pharyngitis (strep throat)</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 2,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2140,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Impetigo",
+      "B. Erysipelas",
+      "C. Pharyngitis (strep throat)",
+      "D. Cellulitis"
+    ],
+    "page": 2140,
+    "plainA": "C. Pharyngitis (strep throat)",
+    "q": "A patient has fever, painful swallowing and red, swollen tonsils with pus. Which streptococcal disease is described?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">B. Impetigo</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 1,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2141,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Erysipelas",
+      "B. Impetigo",
+      "C. Cellulitis",
+      "D. Necrotizing fasciitis"
+    ],
+    "page": 2141,
+    "plainA": "B. Impetigo",
+    "q": "A patient has itchy, honey-colored scabs on the skin. Which streptococcal disease is most consistent?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">D. Erysipelas</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 3,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2142,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Cellulitis",
+      "B. Impetigo",
+      "C. Scarlet fever",
+      "D. Erysipelas"
+    ],
+    "page": 2142,
+    "plainA": "D. Erysipelas",
+    "q": "A patient has warm, painful skin lesions with raised edges. Which condition is most consistent?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">D. Cellulitis</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 3,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2143,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Erysipelas",
+      "B. Impetigo",
+      "C. Pharyngitis",
+      "D. Cellulitis"
+    ],
+    "page": 2143,
+    "plainA": "D. Cellulitis",
+    "q": "A patient has lower dermal and subcutaneous tissue involvement with diffuse skin inflammation. Which condition is described?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">C. Necrotizing fasciitis</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 2,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2144,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Erysipelas",
+      "B. Pharyngitis",
+      "C. Necrotizing fasciitis",
+      "D. Impetigo"
+    ],
+    "page": 2144,
+    "plainA": "C. Necrotizing fasciitis",
+    "q": "A patient develops fever and painful purple skin over the affected part; muscle fascia and subcutaneous tissue are involved. Which disease is described?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">C. Scarlet fever</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 2,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2145,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Impetigo",
+      "B. Cellulitis",
+      "C. Scarlet fever",
+      "D. Erysipelas"
+    ],
+    "page": 2145,
+    "plainA": "C. Scarlet fever",
+    "q": "A child develops fever, bright-red skin rash and a tongue with a sandpaper feel. Which disease is described?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">B. M-protein molecular mimicry causing Type II hypersensitivity</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 1,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2146,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Immune-complex deposition causing Type III hypersensitivity",
+      "B. M-protein molecular mimicry causing Type II hypersensitivity",
+      "C. Direct bacterial invasion of the heart",
+      "D. Superantigen-mediated cytokine release"
+    ],
+    "page": 2146,
+    "plainA": "B. M-protein molecular mimicry causing Type II hypersensitivity",
+    "q": "Acute rheumatic fever appears 1-4 weeks after streptococcal pharyngitis, even after the bacteria are eliminated. Which mechanism is involved?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">B. Myocarditis, infective endocarditis and pericarditis</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 1,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2147,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Glomerulonephritis, cellulitis and impetigo",
+      "B. Myocarditis, infective endocarditis and pericarditis",
+      "C. Pharyngitis, erysipelas and scarlet fever",
+      "D. Necrotizing pneumonia, SSSS and toxic shock syndrome"
+    ],
+    "page": 2147,
+    "plainA": "B. Myocarditis, infective endocarditis and pericarditis",
+    "q": "Which cardiac manifestations are listed with acute rheumatic fever?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">A. Acute rheumatic fever</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 0,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2148,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Acute rheumatic fever",
+      "B. Post-streptococcal glomerulonephritis",
+      "C. Scarlet fever",
+      "D. Cellulitis"
+    ],
+    "page": 2148,
+    "plainA": "A. Acute rheumatic fever",
+    "q": "A patient develops joint inflammation, subcutaneous nodules, erythema marginatum and Sydenham's chorea after streptococcal infection. Which condition is indicated?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">C. Type III hypersensitivity due to antigen-antibody complexes with complement activation</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 2,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2149,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Type II hypersensitivity due to M-protein mimicry",
+      "B. Direct bacterial invasion of glomeruli",
+      "C. Type III hypersensitivity due to antigen-antibody complexes with complement activation",
+      "D. TSST-1-mediated cytokine release"
+    ],
+    "page": 2149,
+    "plainA": "C. Type III hypersensitivity due to antigen-antibody complexes with complement activation",
+    "q": "A patient develops post-streptococcal glomerulonephritis 2-4 weeks after infection, with facial edema and dark red urine. Which mechanism is responsible?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">A. Clusters</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 0,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2150,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Clusters",
+      "B. Chains or pairs",
+      "C. Diplococci only",
+      "D. Long chains"
+    ],
+    "page": 2150,
+    "plainA": "A. Clusters",
+    "q": "Staphylococci are usually arranged in:",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">B. Positive</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 1,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2151,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Negative",
+      "B. Positive",
+      "C. Always variable",
+      "D. Not applicable"
+    ],
+    "page": 2151,
+    "plainA": "B. Positive",
+    "q": "Staphylococci are usually ______ for catalase.",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">A. Positive</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 0,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2152,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Positive",
+      "B. Negative",
+      "C. Catalase-negative",
+      "D. Novobiocin-resistant"
+    ],
+    "page": 2152,
+    "plainA": "A. Positive",
+    "q": "S. aureus is usually ______ for coagulase.",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">B. S. saprophyticus</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 1,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2153,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. S. epidermidis",
+      "B. S. saprophyticus",
+      "C. S. aureus",
+      "D. S. albus"
+    ],
+    "page": 2153,
+    "plainA": "B. S. saprophyticus",
+    "q": "Which Staphylococcus is novobiocin-resistant?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">D. Golden-yellow</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 3,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2154,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. White or non-pigmented",
+      "B. Lemon-yellow",
+      "C. Green",
+      "D. Golden-yellow"
+    ],
+    "page": 2154,
+    "plainA": "D. Golden-yellow",
+    "q": "Which pigment is associated with S. aureus colonies on nutrient agar?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">D. Exopolysaccharides (EPS)</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 3,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2155,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. M protein",
+      "B. Desmoglein-1",
+      "C. Hemoglobin",
+      "D. Exopolysaccharides (EPS)"
+    ],
+    "page": 2155,
+    "plainA": "D. Exopolysaccharides (EPS)",
+    "q": "A biofilm contains which material?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">D. Superantigen</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 3,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2156,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Two-component leukotoxin",
+      "B. Pore-forming hemolysin",
+      "C. Exfoliative enzyme",
+      "D. Superantigen"
+    ],
+    "page": 2156,
+    "plainA": "D. Superantigen",
+    "q": "TSST-1 is classified as a:",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">C. Two-component pore-forming leukotoxin</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 2,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2157,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Superantigen",
+      "B. Exfoliative toxin",
+      "C. Two-component pore-forming leukotoxin",
+      "D. Coagulase"
+    ],
+    "page": 2157,
+    "plainA": "C. Two-component pore-forming leukotoxin",
+    "q": "PVL is a:",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">D. Impetigo</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 3,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2158,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Erysipelas",
+      "B. Cellulitis",
+      "C. Pharyngitis",
+      "D. Impetigo"
+    ],
+    "page": 2158,
+    "plainA": "D. Impetigo",
+    "q": "Which streptococcal disease is characterized by itchy honey-colored scabs?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">A. Kidney glomeruli</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 0,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2159,
+    "lab": "Gram +ve Bacteria I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Kidney glomeruli",
+      "B. Heart muscle",
+      "C. Pharyngeal mucosa",
+      "D. Epidermis"
+    ],
+    "page": 2159,
+    "plainA": "A. Kidney glomeruli",
+    "q": "Post-streptococcal glomerulonephritis affects the:",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">A. Concentric swarming waves</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 0,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2160,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Concentric swarming waves",
+      "B. Direct cell-to-cell spread",
+      "C. Single polar flagellar movement",
+      "D. Nonmotile mucoid growth"
+    ],
+    "page": 2160,
+    "plainA": "A. Concentric swarming waves",
+    "q": "Which motility pattern is characteristic of Proteus on solid media?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">D. Oxidase and catalase</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 3,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2161,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Oxidase and urease",
+      "B. Catalase and urease",
+      "C. Urease and indole",
+      "D. Oxidase and catalase"
+    ],
+    "page": 2161,
+    "plainA": "D. Oxidase and catalase",
+    "q": "Which enzyme pair is generally positive in medically important Gram-negative cocci?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">A. EIEC</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 0,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2162,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. EIEC",
+      "B. ETEC",
+      "C. EAEC",
+      "D. EHEC"
+    ],
+    "page": 2162,
+    "plainA": "A. EIEC",
+    "q": "A patient has bloody diarrhea caused by direct invasion of the large intestinal epithelium by E. coli. Which pathotype fits?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">C. Gallbladder</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 2,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2163,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Respiratory tract",
+      "B. Urinary bladder",
+      "C. Gallbladder",
+      "D. Gastric mucosa"
+    ],
+    "page": 2163,
+    "plainA": "C. Gallbladder",
+    "q": "What is the reservoir of Salmonella Typhi in asymptomatic carriers?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">B. Heat-stable LPS from outer membrane</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 1,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2164,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Heat-labile protein secreted actively",
+      "B. Heat-stable LPS from outer membrane",
+      "C. Heat-labile protein from flagella",
+      "D. Heat-stable protein from capsule"
+    ],
+    "page": 2164,
+    "plainA": "B. Heat-stable LPS from outer membrane",
+    "q": "A patient develops fever and vasodilation after Gram-negative bacterial lysis. Which toxin profile explains this?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">D. Resistance to gastric acid</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 3,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2165,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Production of a Vi capsule",
+      "B. Tolerance of alkaline water",
+      "C. Production of urease",
+      "D. Resistance to gastric acid"
+    ],
+    "page": 2165,
+    "plainA": "D. Resistance to gastric acid",
+    "q": "A patient develops dysentery after ingesting a very small inoculum. Which property of Shigella explains this?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">D. Strict aerobe, oxidase positive</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 3,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2166,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Obligate anaerobe, oxidase positive",
+      "B. Strict aerobe, oxidase negative",
+      "C. Facultative anaerobe, oxidase negative",
+      "D. Strict aerobe, oxidase positive"
+    ],
+    "page": 2166,
+    "plainA": "D. Strict aerobe, oxidase positive",
+    "q": "Which profile is typical of P. aeruginosa?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">D. Helicobacter pylori</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 3,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2167,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Pseudomonas aeruginosa",
+      "B. Bacteroides fragilis",
+      "C. Vibrio cholerae",
+      "D. Helicobacter pylori"
+    ],
+    "page": 2167,
+    "plainA": "D. Helicobacter pylori",
+    "q": "Which curved bacterium is microaerophilic and urease positive?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">B. EPEC</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 1,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2168,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. ETEC",
+      "B. EPEC",
+      "C. EAEC",
+      "D. EIEC"
+    ],
+    "page": 2168,
+    "plainA": "B. EPEC",
+    "q": "An infant has wasting diarrhea with destruction of intestinal microvilli but no toxin production. Which pathotype fits?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">D. Vi capsule</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 3,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2169,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Polar flagellum",
+      "B. VacA toxin",
+      "C. BFT enterotoxin",
+      "D. Vi capsule"
+    ],
+    "page": 2169,
+    "plainA": "D. Vi capsule",
+    "q": "A patient with enteric fever has a human-restricted Salmonella isolate. Which virulence factor is emphasized?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">A. Stacked-brick aggregation</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 0,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2170,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Stacked-brick aggregation",
+      "B. Direct epithelial invasion",
+      "C. Shiga toxin without invasion",
+      "D. Microvillus loss without toxin"
+    ],
+    "page": 2170,
+    "plainA": "A. Stacked-brick aggregation",
+    "q": "A patient has persistent watery diarrhea. E. coli adheres in aggregates on the mucosa. Which mechanism fits?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">D. Klebsiella pneumoniae</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 3,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2171,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Salmonella Typhi",
+      "B. Shigella dysenteriae",
+      "C. Proteus species",
+      "D. Klebsiella pneumoniae"
+    ],
+    "page": 2171,
+    "plainA": "D. Klebsiella pneumoniae",
+    "q": "Which organism produces mucoid lactose-fermenting colonies and has a large capsule?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">C. Shigella and Klebsiella</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 2,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2172,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Proteus and Escherichia",
+      "B. Escherichia and Salmonella",
+      "C. Shigella and Klebsiella",
+      "D. Salmonella and Proteus"
+    ],
+    "page": 2172,
+    "plainA": "C. Shigella and Klebsiella",
+    "q": "Which pair of enteric genera is nonmotile?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">A. VacA cytotoxin</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 0,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2173,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. VacA cytotoxin",
+      "B. BFT enterotoxin",
+      "C. Shiga toxin",
+      "D. Heat-stable enterotoxin"
+    ],
+    "page": 2173,
+    "plainA": "A. VacA cytotoxin",
+    "q": "A patient has a gastric ulcer. Biopsy shows intracellular vacuoles and apoptosis. Which factor explains this?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">B. Urease and low-activity LPS</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 1,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2174,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Catalase and BFT toxin",
+      "B. Urease and low-activity LPS",
+      "C. Indole and Shiga toxin",
+      "D. VacA and a Vi capsule"
+    ],
+    "page": 2174,
+    "plainA": "B. Urease and low-activity LPS",
+    "q": "A gastric isolate survives acid and evades immune recognition by mimicking Lewis antigens. Which pair accounts for these properties?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">C. Urease releases ammonia from urea</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 2,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2175,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Glucose fermentation produces acid",
+      "B. Indole production lowers urine pH",
+      "C. Urease releases ammonia from urea",
+      "D. LPS release increases urine acidity"
+    ],
+    "page": 2175,
+    "plainA": "C. Urease releases ammonia from urea",
+    "q": "A urinary isolate is H2S positive and non-lactose fermenting. Urine is alkaline and struvite stones develop. Which mechanism explains the stones?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">A. It consumes local oxygen</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 0,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2176,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. It consumes local oxygen",
+      "B. It produces a polar flagellum",
+      "C. It increases local oxygen",
+      "D. It neutralizes gastric acid"
+    ],
+    "page": 2176,
+    "plainA": "A. It consumes local oxygen",
+    "q": "An abdominal abscess contains E. coli and B. fragilis. Why does E. coli favor growth of B. fragilis?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">A. Haemophilus, Brucella, Bordetella</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 0,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2177,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Haemophilus, Brucella, Bordetella",
+      "B. Helicobacter, Vibrio, Campylobacter",
+      "C. Proteus, Shigella, Salmonella",
+      "D. Neisseria, Moraxella, Vibrio"
+    ],
+    "page": 2177,
+    "plainA": "A. Haemophilus, Brucella, Bordetella",
+    "q": "Which group contains Gram-negative coccobacilli?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">B. Pseudomonas aeruginosa</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 1,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2178,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Proteus species",
+      "B. Pseudomonas aeruginosa",
+      "C. Helicobacter pylori",
+      "D. Vibrio cholerae"
+    ],
+    "page": 2178,
+    "plainA": "B. Pseudomonas aeruginosa",
+    "q": "Two isolates are oxidase positive with single flagella. One is a strict aerobe and does not ferment glucose. Which is it?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">C. Glucose fermenting, oxidase negative</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 2,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2179,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Glucose fermenting, oxidase positive",
+      "B. Glucose nonfermenting, oxidase negative",
+      "C. Glucose fermenting, oxidase negative",
+      "D. Glucose nonfermenting, oxidase positive"
+    ],
+    "page": 2179,
+    "plainA": "C. Glucose fermenting, oxidase negative",
+    "q": "Which profile characterizes Enterobacteriaceae?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">B. Actively secreted proteins</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 1,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2180,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Cell-wall peptidoglycan fragments",
+      "B. Actively secreted proteins",
+      "C. Outer membrane polysaccharides",
+      "D. Heat-stable membrane lipids"
+    ],
+    "page": 2180,
+    "plainA": "B. Actively secreted proteins",
+    "q": "Which property describes bacterial exotoxins in the lecture?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">D. Esculin hydrolysis and beta-lactamase</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 3,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2181,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Maltose fermentation and Lipid A",
+      "B. Urea hydrolysis and Shiga toxin",
+      "C. Glucose fermentation and VacA",
+      "D. Esculin hydrolysis and beta-lactamase"
+    ],
+    "page": 2181,
+    "plainA": "D. Esculin hydrolysis and beta-lactamase",
+    "q": "An anaerobic colonic isolate blackens BBE agar and resists penicillins. Which combination explains these findings?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">B. Vibrio cholerae</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 1,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2182,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Helicobacter pylori",
+      "B. Vibrio cholerae",
+      "C. Campylobacter jejuni",
+      "D. Pseudomonas aeruginosa"
+    ],
+    "page": 2182,
+    "plainA": "B. Vibrio cholerae",
+    "q": "A patient develops watery diarrhea after water exposure. A curved oxidase-positive rod ferments glucose. Which organism fits?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">A. EAEC</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 0,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2183,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. EAEC",
+      "B. EPEC",
+      "C. EIEC",
+      "D. ETEC"
+    ],
+    "page": 2183,
+    "plainA": "A. EAEC",
+    "q": "Which E. coli pathotype shows stacked-brick adherence?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">D. Resistance to bile salts</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 3,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2184,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Requirement for low oxygen",
+      "B. Sensitivity to gastric acid",
+      "C. Production of blue pigment",
+      "D. Resistance to bile salts"
+    ],
+    "page": 2184,
+    "plainA": "D. Resistance to bile salts",
+    "q": "Which property permits enteric bacteria to colonize the gut?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">A. No capsule, beta-lactamase common</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 0,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2185,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. No capsule, beta-lactamase common",
+      "B. Capsule present, beta-lactamase rare",
+      "C. No capsule, beta-lactamase rare",
+      "D. Capsule present, beta-lactamase common"
+    ],
+    "page": 2185,
+    "plainA": "A. No capsule, beta-lactamase common",
+    "q": "A genital isolate ferments glucose but not maltose. Which additional profile matches the lecture table?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">C. Pseudomonas aeruginosa</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 2,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2186,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Bacteroides fragilis",
+      "B. Helicobacter pylori",
+      "C. Pseudomonas aeruginosa",
+      "D. Vibrio cholerae"
+    ],
+    "page": 2186,
+    "plainA": "C. Pseudomonas aeruginosa",
+    "q": "An immunocompromised inpatient has an infection with a blue-green pigmented rod. Which organism fits?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">B. Lipid A</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 1,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2187,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Porin protein",
+      "B. Lipid A",
+      "C. Flagellar H antigen",
+      "D. Capsular K antigen"
+    ],
+    "page": 2187,
+    "plainA": "B. Lipid A",
+    "q": "Which component of LPS acts as an endotoxin?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">C. Alkaline conditions</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 2,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2188,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Highly acidic gastric conditions",
+      "B. Strongly acidic conditions",
+      "C. Alkaline conditions",
+      "D. Strictly anaerobic conditions"
+    ],
+    "page": 2188,
+    "plainA": "C. Alkaline conditions",
+    "q": "Which environment favors growth of Vibrio cholerae?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">C. Indole</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 2,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2189,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Urease",
+      "B. Blue-green pigment",
+      "C. Indole",
+      "D. Hydrogen sulfide"
+    ],
+    "page": 2189,
+    "plainA": "C. Indole",
+    "q": "Which biochemical product is characteristic of E. coli?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">D. O, H and K</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 3,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2190,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. O, H and Vi",
+      "B. O, K and Vi",
+      "C. K, Vi and H",
+      "D. O, H and K"
+    ],
+    "page": 2190,
+    "plainA": "D. O, H and K",
+    "q": "Which antigens define E. coli serotypes?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">D. Stool culture</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 3,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2191,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Blood culture",
+      "B. Sputum culture",
+      "C. Urine culture",
+      "D. Stool culture"
+    ],
+    "page": 2191,
+    "plainA": "D. Stool culture",
+    "q": "What is the gold standard for diagnosing shigellosis?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">C. Thin peptidoglycan with LPS</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 2,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2192,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Thick peptidoglycan without LPS",
+      "B. Thin peptidoglycan without an outer membrane",
+      "C. Thin peptidoglycan with LPS",
+      "D. Thick peptidoglycan with teichoic acid"
+    ],
+    "page": 2192,
+    "plainA": "C. Thin peptidoglycan with LPS",
+    "q": "Which cell-wall feature distinguishes Gram-negative bacteria?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">C. Klebsiella and Shigella</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 2,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2193,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Salmonella and Proteus",
+      "B. Shigella and Klebsiella",
+      "C. Klebsiella and Shigella",
+      "D. Proteus and Salmonella"
+    ],
+    "page": 2193,
+    "plainA": "C. Klebsiella and Shigella",
+    "q": "Two enteric isolates are nonmotile. One forms mucoid lactose-positive colonies; the other invades M cells. Which pair fits, respectively?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">A. Non-typhoidal Salmonella</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 0,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2194,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Non-typhoidal Salmonella",
+      "B. Shigella species",
+      "C. Klebsiella species",
+      "D. Typhoidal Salmonella"
+    ],
+    "page": 2194,
+    "plainA": "A. Non-typhoidal Salmonella",
+    "q": "A patient develops gastroenteritis after poultry exposure. A motile, H2S-producing non-lactose fermenter is isolated. Which group fits?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">D. Guanylate cyclase and cGMP</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 3,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2195,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Esculin hydrolysis and pigment",
+      "B. Adenylate cyclase and cAMP",
+      "C. Urease and ammonia production",
+      "D. Guanylate cyclase and cGMP"
+    ],
+    "page": 2195,
+    "plainA": "D. Guanylate cyclase and cGMP",
+    "q": "A second ETEC toxin remains active after heating. Which pathway mediates fluid secretion?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">C. Outer membrane with narrow porins</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 2,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2196,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Capsule with O antigen repeats",
+      "B. Cytoplasmic ribosomes with RNA",
+      "C. Outer membrane with narrow porins",
+      "D. Flagella with multiple attachment sites"
+    ],
+    "page": 2196,
+    "plainA": "C. Outer membrane with narrow porins",
+    "q": "An ICU isolate resists vancomycin before acquiring any new resistance genes. Which structure explains this?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">C. Proteus species</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 2,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2197,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Klebsiella pneumoniae",
+      "B. Shigella species",
+      "C. Proteus species",
+      "D. Escherichia coli"
+    ],
+    "page": 2197,
+    "plainA": "C. Proteus species",
+    "q": "A patient with a urinary catheter develops alkaline urine and concentric bacterial growth on agar. Which organism fits?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">A. cAMP</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 0,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2198,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. cAMP",
+      "B. Both equally by this toxin",
+      "C. cGMP",
+      "D. Neither of these messengers"
+    ],
+    "page": 2198,
+    "plainA": "A. cAMP",
+    "q": "A traveler has watery diarrhea. One ETEC toxin activates adenylate cyclase. Which second messenger rises?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">B. S. sonnei</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 1,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2199,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. S. dysenteriae",
+      "B. S. sonnei",
+      "C. S. boydii",
+      "D. S. flexneri"
+    ],
+    "page": 2199,
+    "plainA": "B. S. sonnei",
+    "q": "Which Shigella species can slowly ferment lactose?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">A. N. meningitidis</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 0,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2200,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. N. meningitidis",
+      "B. Both of these species",
+      "C. Neither of these species",
+      "D. N. gonorrhoeae"
+    ],
+    "page": 2200,
+    "plainA": "A. N. meningitidis",
+    "q": "Which Neisseria species ferments both glucose and maltose?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">A. Xylose-lysine deoxycholate agar</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 0,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2201,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Xylose-lysine deoxycholate agar",
+      "B. Triple sugar iron agar alone",
+      "C. Bacteroides bile esculin agar",
+      "D. Sorbitol MacConkey screening agar"
+    ],
+    "page": 2201,
+    "plainA": "A. Xylose-lysine deoxycholate agar",
+    "q": "A dysentery isolate is nonmotile and invades M cells of MALT. Which culture medium is appropriate?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">B. Capsule present, maltose positive</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 1,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2202,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Capsule present, glucose negative",
+      "B. Capsule present, maltose positive",
+      "C. Capsule absent, maltose negative",
+      "D. Capsule absent, glucose negative"
+    ],
+    "page": 2202,
+    "plainA": "B. Capsule present, maltose positive",
+    "q": "A meningitis isolate is a Gram-negative coccus. Which profile supports N. meningitidis rather than N. gonorrhoeae?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">B. Klebsiella pneumoniae</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 1,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2203,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Pseudomonas aeruginosa",
+      "B. Klebsiella pneumoniae",
+      "C. Proteus species",
+      "D. Salmonella Typhi"
+    ],
+    "page": 2203,
+    "plainA": "B. Klebsiella pneumoniae",
+    "q": "A hospitalized patient develops pneumonia with jelly-like sputum. The isolate is nonmotile. Which organism fits?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">A. Metronidazole</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 0,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2204,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Metronidazole",
+      "B. Second-generation cephalosporin alone",
+      "C. Penicillin alone",
+      "D. First-generation cephalosporin alone"
+    ],
+    "page": 2204,
+    "plainA": "A. Metronidazole",
+    "q": "An abscess isolate is identified as B. fragilis and produces beta-lactamase. Which agent is listed for treatment?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">B. ETEC</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 1,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2205,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. EIEC",
+      "B. ETEC",
+      "C. EPEC",
+      "D. EHEC"
+    ],
+    "page": 2205,
+    "plainA": "B. ETEC",
+    "q": "A traveler develops profuse watery diarrhea due to two secreted enterotoxins. Which pathotype is likely?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">C. Stool Shiga toxin test and sorbitol screen</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 2,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2206,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Stool oxidase test and pigment screen",
+      "B. Blood catalase test and maltose screen",
+      "C. Stool Shiga toxin test and sorbitol screen",
+      "D. Urine urease test and swarming screen"
+    ],
+    "page": 2206,
+    "plainA": "C. Stool Shiga toxin test and sorbitol screen",
+    "q": "A child has bloody diarrhea followed by renal damage. Which laboratory approach best supports suspected O157:H7?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">D. Moraxella catarrhalis</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 3,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2207,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Neisseria meningitidis",
+      "B. Haemophilus influenzae",
+      "C. Neisseria gonorrhoeae",
+      "D. Moraxella catarrhalis"
+    ],
+    "page": 2207,
+    "plainA": "D. Moraxella catarrhalis",
+    "q": "A child has middle ear infection with oxidase- and catalase-positive Gram-negative cocci. Which organism is most consistent?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">B. Polysaccharide capsule</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 1,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2208,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Vi antigen of Salmonella",
+      "B. Polysaccharide capsule",
+      "C. Single polar flagellum",
+      "D. Heat-labile enterotoxin"
+    ],
+    "page": 2208,
+    "plainA": "B. Polysaccharide capsule",
+    "q": "A patient develops an abscess after colonic mucosal disruption. A nonmotile anaerobic rod is isolated. Which factor drives abscess formation?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
+  },
+  {
+    "a": "<span class=\"kw-highlight\">B. Disruption of outer membrane and thin wall</span>",
+    "badgeText": "تدريبات",
+    "category": "practice",
+    "correct": 1,
+    "customImage": "",
+    "hideAiViva": false,
+    "highYield": false,
+    "id": 2209,
+    "lab": "Gram-Negative Bacterial Infections I & II",
+    "noSample": true,
+    "note": "",
+    "options": [
+      "A. Retention of dye by thick peptidoglycan",
+      "B. Disruption of outer membrane and thin wall",
+      "C. Formation of a large polysaccharide capsule",
+      "D. Increased synthesis of flagellar proteins"
+    ],
+    "page": 2209,
+    "plainA": "B. Disruption of outer membrane and thin wall",
+    "q": "A Gram-negative isolate stains pink after alcohol treatment. What explains the loss of crystal violet?",
+    "slot": 0,
+    "subject": "MICROBIOLOGY",
+    "track": "theory",
+    "type": "mcq",
+    "year": "تدريبات"
   }
 ];
 
@@ -31383,16 +33813,95 @@ window.addEventListener('DOMContentLoaded', () => {
         };
     }
 
-    // 3. المزامنة السحابية الشاملة (المفضلة + الملاحظات + الـ Checklist + الإتقان) عبر الكود السري (4 أرقام)
+    // 3. المزامنة السحابية الشاملة الموفّرة للباندويث (سجل الطالب فقط + كاش 5 دقائق للسكور بورد)
     let cloudSyncDebounceTimer = null;
+    let _ownCloudCacheKey = '';
+    let _ownCloudCacheEntry = null;
+    let _pendingCloudPush = false;
 
-    function scheduleCloudProfilePush(delayMs = 350) {
+    // تحميل كاش المتصدرين المحلي فوراً لعرض المركز دون استهلاك أي بايت من Firebase
+    try {
+        const cachedBoard = JSON.parse(localStorage.getItem('med26_scoreboard_cache_v1') || 'null');
+        if (Array.isArray(cachedBoard) && cachedBoard.length && (!Array.isArray(globalLivePlayers) || !globalLivePlayers.length)) {
+            globalLivePlayers = cachedBoard;
+        }
+    } catch (e) {}
+
+    function upsertSelfInLocalBoard(entry) {
+        if (!entry || !entry.name) return;
+        const compact = {
+            name: entry.name,
+            solved: entry.solved || 0,
+            bestStreak: entry.bestStreak || 0,
+            wins: entry.wins || 0,
+            bestTime: entry.bestTime || 0
+        };
+        if (!Array.isArray(globalLivePlayers)) globalLivePlayers = [];
+        const low = compact.name.toLowerCase();
+        const idx = globalLivePlayers.findIndex(p => p && p.name && p.name.toLowerCase() === low);
+        if (idx !== -1) globalLivePlayers[idx] = compact;
+        else globalLivePlayers.push(compact);
+        try {
+            localStorage.setItem('med26_scoreboard_cache_v1', JSON.stringify(globalLivePlayers));
+        } catch (e) {}
+    }
+
+    function scheduleCloudProfilePush(delayMs = 6000) {
         localStorage.setItem('med26_profile_updated_at', String(Date.now()));
+        _pendingCloudPush = true;
         clearTimeout(cloudSyncDebounceTimer);
         cloudSyncDebounceTimer = setTimeout(() => {
-            if (typeof window.syncLiveScoreboard === 'function') window.syncLiveScoreboard(true);
-        }, delayMs);
+            _pendingCloudPush = false;
+            if (typeof window.syncLiveScoreboard === 'function') window.syncLiveScoreboard(true, false);
+        }, Math.max(delayMs, 5000));
     }
+
+    function flushPendingCloudPushOnExit() {
+        if (!_pendingCloudPush) return;
+        _pendingCloudPush = false;
+        clearTimeout(cloudSyncDebounceTimer);
+        const username = (localStorage.getItem('med26_username') || '').trim();
+        if (!username) return;
+        const safeKey = username.toLowerCase().replace(/[.#$\[\]\/]/g, '_');
+        const prev = (_ownCloudCacheKey === safeKey && _ownCloudCacheEntry) ? _ownCloudCacheEntry : {};
+        const myToken = getMyDeviceToken();
+        if (prev.token && prev.token !== myToken) return;
+        const mySolved = getTotalSolvedCount();
+        const myBestTime = parseInt(localStorage.getItem('med26_best_sim_time') || '0', 10);
+        const myBestStreak = Math.max(parseInt(localStorage.getItem('med26_best_streak') || '0', 10), currentStreak);
+        const myWins = parseInt(localStorage.getItem('med26_challenge_wins') || '0', 10);
+        const currentChecklist = typeof getChecklistData === 'function' ? getChecklistData() : {};
+        const lastSess = JSON.parse(localStorage.getItem('med26_last_session') || 'null');
+        const payload = {
+            name: prev.name || username,
+            token: prev.token || myToken,
+            solved: Math.max(prev.solved || 0, mySolved),
+            bestStreak: Math.max(prev.bestStreak || 0, myBestStreak),
+            wins: Math.max(prev.wins || 0, myWins),
+            bestTime: (prev.bestTime > 0 && myBestTime > 0) ? Math.min(prev.bestTime, myBestTime) : (prev.bestTime || myBestTime || 0),
+            bookmarks: Array.isArray(bookmarkIds) ? bookmarkIds : [],
+            notes: personalNotes || {},
+            checklist: currentChecklist || {},
+            mastered: Array.isArray(masteredIds) ? masteredIds : [],
+            mistakes: Array.isArray(mistakeIds) ? mistakeIds : [],
+            lastSession: lastSess,
+            profileUpdatedAt: Date.now(),
+            updatedAt: Date.now()
+        };
+        try {
+            fetch(`${FIREBASE_BASE_URL}/scores/${encodeURIComponent(safeKey)}.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+                keepalive: true
+            });
+        } catch (e) {}
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') flushPendingCloudPushOnExit();
+    });
+    window.addEventListener('pagehide', flushPendingCloudPushOnExit);
 
     function applyCloudProfileToLocal(cloudEntry, mergeWithLocal = false) {
         if (!cloudEntry) return;
@@ -31458,7 +33967,7 @@ window.addEventListener('DOMContentLoaded', () => {
         syncDot.innerText = isSynced ? '☁️✓' : '☁️';
     }
 
-    window.syncLiveScoreboard = async function(isNewLocalAction = false) {
+    window.syncLiveScoreboard = async function(isNewLocalAction = false, fetchAllForBoard = false) {
         let username = (localStorage.getItem('med26_username') || '').trim();
         const myToken = getMyDeviceToken();
         const mySolved = getTotalSolvedCount();
@@ -31467,90 +33976,130 @@ window.addEventListener('DOMContentLoaded', () => {
         const myWins = parseInt(localStorage.getItem('med26_challenge_wins') || '0', 10);
         const localProfileStamp = parseInt(localStorage.getItem('med26_profile_updated_at') || '0', 10);
 
-        let dbData = {};
-        try {
-            const res = await fetch(`${FIREBASE_BASE_URL}/scores.json?t=${Date.now()}`, { cache: 'no-store' });
-            if (res.ok) dbData = (await res.json()) || {};
-        } catch (e) { return; }
+        let existing = null;
+        let safeKey = username ? username.toLowerCase().replace(/[.#$\[\]\/]/g, '_') : '';
 
-        if (username) {
-            const safeKey = username.toLowerCase().replace(/[.#$\[\]\/]/g, '_');
-            const existing = dbData[safeKey];
-
-            if (existing && existing.token && existing.token !== myToken) {
-                username = `${username}_${myToken.slice(0, 2)}`;
-                localStorage.setItem('med26_username', username);
-                const topTxt = document.getElementById('top-username-text');
-                if (topTxt) topTxt.innerText = username;
-                return window.syncLiveScoreboard(isNewLocalAction);
-            }
-
-            const hasLocalPersonalData =
-                bookmarkIds.length > 0 ||
-                Object.keys(personalNotes).length > 0 ||
-                Object.keys(typeof getChecklistData === 'function' ? getChecklistData() : {}).length > 0 ||
-                masteredIds.length > 0;
-
-            if (existing && !isNewLocalAction) {
-                if (existing.name && existing.name !== username) {
-                    localStorage.setItem('med26_username', existing.name);
-                    const topTxt = document.getElementById('top-username-text');
-                    if (topTxt) topTxt.innerText = existing.name;
-                }
-                if (typeof existing.solved === 'number') localStorage.setItem('med26_total_solved_count', String(existing.solved));
-                if (typeof existing.bestStreak === 'number') localStorage.setItem('med26_best_streak', String(existing.bestStreak));
-                if (typeof existing.bestTime === 'number') localStorage.setItem('med26_best_sim_time', String(existing.bestTime));
-                if (typeof existing.wins === 'number') localStorage.setItem('med26_challenge_wins', String(existing.wins));
-
-                const cloudStamp = existing.profileUpdatedAt || 0;
-                if (cloudStamp > localProfileStamp) {
-                    applyCloudProfileToLocal(existing, localProfileStamp === 0);
-                } else if (cloudStamp === 0 && hasLocalPersonalData) {
-                    return window.syncLiveScoreboard(true);
-                }
-                globalLivePlayers = Object.values(dbData);
-                updateCloudBadgeStatus(true);
-                return;
-            }
-
-            if (isNewLocalAction || (!existing && hasLocalPersonalData)) {
-                const prev = existing || {};
-                const currentChecklist = typeof getChecklistData === 'function' ? getChecklistData() : {};
-                const lastSess = JSON.parse(localStorage.getItem('med26_last_session') || 'null');
-
-                const updatedEntry = {
-                    name: prev.name || username,
-                    token: prev.token || myToken,
-                    solved: Math.max(prev.solved || 0, mySolved),
-                    bestStreak: Math.max(prev.bestStreak || 0, myBestStreak),
-                    wins: Math.max(prev.wins || 0, myWins),
-                    bestTime: (prev.bestTime > 0 && myBestTime > 0) ? Math.min(prev.bestTime, myBestTime) : (prev.bestTime || myBestTime || 0),
-                    bookmarks: Array.isArray(bookmarkIds) ? bookmarkIds : [],
-                    notes: personalNotes || {},
-                    checklist: currentChecklist || {},
-                    mastered: Array.isArray(masteredIds) ? masteredIds : [],
-                    mistakes: Array.isArray(mistakeIds) ? mistakeIds : [],
-                    lastSession: lastSess,
-                    profileUpdatedAt: Date.now(),
-                    updatedAt: Date.now()
-                };
-
-                localStorage.setItem('med26_profile_updated_at', String(updatedEntry.profileUpdatedAt));
-                dbData[safeKey] = updatedEntry;
-
-                if (updatedEntry.solved > 0 || updatedEntry.bestTime > 0 || updatedEntry.bestStreak > 0 || updatedEntry.wins > 0 || hasLocalPersonalData) {
+        // 1) تحميل /scores.json بالكامل فقط عند فتح صفحة لوحة المتصدرين (ومع كاش 5 دقائق)
+        if (fetchAllForBoard) {
+            try {
+                const res = await fetch(`${FIREBASE_BASE_URL}/scores.json?t=${Date.now()}`, { cache: 'no-store' });
+                if (res.ok) {
+                    const dbData = (await res.json()) || {};
+                    const compactList = Object.entries(dbData)
+                        .filter(([k, p]) => !k.startsWith('_') && p && p.name)
+                        .map(([, p]) => ({
+                            name: p.name,
+                            solved: p.solved || 0,
+                            bestStreak: p.bestStreak || 0,
+                            wins: p.wins || 0,
+                            bestTime: p.bestTime || 0
+                        }));
+                    globalLivePlayers = compactList;
                     try {
-                        await fetch(`${FIREBASE_BASE_URL}/scores/${encodeURIComponent(safeKey)}.json`, {
-                            method: 'PUT',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(updatedEntry)
-                        });
-                        updateCloudBadgeStatus(true);
+                        localStorage.setItem('med26_scoreboard_cache_v1', JSON.stringify(compactList));
+                        localStorage.setItem('med26_scoreboard_cache_ts', String(Date.now()));
                     } catch (e) {}
+                    if (safeKey && dbData[safeKey]) {
+                        existing = dbData[safeKey];
+                        _ownCloudCacheKey = safeKey;
+                        _ownCloudCacheEntry = existing;
+                    }
                 }
+            } catch (e) { return; }
+        }
+
+        if (!username) return;
+
+        // 2) عند المزامنة العادية أو حفظ سؤال: نقرأ سجل الطالب وحده فقط (~1-2 KB) أو نستخدم الكاش المحفوظ للجلسة بدون أي GET إضافي!
+        if (!fetchAllForBoard) {
+            if (isNewLocalAction && _ownCloudCacheKey === safeKey && _ownCloudCacheEntry) {
+                existing = _ownCloudCacheEntry;
+            } else {
+                try {
+                    const res = await fetch(`${FIREBASE_BASE_URL}/scores/${encodeURIComponent(safeKey)}.json?t=${Date.now()}`, { cache: 'no-store' });
+                    if (res.ok) existing = await res.json();
+                    _ownCloudCacheKey = safeKey;
+                    _ownCloudCacheEntry = existing;
+                } catch (e) { return; }
             }
         }
-        globalLivePlayers = Object.values(dbData);
+
+        if (existing && existing.token && existing.token !== myToken) {
+            username = `${username}_${myToken.slice(0, 2)}`;
+            localStorage.setItem('med26_username', username);
+            const topTxt = document.getElementById('top-username-text');
+            if (topTxt) topTxt.innerText = username;
+            _ownCloudCacheKey = '';
+            _ownCloudCacheEntry = null;
+            return window.syncLiveScoreboard(isNewLocalAction, false);
+        }
+
+        const hasLocalPersonalData =
+            bookmarkIds.length > 0 ||
+            Object.keys(personalNotes).length > 0 ||
+            Object.keys(typeof getChecklistData === 'function' ? getChecklistData() : {}).length > 0 ||
+            masteredIds.length > 0;
+
+        if (existing && !isNewLocalAction) {
+            if (existing.name && existing.name !== username) {
+                localStorage.setItem('med26_username', existing.name);
+                const topTxt = document.getElementById('top-username-text');
+                if (topTxt) topTxt.innerText = existing.name;
+            }
+            if (typeof existing.solved === 'number') localStorage.setItem('med26_total_solved_count', String(existing.solved));
+            if (typeof existing.bestStreak === 'number') localStorage.setItem('med26_best_streak', String(existing.bestStreak));
+            if (typeof existing.bestTime === 'number') localStorage.setItem('med26_best_sim_time', String(existing.bestTime));
+            if (typeof existing.wins === 'number') localStorage.setItem('med26_challenge_wins', String(existing.wins));
+
+            const cloudStamp = existing.profileUpdatedAt || 0;
+            if (cloudStamp > localProfileStamp) {
+                applyCloudProfileToLocal(existing, localProfileStamp === 0);
+            } else if (cloudStamp === 0 && hasLocalPersonalData) {
+                return window.syncLiveScoreboard(true, false);
+            }
+            upsertSelfInLocalBoard(existing);
+            updateCloudBadgeStatus(true);
+            return;
+        }
+
+        if (isNewLocalAction || (!existing && hasLocalPersonalData)) {
+            const prev = existing || {};
+            const currentChecklist = typeof getChecklistData === 'function' ? getChecklistData() : {};
+            const lastSess = JSON.parse(localStorage.getItem('med26_last_session') || 'null');
+
+            const updatedEntry = {
+                name: prev.name || username,
+                token: prev.token || myToken,
+                solved: Math.max(prev.solved || 0, mySolved),
+                bestStreak: Math.max(prev.bestStreak || 0, myBestStreak),
+                wins: Math.max(prev.wins || 0, myWins),
+                bestTime: (prev.bestTime > 0 && myBestTime > 0) ? Math.min(prev.bestTime, myBestTime) : (prev.bestTime || myBestTime || 0),
+                bookmarks: Array.isArray(bookmarkIds) ? bookmarkIds : [],
+                notes: personalNotes || {},
+                checklist: currentChecklist || {},
+                mastered: Array.isArray(masteredIds) ? masteredIds : [],
+                mistakes: Array.isArray(mistakeIds) ? mistakeIds : [],
+                lastSession: lastSess,
+                profileUpdatedAt: Date.now(),
+                updatedAt: Date.now()
+            };
+
+            localStorage.setItem('med26_profile_updated_at', String(updatedEntry.profileUpdatedAt));
+            _ownCloudCacheKey = safeKey;
+            _ownCloudCacheEntry = updatedEntry;
+            upsertSelfInLocalBoard(updatedEntry);
+
+            if (updatedEntry.solved > 0 || updatedEntry.bestTime > 0 || updatedEntry.bestStreak > 0 || updatedEntry.wins > 0 || hasLocalPersonalData) {
+                try {
+                    await fetch(`${FIREBASE_BASE_URL}/scores/${encodeURIComponent(safeKey)}.json`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(updatedEntry)
+                    });
+                    updateCloudBadgeStatus(true);
+                } catch (e) {}
+            }
+        }
     };
 
     window.changeUsernamePrompt = async function() {
@@ -31589,9 +34138,11 @@ window.addEventListener('DOMContentLoaded', () => {
                     if (typeof existingUser.bestTime === 'number') localStorage.setItem('med26_best_sim_time', String(existingUser.bestTime));
                     if (typeof existingUser.wins === 'number') localStorage.setItem('med26_challenge_wins', String(existingUser.wins));
 
+                    _ownCloudCacheKey = newKey;
+                    _ownCloudCacheEntry = existingUser;
                     applyCloudProfileToLocal(existingUser, true);
-                    await window.syncLiveScoreboard(true);
-                    if (typeof renderScoreboardLists === 'function') renderScoreboardLists();
+                    await window.syncLiveScoreboard(true, false);
+                    if (typeof buildScoreboardHTML === 'function') buildScoreboardHTML();
 
                     alert(
                         `✅ تم ربط جهازك بحسابك "${existingUser.name}" ومزامنة بياناتك بنجاح!
@@ -31621,9 +34172,11 @@ window.addEventListener('DOMContentLoaded', () => {
             }
 
             localStorage.setItem('med26_username', cleanNewName);
+            _ownCloudCacheKey = newKey;
+            _ownCloudCacheEntry = existingUser || null;
             if (existingUser && existingUser.token === myToken) applyCloudProfileToLocal(existingUser, true);
-            await window.syncLiveScoreboard(true);
-            if (typeof renderScoreboardLists === 'function') renderScoreboardLists();
+            await window.syncLiveScoreboard(true, false);
+            if (typeof buildScoreboardHTML === 'function') buildScoreboardHTML();
             alert(`✅ تم حفظ ومزامنة حسابك باسم "${cleanNewName}" بنجاح!
 🔑 كود الملكية والمزامنة لأجهزتك الأخرى هو: [ ${localStorage.getItem('med26_device_token')} ]`);
         } catch (e) {
@@ -31632,8 +34185,10 @@ window.addEventListener('DOMContentLoaded', () => {
     };
 
     window.forceManualCloudSync = async function() {
-        await window.syncLiveScoreboard(false);
-        await window.syncLiveScoreboard(true);
+        _ownCloudCacheKey = '';
+        _ownCloudCacheEntry = null;
+        await window.syncLiveScoreboard(false, false);
+        await window.syncLiveScoreboard(true, false);
         const myToken = getMyDeviceToken();
         const user = localStorage.getItem('med26_username') || 'طالب MED26';
         alert(
@@ -31650,12 +34205,12 @@ window.addEventListener('DOMContentLoaded', () => {
         );
     };
 
-    // 4. ربط أزرار المفضلة والملاحظات والـ Checklist بالمزامنة الفورية
+    // 4. ربط أزرار المفضلة والملاحظات والـ Checklist بالمزامنة الذكية المجمّعة (كل 6 ثوانٍ بدلاً من كل نقرة)
     const origToggleBookmark = window.toggleBookmarkCurrent;
     if (typeof origToggleBookmark === 'function') {
         window.toggleBookmarkCurrent = function(...args) {
             const res = origToggleBookmark.apply(this, args);
-            scheduleCloudProfilePush(150);
+            scheduleCloudProfilePush(6000);
             return res;
         };
     }
@@ -31664,7 +34219,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (typeof origSaveNote === 'function') {
         window.savePersonalNote = function(...args) {
             const res = origSaveNote.apply(this, args);
-            scheduleCloudProfilePush(700);
+            scheduleCloudProfilePush(6000);
             return res;
         };
     }
@@ -31673,7 +34228,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (typeof origSaveChecklist === 'function') {
         window.saveChecklistItem = function(labId, field, value, evt) {
             const res = origSaveChecklist.apply(this, [labId, field, value, evt]);
-            scheduleCloudProfilePush(field === 'notes' ? 700 : 150);
+            scheduleCloudProfilePush(6000);
             return res;
         };
     }
@@ -31682,7 +34237,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (typeof origMarkQ === 'function') {
         window.markQuestion = function(...args) {
             const res = origMarkQ.apply(this, args);
-            scheduleCloudProfilePush(250);
+            scheduleCloudProfilePush(6000);
             return res;
         };
     }
@@ -31698,10 +34253,9 @@ window.addEventListener('DOMContentLoaded', () => {
             btn.innerHTML = '<span>☁️ مزامنة المفضلة والملاحظات الآن</span><span>🔄</span>';
             menu.insertBefore(btn, menu.firstChild);
         }
-        window.syncLiveScoreboard(false);
+        // عند فتح الموقع: سحب سجل الطالب وحده فقط بدون تحميل /scores.json بالكامل
+        window.syncLiveScoreboard(false, false);
     }, 600);
-
-    window.addEventListener('focus', () => window.syncLiveScoreboard(false));
 });
 // ================= الترقية الشاملة V6 للمناضل: الشرح المخصص بالـ ID (107 محطة) + Viva Follow-up + Cloudflare Worker AI =================
 
