@@ -2239,7 +2239,16 @@ function buildScoreboardHTML() {
 }
 async function renderScoreboardLists() {
     const con = document.getElementById('scoreboard-four-lists');
-    const needFetch = !isFetchingScores && (Date.now() - lastScoreboardFetchTime > 15000 || !globalLivePlayers.length);
+    const CACHE_TTL_MS = 300000; // 5 دقائق كاش محلي للسكور بورد لتقليل استهلاك Firebase
+    if (!globalLivePlayers.length) {
+        try {
+            const cached = JSON.parse(localStorage.getItem('med26_scoreboard_cache_v1') || 'null');
+            if (Array.isArray(cached) && cached.length) globalLivePlayers = cached;
+        } catch (e) {}
+    }
+    const cachedTs = parseInt(localStorage.getItem('med26_scoreboard_cache_ts') || '0', 10);
+    const lastTs = Math.max(lastScoreboardFetchTime, cachedTs);
+    const needFetch = !isFetchingScores && (Date.now() - lastTs > CACHE_TTL_MS || !globalLivePlayers.length);
     if (con && !globalLivePlayers.length && needFetch) {
         renderScoreboardSkeleton(con);
     } else {
@@ -2247,7 +2256,7 @@ async function renderScoreboardLists() {
     }
     if (needFetch) {
         isFetchingScores = true; lastScoreboardFetchTime = Date.now();
-        try { if (typeof window.syncLiveScoreboard === 'function') await window.syncLiveScoreboard(false); } catch (e) {}
+        try { if (typeof window.syncLiveScoreboard === 'function') await window.syncLiveScoreboard(false, true); } catch (e) {}
         buildScoreboardHTML();
         isFetchingScores = false;
     }
@@ -2275,26 +2284,20 @@ function showCohortToast(msg, icon = '🔥') {
     t.classList.add('toast-visible'); clearTimeout(cohortToastTimer); cohortToastTimer = setTimeout(hideCohortToast, 6000);
 }
 async function pollLiveCohortActivity() {
-    if (document.hidden) return;
+    // تم إيقاف سحب scores.json الدوري كل 90 ثانية لتوفير 95%+ من باندويث Firebase
+    if (document.hidden || initialPulseShown) return;
     try {
-        const res = await fetch(`${FIREBASE_BASE_URL}/scores.json?t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) return;
-        const data = (await res.json()) || {}, me = (localStorage.getItem('med26_username') || '').toLowerCase();
-        if (Object.keys(prevCohortSnapshot).length) {
-            for (const [k, p] of Object.entries(data)) {
-                if (k.startsWith('_') || !p?.name || p.name.toLowerCase() === me) continue;
-                const old = prevCohortSnapshot[k];
-                if (old && (p.solved || 0) > (old.solved || 0)) { showCohortToast(`البطل ${p.name} رفع رصيده إلى ${p.solved} محطة محلولة! 🚀`, '🏆'); break; }
-            }
-        } else if (!initialPulseShown) {
-            initialPulseShown = true;
-            const top = Object.entries(data).filter(([k, p]) => !k.startsWith('_') && p?.solved > 0).map(([, p]) => p).sort((a, b) => b.solved - a.solved)[0];
-            if (top) setTimeout(() => showCohortToast(`يتصدر الدفعة حالياً ${top.name} بـ ${top.solved} محطة! نافسه الآن 💪`, '👑'), 8000);
-        }
-        prevCohortSnapshot = data;
+        const cached = Array.isArray(globalLivePlayers) && globalLivePlayers.length
+            ? globalLivePlayers
+            : JSON.parse(localStorage.getItem('med26_scoreboard_cache_v1') || '[]');
+        if (!Array.isArray(cached) || !cached.length) return;
+        initialPulseShown = true;
+        const me = (localStorage.getItem('med26_username') || '').toLowerCase();
+        const top = cached.filter(p => p?.name && p.name.toLowerCase() !== me && p.solved > 0).sort((a, b) => b.solved - a.solved)[0];
+        if (top) setTimeout(() => showCohortToast(`يتصدر الدفعة حالياً ${top.name} بـ ${top.solved} محطة! نافسه الآن 💪`, '👑'), 8000);
     } catch (e) {}
 }
-setInterval(pollLiveCohortActivity, 90000); setTimeout(pollLiveCohortActivity, 4500);
+setTimeout(pollLiveCohortActivity, 4500);
 
 window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
