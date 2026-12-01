@@ -24,17 +24,22 @@ body.light-mode {
     --watermark-opacity: 0.04;
 }
 
-/* الوضع الأسود العميق للّيل (AMOLED Dark Mode) */
-body.amoled-mode {
-    --bg-main: #000000;
-    --bg-secondary: #0a0a0b;
-    --bg-card: #111113;
-    --text-main: #f5f5f5;
-    --text-muted: #a3a3a3;
+/* الوضع الأسود العميق للّيل (AMOLED Dark Mode — أسود كحلي عميق) */
+html body.amoled-mode {
+    --bg-main: #070812;
+    --bg-secondary: #0c0e1c;
+    --bg-card: #101224;
+    --text-main: #f4f6fc;
+    --text-muted: #9aa3be;
     --gold-bright: #ebd2a4;
     --gold-primary: #cfa96b;
     --border-color: rgba(207, 169, 107, 0.28);
     --watermark-opacity: 0.035;
+    background-color: #070812 !important;
+    background-image:
+        radial-gradient(circle at 18% 0%, rgba(28, 36, 76, 0.30) 0%, transparent 50%),
+        radial-gradient(circle at 85% 90%, rgba(18, 24, 54, 0.24) 0%, transparent 55%) !important;
+    background-attachment: fixed !important;
 }
 
 html, body {
@@ -131,7 +136,7 @@ body.light-mode .footer-marquee-wrap .text-white { color: #1b1815 !important; }
 #bg-Stage { z-index: 0; }
 #cinematic-fog-stage { z-index: 1; }
 body.light-mode #cinematic-fog-stage { opacity: 0.3; }
-body.amoled-mode #cinematic-fog-stage { display: none !important; }
+body.amoled-mode #cinematic-fog-stage, body.amoled-mode #bg-Stage { display: none !important; }
 
 .fog-layer { position: absolute; border-radius: 50%; pointer-events: none; }
 .fog-top-spotlight {
@@ -245,7 +250,7 @@ body.light-mode .gamemode-card {
     background: linear-gradient(145deg, #ffffff 0%, #f3ede2 100%);
 }
 body.amoled-mode .gamemode-card {
-    background: linear-gradient(145deg, #141416 0%, #09090b 100%);
+    background: linear-gradient(145deg, #13162b 0%, #0a0c18 100%);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -540,7 +545,7 @@ body.light-mode .footer-marquee-wrap {
     background: linear-gradient(90deg, #ebe5d8 0%, #dfd5c3 50%, #ebe5d8 100%);
 }
 body.amoled-mode .footer-marquee-wrap {
-    background: #080809;
+    background: #090b16;
 }
 .footer-marquee-track { display: flex; width: max-content; animation: scrollRightToLeft 62s linear infinite; }
 .footer-marquee-wrap:hover .footer-marquee-track { animation-play-state: paused; }
@@ -720,4 +725,106 @@ footer > div:last-child {
 body.light-mode #disclaimer-modal button,
 body.light-mode #disclaimer-modal .text-white {
     color: #ffffff !important;
+}
+
+/* ================= وضع AMOLED لقسم النظري: خلفية أسود كحلي عميق + قوائم وأزرار بالأحمر ================= */
+html body[data-track="theory"].amoled-mode {
+    --bg-main: #070812 !important;
+    --bg-secondary: #0c0e1c !important;
+    --bg-card: #101224 !important;
+    --text-main: #f5f7ff !important;
+    --text-muted: #9ba3bd !important;
+    --gold-bright: #ffffff !important;
+    --gold-primary: #e11d38 !important;
+    --border-color: rgba(225, 29, 72, 0.34) !important;
+    --watermark-opacity: 0.04 !important;
+    background-color: #070812 !important;
+    background-image:
+        radial-gradient(circle at 18% 0%, rgba(28, 36, 78, 0.32) 0%, transparent 52%),
+        radial-gradient(circle at 84% 88%, rgba(20, 26, 58, 0.24) 0%, transparent 55%) !important;
+    background-attachment: fixed !important;
+}
+
+html body[data-track="theory"].amoled-mode #main-header {
+    background-color: rgba(9, 11, 22, 0.96) !important;
+    border-bottom-color: rgba(225, 29, 72, 0.48) !important;
+}
+
+html body[data-track="theory"].amoled-mode .app-card {
+    background-color: #0f1122 !important;
+    border-color: rgba(225, 29, 72, 0.34) !important;
+    box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.8) !important;
+}
+
+html body[data-track="theory"].amoled-mode .gamemode-card {
+    background: linear-gradient(145deg, #14172d 0%, #0b0d1a 100%) !important;
+    border-color: rgba(225, 29, 72, 0.38) !important;
+}
+
+/* القوائم وشريط التنقل باللون الأحمر الداكن الفخم فوق الخلفية الكحلية السوداء */
+html body[data-track="theory"].amoled-mode #desktop-main-nav,
+html body[data-track="theory"].amoled-mode #mobile-top-nav {
+    background: linear-gradient(135deg, rgba(136, 19, 42, 0.44) 0%, rgba(48, 8, 20, 0.78) 100%) !important;
+    border-color: rgba(244, 63, 94, 0.55) !important;
+    box-shadow: 0 6px 20px -6px rgba(225, 29, 72, 0.35) !important;
+}
+
+html body[data-track="theory"].amoled-mode #my-tools-menu,
+html body[data-track="theory"].amoled-mode #mob-tools-menu,
+html body[data-track="theory"].amoled-mode #ai-tutor-drawer {
+    background: linear-gradient(160deg, #270a14 0%, #14060d 100%) !important;
+    border-color: rgba(244, 63, 94, 0.65) !important;
+}
+
+html body[data-track="theory"].amoled-mode #my-tools-menu button:hover,
+html body[data-track="theory"].amoled-mode #mob-tools-menu button:hover,
+html body[data-track="theory"].amoled-mode #my-tools-menu a:hover,
+html body[data-track="theory"].amoled-mode #mob-tools-menu a:hover {
+    background-color: rgba(225, 29, 72, 0.24) !important;
+}
+
+html body[data-track="theory"].amoled-mode #desktop-main-nav .pill-btn:not(.active):not(:hover),
+html body[data-track="theory"].amoled-mode #mobile-top-nav .pill-btn:not(.active):not(:hover) {
+    background-color: rgba(38, 10, 20, 0.82) !important;
+    border-color: rgba(244, 63, 94, 0.45) !important;
+    color: #fff5f7 !important;
+}
+
+html body[data-track="theory"].amoled-mode .pill-btn {
+    background-color: #13162b !important;
+    border-color: rgba(225, 29, 72, 0.40) !important;
+    color: #f5f7ff !important;
+}
+
+html body[data-track="theory"].amoled-mode .pill-btn:hover,
+html body[data-track="theory"].amoled-mode .pill-btn.active {
+    background: linear-gradient(135deg, #e11d38 0%, #991b1b 100%) !important;
+    border-color: transparent !important;
+    color: #ffffff !important;
+}
+
+html body[data-track="theory"].amoled-mode .gold-btn {
+    background: linear-gradient(135deg, #e11d38 0%, #991b1b 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 20px rgba(225, 29, 72, 0.40) !important;
+}
+
+html body[data-track="theory"].amoled-mode footer {
+    background-color: #090b16 !important;
+    border-top-color: rgba(225, 29, 72, 0.42) !important;
+}
+
+html body[data-track="theory"].amoled-mode .footer-marquee-wrap {
+    background: linear-gradient(90deg, #090b16 0%, #260913 50%, #090b16 100%) !important;
+    border-color: rgba(225, 29, 72, 0.48) !important;
+}
+
+html body[data-track="theory"].amoled-mode #mobile-trainer-sticky-bar {
+    background-color: rgba(11, 13, 26, 0.96) !important;
+    border-top-color: rgba(225, 29, 72, 0.5) !important;
+}
+
+html body[data-track="theory"].amoled-mode #luxury-score-card {
+    background: linear-gradient(145deg, #16182e 0%, #090b16 55%, #240914 100%) !important;
+    border-color: #f43f5e !important;
 }
