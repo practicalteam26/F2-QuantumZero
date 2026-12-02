@@ -1333,3 +1333,118 @@ body.light-mode #mq-why-content { background-color: rgba(0, 0, 0, 0.04) !importa
     border-color: var(--border-color) !important;
     color: var(--gold-bright) !important;
 }
+/* ================= تهدئة التباين البصري ومساحات التنفّس (Calm Visual Hierarchy) ================= */
+:root {
+    --border-color: rgba(207, 169, 107, 0.24);
+    --reader-font-scale: 1;
+}
+body.light-mode {
+    --border-color: rgba(140, 101, 40, 0.22);
+}
+html body.amoled-mode,
+html body[data-track="theory"].amoled-mode {
+    --border-color: rgba(255, 255, 255, 0.13) !important;
+}
+
+.app-card {
+    border-width: 1px;
+    box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.24);
+}
+.calm-focus-card {
+    border-color: var(--border-color);
+}
+#home-mq-due-banner.due-active-highlight {
+    border-color: var(--gold-primary) !important;
+    background: linear-gradient(135deg, rgba(207, 169, 107, 0.12) 0%, rgba(207, 169, 107, 0.04) 100%) !important;
+}
+body[data-track="theory"] #home-mq-due-banner.due-active-highlight {
+    background: linear-gradient(135deg, rgba(225, 29, 56, 0.14) 0%, rgba(225, 29, 56, 0.04) 100%) !important;
+}
+body.amoled-mode #home-mq-due-banner.due-active-highlight {
+    border-color: rgba(255, 255, 255, 0.45) !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+}
+
+#view-home > .grid.grid-cols-1.md\:grid-cols-2 > .app-card {
+    padding: 1.45rem !important;
+}
+
+/* ================= أدوات راحة القراءة: تكبير وتصغير خط السؤال (A- / A+) ================= */
+#q-text, #mq-q-text {
+    font-size: calc(clamp(1.05rem, 1.8vw, 1.45rem) * var(--reader-font-scale, 1)) !important;
+    line-height: 1.65 !important;
+}
+#mcq-container .mcq-option-btn,
+#mq-mcq-box .mcq-option-btn {
+    font-size: calc(clamp(0.92rem, 1.35vw, 1.12rem) * var(--reader-font-scale, 1)) !important;
+}
+#q-answer, #mq-ans-content {
+    font-size: calc(clamp(0.98rem, 1.45vw, 1.2rem) * var(--reader-font-scale, 1)) !important;
+}
+#mq-why-content,
+#team-note-box,
+#mq-match-box .mq-match-item,
+#mq-order-box .mq-order-slot,
+#mq-order-box .mq-order-chip {
+    font-size: calc(0.9rem * var(--reader-font-scale, 1)) !important;
+}
+
+/* ================= تبديل تخطيط العرض على الآيباد والبيسي (الصورة بجانب السؤال أو فوقه) ================= */
+@media (min-width: 768px) {
+    body.trainer-layout-stacked #station-body-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 1.25rem !important;
+    }
+    body.trainer-layout-stacked #q-img-col:not(.hidden) {
+        order: 1 !important;
+        grid-column: 1 / -1 !important;
+    }
+    body.trainer-layout-stacked #q-text-col {
+        order: 2 !important;
+        grid-column: 1 / -1 !important;
+    }
+    body.trainer-layout-stacked #q-image {
+        max-height: 360px !important;
+    }
+
+    body.trainer-layout-side #station-body-grid {
+        grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+    }
+    body.trainer-layout-side #q-img-col:not(.hidden) {
+        order: 2 !important;
+        grid-column: span 5 / span 5 !important;
+    }
+    body.trainer-layout-side #q-text-col {
+        order: 1 !important;
+        grid-column: span 7 / span 7 !important;
+    }
+    body.trainer-layout-side #station-body-grid:has(#q-img-col.hidden) #q-text-col,
+    body.trainer-layout-side #station-body-grid:has(#q-img-col[style*="display: none"]) #q-text-col {
+        grid-column: 1 / -1 !important;
+    }
+}
+
+/* ================= أزرار التقييم المتباعد SM-2 (Again / Hard / Good / Easy) في أنكي ================= */
+.mq-srs-btn {
+    border-radius: 14px;
+    padding: 0.65rem 0.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-weight: 800;
+    border: 1.5px solid transparent;
+    transition: transform 0.12s ease, filter 0.15s ease, border-color 0.15s ease;
+    cursor: pointer;
+}
+.mq-srs-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+.mq-srs-again { background: rgba(225, 29, 72, 0.18); border-color: rgba(244, 63, 94, 0.45); color: #fda4af; }
+.mq-srs-hard  { background: rgba(217, 119, 6, 0.18); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
+.mq-srs-good  { background: rgba(5, 150, 105, 0.20); border-color: rgba(16, 185, 129, 0.48); color: #6ee7b7; }
+.mq-srs-easy  { background: rgba(2, 132, 199, 0.18); border-color: rgba(56, 189, 248, 0.45); color: #7dd3fc; }
+
+body.light-mode .mq-srs-again { background: rgba(225, 29, 72, 0.10); color: #9f1239 !important; }
+body.light-mode .mq-srs-hard  { background: rgba(217, 119, 6, 0.10); color: #92400e !important; }
+body.light-mode .mq-srs-good  { background: rgba(5, 150, 105, 0.10); color: #065f46 !important; }
+body.light-mode .mq-srs-easy  { background: rgba(2, 132, 199, 0.10); color: #075985 !important; }
