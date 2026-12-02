@@ -375,6 +375,7 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
             <div class="flex flex-wrap items-center gap-2">
 				<a id="header-student-site-link" href="index.html" class="cyan-pill px-4 py-2 rounded-xl text-xs flex items-center gap-1.5"><span>🏠</span><span>العودة لموقع الطلاب</span></a>
                 <button id="header-export-datajs-btn" onclick="exportUpdatedDataJsFile()" class="cyan-pill px-3.5 py-2 rounded-xl text-xs text-emerald-300">📥 تحميل data.js</button>
+				<button id="header-flush-cloud-btn" onclick="flushCloudStationsAfterExport()" class="cyan-pill px-3.5 py-2 rounded-xl text-xs text-amber-300 border-amber-500/40" title="يُضغط بعد رفع data.js الجديد إلى GitHub لتصفير استهلاك Firebase">🧹 تفريغ السحابة (<span id="cloud-stations-count-badge">0</span>)</button>
                 <button onclick="logoutAdminPage()" class="bg-rose-500/20 border border-rose-500/40 text-rose-300 px-3.5 py-2 rounded-xl text-xs font-bold">🔒 خروج</button>
             </div>
         </div>
@@ -791,6 +792,9 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
                 </div>
 
                 <button type="button" onclick="saveSiteBroadcastSettings()" class="w-full emerald-btn py-3 rounded-xl text-xs sm:text-sm shadow-lg">🔔 حفظ وتحديث النصوص وموعد الاختبار في موقع الطلاب</button>
+				<div class="pt-3 border-t border-slate-700">
+                    <button type="button" id="opt-db-btn" onclick="optimizeExistingCloudDatabase()" class="w-full cyan-pill py-2.5 rounded-xl text-xs text-amber-300 border-amber-500/40">⚡ ضغط الصور وتفعيل الكاش الذكي (Version Check)</button>
+                </div>
             </div>
         </section>
 
@@ -1476,7 +1480,7 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
             document.getElementById('header-role-badge').innerText = isOwner ? 'SUPER ADMIN • AUTH 🔒' : `ADMIN • ${trackTxt}`;
             document.getElementById('header-owner-sub').innerText = `${currentAdminName} (${userObj.uniId}) • مقفول على جهاز: ${getOrCreateDeviceId()}`;
 
-            ['tab-btn-security', 'header-export-datajs-btn'].forEach(id => {
+            ['tab-btn-security', 'header-export-datajs-btn', 'header-flush-cloud-btn'].forEach(id => {
                 document.getElementById(id)?.classList.toggle('hidden', !isOwner);
             });
 
@@ -1779,6 +1783,7 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(subjectsConfig)
                 });
+				await bumpCloudVersion('subjects');
                 showToast('✅ تم حفظ المواد وحالات الإخفاء/الإظهار ومزامنة الـ Checklist والتدريب المخصص!', 'green');
             } catch (e) {
                 showToast('⚠️ تم الحفظ محلياً فقط، تحقق من الإنترنت.', 'gold');
@@ -3624,14 +3629,117 @@ const BADGE_PRESET_OPTIONS = [
             } catch (e) {}
         }
 
-        // ================= 11. النشر السحابي وبنك الأسئلة والإعدادات =================
+       // ================= 11. النشر السحابي المحسّن (ضغط الصور + منع رفع fullSlideImage + Version Check) =================
+        async function bumpCloudVersion(key) {
+            try {
+                await fetch(`${FIREBASE_BASE_URL}/content/version/${key}.json`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(Date.now())
+                });
+            } catch (e) {}
+        }
+
+        async function compressDataUrlForCloud(dataUrl, maxWidth = 850, quality = 0.72) {
+            if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) return dataUrl || '';
+            if (dataUrl.length < 45000 && dataUrl.startsWith('data:image/webp')) return dataUrl;
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        const scale = img.width > maxWidth ? (maxWidth / img.width) : 1;
+                        const c = document.createElement('canvas');
+                        c.width = Math.max(1, Math.round(img.width * scale));
+                        c.height = Math.max(1, Math.round(img.height * scale));
+                        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                        let out = c.toDataURL('image/webp', quality);
+                        if (!out.startsWith('data:image/webp')) out = c.toDataURL('image/jpeg', quality);
+                        resolve(out.length < dataUrl.length ? out : dataUrl);
+                    } catch (e) { resolve(dataUrl); }
+                };
+                img.onerror = () => resolve(dataUrl);
+                img.src = dataUrl;
+            });
+        }
+
+        async function prepareStationForCloud(st) {
+            const clean = { ...st };
+            // عدم رفع صورة الشريحة الكاملة إلى Firebase لأنها تستهلك أضعاف المساحة بلا حاجة
+            delete clean.fullSlideImage;
+            if (clean.customImage && clean.customImage.startsWith('data:image/')) {
+                clean.customImage = await compressDataUrlForCloud(clean.customImage, 850, 0.72);
+            }
+            return clean;
+        }
+
+        async function prepareStationsListForCloud(list) {
+            const out = [];
+            for (const item of (Array.isArray(list) ? list : [])) {
+                if (item && item.id) out.push(await prepareStationForCloud(item));
+            }
+            return out;
+        }
+
+        async function optimizeExistingCloudDatabase() {
+            const btn = document.getElementById('opt-db-btn');
+            if (btn) { btn.disabled = true; btn.innerText = '⏳ جاري ضغط وتنظيف قاعدة البيانات...'; }
+            try {
+                const res = await fetch(`${FIREBASE_BASE_URL}/content/stations.json?t=${Date.now()}`, { cache: 'no-store' });
+                const cloudList = res.ok ? await res.json() : [];
+                let savedMsg = 'تم تفعيل نظام Version Check بنجاح!';
+                if (Array.isArray(cloudList) && cloudList.length > 0) {
+                    const beforeKB = Math.round(JSON.stringify(cloudList).length / 1024);
+                    const cleaned = await prepareStationsListForCloud(cloudList);
+                    const afterKB = Math.round(JSON.stringify(cleaned).length / 1024);
+                    localStorage.setItem('med26_dynamic_stations', JSON.stringify(cleaned));
+                    await fetch(`${FIREBASE_BASE_URL}/content/stations.json`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(cleaned)
+                    });
+                    savedMsg = `✅ تم تقليص حجم الأسئلة من ${beforeKB} KB إلى ${afterKB} KB وتفعيل الكاش الذكي!`;
+                }
+                const now = Date.now();
+                await fetch(`${FIREBASE_BASE_URL}/content/version.json`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ stations: now, subjects: now, settings: now })
+                });
+                showToast(savedMsg, 'green');
+            } catch (e) {
+                showToast('❌ حدث خطأ أثناء الضغط، تأكد من الاتصال بالإنترنت.', 'red');
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerText = '⚡ ضغط الصور وتفعيل الكاش الذكي (Version Check)'; }
+            }
+        }
+
+        let cloudDeletedIdsCache = [];
+
+        function updateCloudStationsBadge(count) {
+            const el = document.getElementById('cloud-stations-count-badge');
+            if (el) el.innerText = typeof count === 'number' ? count : 0;
+        }
+
+        async function saveDeletedIdsToCloud(idsArr) {
+            const unique = Array.from(new Set((Array.isArray(idsArr) ? idsArr : []).map(Number).filter(n => !isNaN(n))));
+            cloudDeletedIdsCache = unique;
+            localStorage.setItem('med26_deleted_ids', JSON.stringify(unique));
+            try {
+                await fetch(`${FIREBASE_BASE_URL}/content/deletedIds.json`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(unique)
+                });
+            } catch (e) {}
+        }
+
         async function publishAllDrafts() {
             if (!draftStations.length) return;
             const btn = document.getElementById('publish-btn');
-            btn.disabled = true; btn.innerText = '⏳ جاري النشر...';
+            btn.disabled = true; btn.innerText = '⏳ جاري الضغط والنشر...';
 
             let maxId = questionsDB.reduce((m, q) => Math.max(m, q.id || 0), 1000);
-            const toPublish = [...draftStations].map(st => {
+            const rawPublish = [...draftStations].map(st => {
                 maxId++;
                 return {
                     id: maxId, subject: st.subject, lab: st.lab, track: st.track || activeTrack,
@@ -3639,17 +3747,21 @@ const BADGE_PRESET_OPTIONS = [
                     category: st.category, type: st.type, highYield: !!st.highYield, hideAiViva: false,
                     noSample: !st.customImage, q: st.q, a: plainTextAnswerToHtml(st.plainA),
                     options: st.options || [], correct: st.correct || 0, note: st.note || '',
-                    customImage: st.customImage || '', fullSlideImage: st.fullSlideImage || st.customImage || '',
+                    customImage: st.customImage || '',
                     page: maxId, slot: 0
                 };
             });
 
+            const toPublish = await prepareStationsListForCloud(rawPublish);
+
             let dyn = [];
             try { dyn = JSON.parse(localStorage.getItem('med26_dynamic_stations') || '[]'); } catch (e) {}
-            const combined = [...dyn, ...toPublish];
+            const combined = await prepareStationsListForCloud([...dyn, ...toPublish]);
             localStorage.setItem('med26_dynamic_stations', JSON.stringify(combined));
+            updateCloudStationsBadge(combined.length);
             try {
                 await fetch(`${FIREBASE_BASE_URL}/content/stations.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(combined) });
+                await bumpCloudVersion('stations');
             } catch (e) {}
 
             toPublish.forEach(q => questionsDB.push(q));
@@ -3657,28 +3769,59 @@ const BADGE_PRESET_OPTIONS = [
             renderDrafts();
             renderQuestionBankList();
             btn.disabled = false; btn.innerText = '🚀 اعتماد ونشر';
-            showToast(`🎉 تم نشر ${toPublish.length} سؤال في (${activeTrack === 'theory' ? 'قسم النظري' : 'قسم العملي'}) بنجاح!`, 'green');
+            showToast(`🎉 تم ضغط ونشر ${toPublish.length} سؤال في (${activeTrack === 'theory' ? 'قسم النظري' : 'قسم العملي'}) بنجاح!`, 'green');
         }
 
         async function persistStationToCloud(stationObj) {
+            const cleanObj = await prepareStationForCloud(stationObj);
+            Object.assign(stationObj, cleanObj);
+            delete stationObj.fullSlideImage;
             let dyn = [];
             try { dyn = JSON.parse(localStorage.getItem('med26_dynamic_stations') || '[]'); } catch (e) {}
-            const idx = dyn.findIndex(item => item.id === stationObj.id);
-            if (idx !== -1) dyn[idx] = stationObj; else dyn.push(stationObj);
-            localStorage.setItem('med26_dynamic_stations', JSON.stringify(dyn));
+            const idx = dyn.findIndex(item => item.id === cleanObj.id);
+            if (idx !== -1) dyn[idx] = cleanObj; else dyn.push(cleanObj);
+            const cleanedAll = await prepareStationsListForCloud(dyn);
+            localStorage.setItem('med26_dynamic_stations', JSON.stringify(cleanedAll));
+            updateCloudStationsBadge(cleanedAll.length);
+            if (cloudDeletedIdsCache.includes(cleanObj.id)) {
+                await saveDeletedIdsToCloud(cloudDeletedIdsCache.filter(x => x !== cleanObj.id));
+            }
             try {
-                await fetch(`${FIREBASE_BASE_URL}/content/stations.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dyn) });
+                await fetch(`${FIREBASE_BASE_URL}/content/stations.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cleanedAll) });
+                await bumpCloudVersion('stations');
             } catch (e) {}
         }
 
         async function syncDynamicStationsFromCloud() {
             try {
-                const res = await fetch(`${FIREBASE_BASE_URL}/content/stations.json?t=${Date.now()}`);
-                if (res.ok) { const cloud = await res.json(); if (Array.isArray(cloud)) localStorage.setItem('med26_dynamic_stations', JSON.stringify(cloud)); }
+                const [stRes, delRes] = await Promise.all([
+                    fetch(`${FIREBASE_BASE_URL}/content/stations.json?t=${Date.now()}`, { cache: 'no-store' }),
+                    fetch(`${FIREBASE_BASE_URL}/content/deletedIds.json?t=${Date.now()}`, { cache: 'no-store' })
+                ]);
+                if (delRes && delRes.ok) {
+                    const cloudDel = await delRes.json();
+                    cloudDeletedIdsCache = Array.isArray(cloudDel) ? cloudDel.map(Number).filter(n => !isNaN(n)) : [];
+                    localStorage.setItem('med26_deleted_ids', JSON.stringify(cloudDeletedIdsCache));
+                }
+                if (stRes && stRes.ok) {
+                    const cloud = await stRes.json();
+                    const arr = Array.isArray(cloud) ? cloud : [];
+                    localStorage.setItem('med26_dynamic_stations', JSON.stringify(arr));
+                    updateCloudStationsBadge(arr.length);
+                }
             } catch (e) {}
             try {
+                const delSet = new Set(JSON.parse(localStorage.getItem('med26_deleted_ids') || '[]').map(Number));
+                for (let k = questionsDB.length - 1; k >= 0; k--) {
+                    if (delSet.has(Number(questionsDB[k]?.id))) questionsDB.splice(k, 1);
+                }
                 const dyn = JSON.parse(localStorage.getItem('med26_dynamic_stations') || '[]');
-                dyn.forEach(st => { const i = questionsDB.findIndex(q => q.id === st.id); if (i !== -1) questionsDB[i] = st; else questionsDB.push(st); });
+                updateCloudStationsBadge(dyn.length);
+                dyn.forEach(st => {
+                    if (!st || delSet.has(Number(st.id))) return;
+                    const i = questionsDB.findIndex(q => q.id === st.id);
+                    if (i !== -1) questionsDB[i] = st; else questionsDB.push(st);
+                });
             } catch (e) {}
             renderQuestionBankList();
         }
@@ -3694,7 +3837,7 @@ const BADGE_PRESET_OPTIONS = [
             document.getElementById('total-q-count').innerText = trackAll.length;
 
             const filtered = trackAll.filter(item => {
-                if (sub !== 'ALL' && item.subject !== sub) return false;
+                if (sub !== 'ALL' && String(item.subject || '').trim().toLowerCase() !== String(sub).trim().toLowerCase()) return false;
                 if (cat !== 'ALL' && item.category !== cat) return false;
                 if (q && !String(item.id).includes(q) && !(item.q || '').toLowerCase().includes(q) && !(item.a || '').toLowerCase().includes(q) && !(item.lab || '').toLowerCase().includes(q)) return false;
                 return true;
@@ -3721,17 +3864,20 @@ const BADGE_PRESET_OPTIONS = [
         }
 
         async function deleteQuestionFromBank(id) {
-            if (!confirm('حذف هذه المحطة نهائياً؟')) return;
+            if (!confirm('حذف هذه المحطة نهائياً من الموقع؟')) return;
             const i = questionsDB.findIndex(q => q.id === id);
             if (i !== -1) questionsDB.splice(i, 1);
             try {
                 let dyn = JSON.parse(localStorage.getItem('med26_dynamic_stations') || '[]');
                 dyn = dyn.filter(q => q.id !== id);
                 localStorage.setItem('med26_dynamic_stations', JSON.stringify(dyn));
+                updateCloudStationsBadge(dyn.length);
                 await fetch(`${FIREBASE_BASE_URL}/content/stations.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dyn) });
+                await saveDeletedIdsToCloud([...cloudDeletedIdsCache, id]);
+                await bumpCloudVersion('stations');
             } catch (e) {}
             renderQuestionBankList();
-            showToast('🗑️ تم حذف المحطة من بنك الأسئلة.', 'red');
+            showToast('🗑️ تم حذف المحطة وإخفاؤها عن الطلاب فوراً.', 'red');
         }
 
        let siteSettingsCache = {};
@@ -3802,6 +3948,7 @@ const BADGE_PRESET_OPTIONS = [
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(nextSettings)
                 });
+				await bumpCloudVersion('settings');
                 showToast(`🔔 تم حفظ وتحديث نصوص وموعد الاختبار لـ (${activeTrack === 'theory' ? 'قسم النظري' : 'قسم العملي'}) فوراً!`, 'green');
             } catch (e) {
                 showToast('❌ تعذر الحفظ في Firebase، تحقق من اتصالك بالإنترنت.', 'red');
@@ -3830,14 +3977,97 @@ const BADGE_PRESET_OPTIONS = [
             showToast('🗑️ تم حذف الاسم من لوحة المتصدرين.', 'red');
         }
 
-        function exportUpdatedDataJsFile() {
-            const content = `window.questionsDB = ${JSON.stringify(questionsDB, null, 2)};\nwindow.F2_OSPE_LABS = ${JSON.stringify(window.F2_OSPE_LABS || [], null, 2)};\nwindow.labKnowledgeBase = ${JSON.stringify(window.labKnowledgeBase || {}, null, 2)};`;
-            const blob = new Blob([content], { type: 'application/javascript;charset=utf-8' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = 'data.js';
-            a.click();
-            showToast('📥 تم تحميل ملف data.js المحدث بنجاح!', 'green');
+        function findJsArrayClosingBracket(code, openBracketIdx) {
+            let depth = 0, inStr = false, quote = '', escaped = false, inLine = false, inBlock = false;
+            for (let i = openBracketIdx; i < code.length; i++) {
+                const ch = code[i], next = code[i + 1];
+                if (inLine) { if (ch === '\n') inLine = false; continue; }
+                if (inBlock) { if (ch === '*' && next === '/') { inBlock = false; i++; } continue; }
+                if (inStr) {
+                    if (escaped) { escaped = false; continue; }
+                    if (ch === '\\') { escaped = true; continue; }
+                    if (ch === quote) inStr = false;
+                    continue;
+                }
+                if (ch === '/' && next === '/') { inLine = true; i++; continue; }
+                if (ch === '/' && next === '*') { inBlock = true; i++; continue; }
+                if (ch === '"' || ch === "'" || ch === '`') { inStr = true; quote = ch; continue; }
+                if (ch === '[') depth++;
+                else if (ch === ']') { depth--; if (depth === 0) return i; }
+            }
+            return -1;
+        }
+
+        async function exportUpdatedDataJsFile() {
+            const btn = document.getElementById('header-export-datajs-btn');
+            if (btn) { btn.disabled = true; btn.innerText = '⏳ جاري تجهيز data.js...'; }
+            try {
+                const cleanedList = await prepareStationsListForCloud(questionsDB);
+                const newDbDecl = `const questionsDB = ${JSON.stringify(cleanedList, null, 2)};`;
+                let finalContent = '';
+
+                try {
+                    const res = await _nativeFetch(`data.js?t=${Date.now()}`, { cache: 'no-store' });
+                    if (res.ok) {
+                        const origText = await res.text();
+                        const match = origText.match(/(?:(?:const|let|var)\s+|window\.)questionsDB\s*=\s*\[/);
+                        if (match) {
+                            const openIdx = match.index + match[0].length - 1;
+                            const closeIdx = findJsArrayClosingBracket(origText, openIdx);
+                            if (closeIdx !== -1) {
+                                let afterIdx = closeIdx + 1;
+                                if (origText[afterIdx] === ';') afterIdx++;
+                                finalContent = origText.slice(0, match.index) + newDbDecl + origText.slice(afterIdx);
+                            }
+                        }
+                    }
+                } catch (e) {}
+
+                if (!finalContent) {
+                    const labsOut = typeof F2_OSPE_LABS !== 'undefined' ? F2_OSPE_LABS : (window.F2_OSPE_LABS || []);
+                    const kbOut = typeof labKnowledgeBase !== 'undefined' ? labKnowledgeBase : (window.labKnowledgeBase || {});
+                    finalContent = `${newDbDecl}\nconst F2_OSPE_LABS = ${JSON.stringify(labsOut, null, 2)};\nconst labKnowledgeBase = ${JSON.stringify(kbOut, null, 2)};`;
+                    showToast('⚠️ تعذر قراءة قالب data.js الحالي (تأكد أنك فاتح لوحة الأدمن من رابط الموقع وليس محلياً).', 'gold');
+                }
+
+                const blob = new Blob([finalContent], { type: 'application/javascript;charset=utf-8' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'data.js';
+                a.click();
+                showToast(`📥 تم تحميل data.js (${cleanedList.length} سؤال) مع الحفاظ على محرك المزامنة والمناضل! ارفعه بـ GitHub Desktop ثم فرّغ السحابة.`, 'green');
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerText = '📥 تحميل data.js'; }
+            }
+        }
+
+        async function flushCloudStationsAfterExport() {
+            if (currentAdminRole !== 'super_admin') {
+                showToast('⛔ هذه الأداة مخصصة للمالك (Super Admin) فقط.', 'red');
+                return;
+            }
+            const curCount = document.getElementById('cloud-stations-count-badge')?.innerText || '0';
+            if (!confirm(`🧹 تفريغ سحابة الأسئلة على Firebase (${curCount} سؤال مؤقت حالياً)؟\n\n⚠️ خطوة إلزامية قبل الموافقة:\n1. هل حملت ملف data.js المحدث من زر (📥 تحميل data.js)؟\n2. هل رفعته عبر GitHub Desktop وانتظرت دقيقة حتى يظهر على الموقع؟`)) return;
+            if (!confirm('تأكيد نهائي: سيتم تصفير /content/stations.json و /content/deletedIds.json ليعود استهلاك الأسئلة في Firebase إلى 0 بايت. متابعة؟')) return;
+
+            const btn = document.getElementById('header-flush-cloud-btn');
+            if (btn) { btn.disabled = true; btn.innerText = '⏳ جاري التفريغ...'; }
+            try {
+                await Promise.all([
+                    fetch(`${FIREBASE_BASE_URL}/content/stations.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: '[]' }),
+                    fetch(`${FIREBASE_BASE_URL}/content/deletedIds.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: '[]' })
+                ]);
+                cloudDeletedIdsCache = [];
+                localStorage.setItem('med26_dynamic_stations', '[]');
+                localStorage.setItem('med26_deleted_ids', '[]');
+                await bumpCloudVersion('stations');
+                updateCloudStationsBadge(0);
+                showToast('✅ تم تفريغ سحابة الأسئلة بنجاح! جميع الأسئلة الآن تُحمَّل من GitHub بـ 0 بايت استهلاك من Firebase.', 'green');
+            } catch (e) {
+                showToast('❌ تعذر التفريغ، تحقق من الاتصال بالإنترنت.', 'red');
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = '🧹 تفريغ السحابة (<span id="cloud-stations-count-badge">0</span>)'; }
+            }
         }
 
         window.addEventListener('DOMContentLoaded', initAdminBoot);

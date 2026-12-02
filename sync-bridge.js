@@ -68,6 +68,42 @@
         return String(str || '').toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g, '_').replace(/^_+|_+$/g, '') || 'item';
     }
 
+    // أيقونات SVG موحّدة ومصغّرة لكل مادة طبية
+    window.getMed26SubjectIconSvg = function(subjectName, size = 20) {
+        const key = String(subjectName || '').trim().toLowerCase();
+        const s = Number(size) || 20;
+        let inner = '';
+        if (key.includes('genet')) {
+            // شريط DNA للـ Genetics
+            inner = `<path d="M8 3c0 4 8 4 8 9s-8 5-8 9"/><path d="M16 3c0 4-8 4-8 9s8 5 8 9"/><line x1="9" y1="6" x2="15" y2="6"/><line x1="9.5" y1="12" x2="14.5" y2="12"/><line x1="9" y1="18" x2="15" y2="18"/>`;
+        } else if (key.includes('micro')) {
+            // ميكروب للـ Microbiology
+            inner = `<circle cx="12" cy="12" r="5.2"/><circle cx="10.5" cy="10.8" r="1" fill="currentColor" stroke="none"/><circle cx="13.8" cy="13.2" r="0.9" fill="currentColor" stroke="none"/><line x1="12" y1="3" x2="12" y2="6.8"/><line x1="12" y1="17.2" x2="12" y2="21"/><line x1="3" y1="12" x2="6.8" y2="12"/><line x1="17.2" y1="12" x2="21" y2="12"/><line x1="5.6" y1="5.6" x2="8.3" y2="8.3"/><line x1="15.7" y1="15.7" x2="18.4" y2="18.4"/><line x1="18.4" y1="5.6" x2="15.7" y2="8.3"/><line x1="8.3" y1="15.7" x2="5.6" y2="18.4"/>`;
+        } else if (key.includes('histo')) {
+            // خلية بنواة للـ Histology
+            inner = `<path d="M12 3.5c4.9 0 8.5 3.3 8.5 8.1 0 4.9-3.9 8.9-8.8 8.9-4.7 0-8.2-3.4-8.2-8.2 0-5 3.6-8.8 8.5-8.8z"/><circle cx="11.5" cy="12" r="3.1"/><circle cx="12" cy="11.6" r="1" fill="currentColor" stroke="none"/><circle cx="16.4" cy="9.5" r="0.8" fill="currentColor" stroke="none"/><circle cx="15.8" cy="15.5" r="0.8" fill="currentColor" stroke="none"/>`;
+        } else if (key.includes('pharm')) {
+            // كبسولة للـ Pharmacology
+            inner = `<path d="M10.5 4.5a4.24 4.24 0 0 1 6 6l-6 6a4.24 4.24 0 0 1-6-6l6-6z"/><line x1="7.5" y1="7.5" x2="13.5" y2="13.5"/><line x1="12.2" y1="6.8" x2="14.2" y2="8.8"/>`;
+        } else if (key.includes('patho')) {
+            // مجهر للـ Pathology
+            inner = `<path d="M6 19.5h12"/><path d="M10 19.5v-2.5"/><path d="M14.5 17a5.5 5.5 0 0 0-1-10.9"/><path d="M9.5 4.5l3 1.5-2.5 5-3-1.5 2.5-5z"/><line x1="7" y1="13.5" x2="13" y2="13.5"/>`;
+        } else if (key.includes('bioch')) {
+            // حلقة جزيئية للـ Biochemistry
+            inner = `<polygon points="12,4 18,7.5 18,14.5 12,18 6,14.5 6,7.5"/><line x1="12" y1="4" x2="12" y2="1.8"/><line x1="18" y1="14.5" x2="20.5" y2="16"/><line x1="6" y1="14.5" x2="3.5" y2="16"/><circle cx="12" cy="11" r="2.2"/>`;
+        } else if (key.includes('physio')) {
+            // نبض ECG للـ Physiology
+            inner = `<path d="M2.5 12h4l2.2-6 3.1 12 2.4-7.5 1.8 1.5h5.5"/>`;
+        } else if (key.includes('surg')) {
+            // مشرط/جراحة للـ Surgery
+            inner = `<path d="M14.5 4.5l5 5-8.5 8.5-5.5 1.5 1.5-5.5 7.5-9.5z"/><line x1="12.5" y1="6.5" x2="17.5" y2="11.5"/>`;
+        } else {
+            // أيقونة طبية عامة للمواد الأخرى
+            inner = `<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/>`;
+        }
+        return `<span class="subject-svg-icon" aria-hidden="true"><svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${inner}</svg></span>`;
+    };
+
     // التحقق من أن السؤال يتبع المسار الحالي (عملي أو نظري) وغير مخفي في Draft Mode
     window.isQuestionVisibleInTrack = function(q) {
         if (!q) return false;
@@ -219,7 +255,7 @@
             if (bgStage && bgStage.dataset.practicalArt !== '1') {
                 bgStage.dataset.practicalArt = '1';
                 bgStage.innerHTML = `
-                    <svg class="w-full h-full opacity-25" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+                    <svg class="bg-streaks-svg" xmlns="http://www.w3.org/2000/svg">
                         <defs>
                             <pattern id="practical-streaks" width="90" height="90" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
                                 <line x1="15" y1="0" x2="15" y2="55" stroke="#ebd2a4" stroke-width="4" stroke-linecap="round" opacity="0.45"/>
@@ -281,6 +317,7 @@
         ['إخفاء المادة واللاب', 'إخفاء المادة والمحاضرة'],
         ['قسم التدريبات العملية', 'قسم التدريبات النظرية'],
         ['التدريبات العملية', 'التدريبات النظرية'],
+        ['تدريب عملي', 'تدريب نظري'],
         ['أسطورة الـ OSPE', 'أسطورة النظري'],
         ['وحش العملي', 'وحش النظري'],
         ['بصمة "المناضل" السريعة', 'ربط "المناضل" السريع'],
@@ -316,7 +353,7 @@
         if (bgStage && bgStage.dataset.theoryArt !== '1') {
             bgStage.dataset.theoryArt = '1';
             bgStage.innerHTML = `
-                <svg class="w-full h-full opacity-25" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+                <svg class="bg-streaks-svg" xmlns="http://www.w3.org/2000/svg">
                     <defs>
                         <pattern id="theory-streaks" width="90" height="90" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
                             <line x1="15" y1="0" x2="15" y2="55" stroke="#fb7185" stroke-width="4" stroke-linecap="round" opacity="0.45"/>
@@ -524,16 +561,16 @@
                 <div class="neutral-disc-card max-w-2xl w-full rounded-3xl px-5 py-7 sm:px-10 sm:py-10 text-center space-y-5 mx-auto relative">
                     <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-2xl text-slate-800">🛡️</div>
                     <div class="inline-block px-3.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold">تنويه هام وإقرار استخدام داخلي</div>
-                    <div class="bg-slate-50 border border-slate-200 rounded-2xl px-5 py-6 sm:px-7 sm:py-7 text-base sm:text-xl font-bold text-slate-800 leading-[2.1]">
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl px-5 py-6 sm:px-7 sm:py-7 text-base sm:text-xl font-bold text-slate-800 leading-[2.25]">
                         <p>
                             أُعِدَّت هذه المنصة التدريبية من قِبَل <span class="font-black text-slate-950 underline decoration-slate-400 underline-offset-4">طلاب دفعة 26</span> ومُخصَّصةٌ <span class="font-black text-slate-950">حصراً للاستخدام الداخلي</span>،
                             <br class="hidden md:inline">
-                            و<span class="font-black text-red-700 bg-red-50 px-2 py-0.5 rounded-lg border border-red-200">يُحظر تماماً نشرها أو تداولها</span> مع <span class="font-black text-red-700">الدفعات الأخرى أو أي جهات خارجية</span>.
+                            و<span class="inline-block font-black text-red-700 bg-red-50 px-2.5 py-0.5 mx-1 my-1 rounded-lg border border-red-200 leading-normal">يُحظر تماماً نشرها أو تداولها</span> مع <span class="font-black text-red-700">الدفعات الأخرى أو أي جهات خارجية</span>.
                         </p>
                     </div>
                     ${usernameFieldHtml}
                     <div class="pt-1">
-                        <button type="button" onclick="acceptDisclaimer()" class="w-full sm:w-80 bg-slate-900 hover:bg-slate-800 text-white py-3.5 rounded-2xl text-base sm:text-lg font-black shadow-lg transition cursor-pointer">موافق</button>
+                        <button type="button" onclick="acceptDisclaimer()" style="color:#ffffff !important;" class="w-full sm:w-80 bg-slate-900 hover:bg-slate-800 text-white py-3.5 rounded-2xl text-base sm:text-lg font-black shadow-lg transition cursor-pointer">موافق</button>
                     </div>
                     <a id="stealth-disc-link" href="admin.html" class="stealth-admin-link">🔒 Admin</a>
                 </div>
@@ -718,7 +755,7 @@
                 return `
                     <label class="flex flex-wrap items-center gap-2 cursor-pointer font-bold text-xs sm:text-sm bg-[var(--bg-card)] p-3 rounded-xl border border-[var(--border-color)]" style="border-top: 3px solid ${subColor};">
                         <input type="checkbox" class="custom-sub-main-cb w-4 h-4" style="accent-color:${accentColor}" value="${subName.replace(/"/g, '&quot;')}" checked>
-                        <span class="font-black" style="color:${subColor}">${subName}</span>
+                        <span class="font-black inline-flex items-center gap-1.5" style="color:${subColor}">${window.getMed26SubjectIconSvg(subName, 16)}<span>${subName}</span></span>
                         <div class="sublabs-container-box w-full mt-2 pt-2 border-t border-slate-700/70 space-y-1 text-right" dir="rtl" onclick="event.stopPropagation()">
                             <div class="text-[11px] font-black text-[var(--gold-bright)] mb-1 flex justify-between items-center">
                                 <span>${IS_THEORY ? '📖' : '🔬'} ${subGroupWord} ${subName} (${subLabs.length}):</span>
@@ -762,8 +799,9 @@
             const qType = document.getElementById('custom-type')?.value || 'all';
             const highYieldOnly = !!document.getElementById('custom-highyield')?.checked;
 
+            const checkedSubjectsLow = checkedSubjects.map(s => String(s || '').trim().toLowerCase());
             return qArr.filter(q => {
-                if (!checkedSubjects.includes(q.subject)) return false;
+                if (!checkedSubjectsLow.includes(String(q.subject || '').trim().toLowerCase())) return false;
                 if (hasSubLabs) {
                     const qLabLow = (q.lab || '').toLowerCase();
                     const labId = typeof window.detectStationLabId === 'function' ? window.detectStationLabId(q) : null;
@@ -818,18 +856,23 @@
             const visibleLabs = (sub.labs || []).filter(l => !l.hidden);
             const numStr = String(sIdx + 1).padStart(2, '0');
 
-            const subQs = qArr.filter(q => q.subject === subName);
+            const subNameLow = subName.trim().toLowerCase();
+            const subQs = qArr.filter(q => String(q.subject || '').trim().toLowerCase() === subNameLow);
             const doneSub = subQs.filter(q => (typeof masteredIds !== 'undefined') && masteredIds.includes(q.id)).length;
             const subPct = subQs.length ? Math.round((doneSub / subQs.length) * 100) : 0;
 
             const labsHtml = visibleLabs.map((labObj, lIdx) => {
                 const labName = labObj.name;
-                const labQs = qArr.filter(q => q.subject === subName && (q.lab || '').includes(labName));
+                const labNameLow = labName.trim().toLowerCase();
+                const labQs = subQs.filter(q => {
+                    const qLabLow = String(q.lab || '').trim().toLowerCase();
+                    return qLabLow === labNameLow || (labNameLow && qLabLow.includes(labNameLow));
+                });
                 const doneLab = labQs.filter(q => (typeof masteredIds !== 'undefined') && masteredIds.includes(q.id)).length;
                 const labPct = labQs.length ? Math.round((doneLab / labQs.length) * 100) : 0;
                 const spanCls = (visibleLabs.length === 1 || (visibleLabs.length % 2 === 1 && lIdx === visibleLabs.length - 1)) ? 'sm:col-span-2' : '';
 
-                const clObj = labsArr.find(l => l.subject === subName && l.title === labName);
+                const clObj = labsArr.find(l => l.subject.trim().toLowerCase() === subNameLow && l.title.trim().toLowerCase() === labNameLow);
                 const isCheckedInCl = clObj && checklistData[clObj.id] && checklistData[clObj.id].study1;
 
                 let inlineStyle = '';
@@ -862,7 +905,7 @@
                                 <span class="w-11 h-11 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center text-xl sm:text-2xl font-black shrink-0" style="background: rgba(${rgb}, 0.18); color: ${subColor}; border: 1px solid rgba(${rgb}, 0.45);">${numStr}</span>
                                 <div>
                                     <div class="flex items-center gap-2 flex-wrap">
-                                        <h3 class="text-lg sm:text-2xl font-black tracking-wide">${subName}</h3>
+                                        <h3 class="text-lg sm:text-2xl font-black tracking-wide inline-flex items-center gap-2"><span style="color:${subColor}">${window.getMed26SubjectIconSvg(subName, 22)}</span><span>${subName}</span></h3>
                                         <span class="text-[10px] px-2 py-0.5 rounded-full font-extrabold" style="background: rgba(${rgb}, 0.18); color: ${subColor}; border: 1px solid rgba(${rgb}, 0.45);">${visibleLabs.length} ${subTagWord}</span>
                                     </div>
                                     <p class="text-xs text-[var(--text-muted)]">${subQs.length} ${itemUnit} في البنك</p>
@@ -958,7 +1001,7 @@
                 const query = (document.getElementById('atlas-search')?.value || '').toLowerCase().trim();
                 const filtered = getQuestionsArray().filter(q => {
                     if (!window.isQuestionVisibleInTrack(q)) return false;
-                    if (typeof currentAtlasFilter !== 'undefined' && currentAtlasFilter !== 'ALL' && q.subject !== currentAtlasFilter) return false;
+                    if (typeof currentAtlasFilter !== 'undefined' && currentAtlasFilter !== 'ALL' && String(q.subject || '').trim().toLowerCase() !== String(currentAtlasFilter).trim().toLowerCase()) return false;
                     if (query && !(q.q || '').toLowerCase().includes(query) && !(q.a || '').toLowerCase().includes(query) && !(q.lab || '').toLowerCase().includes(query)) return false;
                     return true;
                 });
@@ -1149,13 +1192,25 @@
         });
         setTimeout(() => { cleanupAlMunadilUI(); attachContextFilter(); }, 300);
     }
-
     // ================= 10. المزامنة السحابية الشاملة =================
+    window.MED26_DELETED_IDS = new Set();
+
+    function applyDeletedIdsInPlace(delList) {
+        const arr = Array.isArray(delList) ? delList.map(Number).filter(n => !isNaN(n)) : [];
+        window.MED26_DELETED_IDS = new Set(arr);
+        if (!arr.length) return;
+        const qArr = getQuestionsArray();
+        for (let i = qArr.length - 1; i >= 0; i--) {
+            if (window.MED26_DELETED_IDS.has(Number(qArr[i]?.id))) qArr.splice(i, 1);
+        }
+    }
+
     function mergeDynamicStationsInPlace(list) {
         if (!Array.isArray(list) || !list.length) return;
         const qArr = getQuestionsArray();
         list.forEach(st => {
             if (!st || !st.id) return;
+            if (window.MED26_DELETED_IDS.has(Number(st.id))) return;
             const idx = qArr.findIndex(q => q.id === st.id);
             if (idx !== -1) qArr[idx] = st;
             else qArr.push(st);
@@ -1313,7 +1368,12 @@
         if (IS_THEORY) applyTheoryVisualAndTerminologyPass();
     }
 
+    let _cloudSyncStarted = false;
     async function syncEverythingFromCloud() {
+        if (_cloudSyncStarted) return;
+        _cloudSyncStarted = true;
+
+        try { applyDeletedIdsInPlace(JSON.parse(localStorage.getItem('med26_deleted_ids') || '[]')); } catch (e) {}
         try { mergeDynamicStationsInPlace(JSON.parse(localStorage.getItem('med26_dynamic_stations') || '[]')); } catch (e) {}
         try {
             const localSet = JSON.parse(localStorage.getItem('med26_site_settings_cache') || 'null');
@@ -1325,33 +1385,61 @@
         } catch (e) {}
 
         try {
-            const [stRes, subRes, setRes] = await Promise.all([
-                fetch(`${FB_URL}/content/stations.json?t=${Date.now()}`, { cache: 'no-store' }),
-                fetch(`${FB_URL}/content/subjects.json?t=${Date.now()}`, { cache: 'no-store' }),
-                fetch(`${FB_URL}/settings.json?t=${Date.now()}`, { cache: 'no-store' })
+            // فحص ملف النسخة الخفيف أولاً (~60 بايت) بدلاً من تحميل كل البيانات في كل زيارة
+            let cloudVer = null;
+            const verRes = await fetch(`${FB_URL}/content/version.json?t=${Date.now()}`, { cache: 'no-store' });
+            if (verRes.ok) cloudVer = await verRes.json();
+
+            const hasVer = !!(cloudVer && typeof cloudVer === 'object');
+            const needStations = !hasVer || localStorage.getItem('med26_dynamic_stations') === null || String(cloudVer.stations || 0) !== localStorage.getItem('med26_ver_stations');
+            const needSubjects = !hasVer || localStorage.getItem('med26_subjects_config') === null || String(cloudVer.subjects || 0) !== localStorage.getItem('med26_ver_subjects');
+            const needSettings = !hasVer || localStorage.getItem('med26_site_settings_cache') === null || String(cloudVer.settings || 0) !== localStorage.getItem('med26_ver_settings');
+
+            if (!needStations && !needSubjects && !needSettings) return;
+
+            const [stRes, delRes, subRes, setRes] = await Promise.all([
+                needStations ? fetch(`${FB_URL}/content/stations.json?t=${Date.now()}`, { cache: 'no-store' }) : Promise.resolve(null),
+                needStations ? fetch(`${FB_URL}/content/deletedIds.json?t=${Date.now()}`, { cache: 'no-store' }) : Promise.resolve(null),
+                needSubjects ? fetch(`${FB_URL}/content/subjects.json?t=${Date.now()}`, { cache: 'no-store' }) : Promise.resolve(null),
+                needSettings ? fetch(`${FB_URL}/settings.json?t=${Date.now()}`, { cache: 'no-store' }) : Promise.resolve(null)
             ]);
-            if (stRes.ok) {
-                const cloudDyn = await stRes.json();
-                if (Array.isArray(cloudDyn)) {
-                    localStorage.setItem('med26_dynamic_stations', JSON.stringify(cloudDyn));
-                    mergeDynamicStationsInPlace(cloudDyn);
-                }
+
+            let shouldRefreshUI = false;
+            if (delRes && delRes.ok) {
+                const cloudDel = await delRes.json();
+                const delArr = Array.isArray(cloudDel) ? cloudDel : [];
+                localStorage.setItem('med26_deleted_ids', JSON.stringify(delArr));
+                applyDeletedIdsInPlace(delArr);
+                shouldRefreshUI = true;
             }
-            if (subRes.ok) {
+            if (stRes && stRes.ok) {
+                const cloudDyn = await stRes.json();
+                const dynArr = Array.isArray(cloudDyn) ? cloudDyn : [];
+                localStorage.setItem('med26_dynamic_stations', JSON.stringify(dynArr));
+                mergeDynamicStationsInPlace(dynArr);
+                shouldRefreshUI = true;
+                if (hasVer) localStorage.setItem('med26_ver_stations', String(cloudVer.stations || 0));
+            }
+            if (subRes && subRes.ok) {
                 const cloudSubs = await subRes.json();
                 if (Array.isArray(cloudSubs) && cloudSubs.length > 0) {
                     localStorage.setItem('med26_subjects_config', JSON.stringify(cloudSubs));
                     applyAllSyncedUI(cloudSubs);
+                    shouldRefreshUI = false;
                 } else {
-                    applyAllSyncedUI(window.MED26_ALL_SUBJECTS);
+                    shouldRefreshUI = true;
                 }
+                if (hasVer) localStorage.setItem('med26_ver_subjects', String(cloudVer.subjects || 0));
             }
-            if (setRes.ok) {
+            if (shouldRefreshUI) applyAllSyncedUI(window.MED26_ALL_SUBJECTS);
+
+            if (setRes && setRes.ok) {
                 const cloudSet = await setRes.json();
                 if (cloudSet) {
                     localStorage.setItem('med26_site_settings_cache', JSON.stringify(cloudSet));
                     applySiteSettingsFromCloud(cloudSet);
                 }
+                if (hasVer) localStorage.setItem('med26_ver_settings', String(cloudVer.settings || 0));
             }
         } catch (e) {}
     }
@@ -1382,13 +1470,18 @@
                 textCol.classList.toggle('lg:col-span-12', hasNoSample);
             }
 
-            const subCfg = window.MED26_ALL_SUBJECTS.find(s => s.name === q.subject);
+            const subCfg = window.MED26_ALL_SUBJECTS.find(s => s.name.trim().toLowerCase() === String(q.subject || '').trim().toLowerCase());
             const subEl = document.getElementById('q-subject');
-            if (subEl && subCfg && subCfg.color) {
-                const rgb = hexToRgbTuple(subCfg.color);
-                subEl.style.background = `rgba(${rgb}, 0.18)`;
-                subEl.style.color = subCfg.color;
-                subEl.style.border = `1px solid rgba(${rgb}, 0.45)`;
+            if (subEl) {
+                subEl.classList.add('inline-flex', 'items-center', 'gap-1.5');
+                const safeQSub = String(q.subject || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                subEl.innerHTML = `${window.getMed26SubjectIconSvg(q.subject, 13)}<span>${safeQSub}</span>`;
+                if (subCfg && subCfg.color) {
+                    const rgb = hexToRgbTuple(subCfg.color);
+                    subEl.style.background = `rgba(${rgb}, 0.18)`;
+                    subEl.style.color = subCfg.color;
+                    subEl.style.border = `1px solid rgba(${rgb}, 0.45)`;
+                }
             }
 
             const yrEl = document.getElementById('q-year');
@@ -1396,6 +1489,12 @@
                 const rawLabel = (typeof q.badgeText === 'string') ? q.badgeText.trim() : String(q.year || '').trim();
                 if (!rawLabel) yrEl.classList.add('hidden');
                 else { yrEl.classList.remove('hidden'); yrEl.innerText = /^\d{4}$/.test(rawLabel) ? ('دفعة ' + rawLabel) : rawLabel; }
+            }
+
+            const compTagEl = document.getElementById('q-compilation-tag');
+            if (compTagEl) {
+                const isComp = (q.category || 'compilation') === 'compilation';
+                compTagEl.innerText = isComp ? '📌 تجميعات سابقة موثقة' : (IS_THEORY ? '🧪 تدريب نظري' : '🧪 تدريب عملي');
             }
 
             const aiBtn = document.getElementById('ai-floating-btn');
@@ -1422,19 +1521,64 @@
                 alert(IS_THEORY ? '📖 لا توجد أسئلة نظري منشورة بعد — سيضيفها فريق التجميعات قريباً!' : 'لا توجد محطات مطابقة حالياً.');
                 return;
             }
-            if (opts.category === 'practice') {
-                const matches = trackQs.filter(q => q.category === 'practice' && (!opts.subject || q.subject === opts.subject) && (!opts.lab || (q.lab || '').includes(opts.lab)));
+            if (opts.category === 'practice' || opts.category === 'compilation') {
+                const wantCat = opts.category;
+                const subLow = opts.subject ? String(opts.subject).trim().toLowerCase() : '';
+                const labLow = opts.lab ? String(opts.lab).trim().toLowerCase() : '';
+                const matches = trackQs.filter(q => {
+                    const qCat = String(q.category || 'compilation').trim().toLowerCase();
+                    if (qCat !== wantCat) return false;
+                    if (subLow && String(q.subject || '').trim().toLowerCase() !== subLow) return false;
+                    if (labLow && !String(q.lab || '').trim().toLowerCase().includes(labLow)) return false;
+                    if (opts.year && String(q.year || '') !== String(opts.year)) return false;
+                    if (opts.highYield && !q.highYield) return false;
+                    return true;
+                });
+
                 if (matches.length > 0) {
-                    clearInterval(timerInterval); isExamSimulator = false; isBlitzMode = false; sessionResults = {}; sessionStartTime = Date.now();
+                    clearInterval(timerInterval);
+                    if (typeof activeVsOpponent !== 'undefined') activeVsOpponent = null;
+                    if (typeof is1v1CreatorMode !== 'undefined') is1v1CreatorMode = false;
+                    isExamSimulator = false; isBlitzMode = false;
+                    if (typeof activeTimerSeconds !== 'undefined') activeTimerSeconds = opts.timer || 0;
+                    sessionResults = {}; sessionStartTime = Date.now();
+                    if (typeof currentStreak !== 'undefined') currentStreak = 0;
+                    if (typeof maxSessionStreak !== 'undefined') maxSessionStreak = 0;
+                    if (typeof updateStreakUI === 'function') updateStreakUI();
                     currentList = matches; currentIndex = 0;
-                    document.getElementById('trainer-title').innerText = `🧪 تدريبات ${opts.subject || 'شاملة'} (${matches.length} ${IS_THEORY ? 'سؤال' : 'محطة'})`;
-                    switchView('trainer'); renderQuestion(); return;
+                    const unit = IS_THEORY ? 'سؤال' : 'محطة';
+                    const titleEl = document.getElementById('trainer-title');
+                    if (titleEl) {
+                        titleEl.innerText = wantCat === 'practice'
+                            ? `🧪 تدريبات ${opts.subject || 'شاملة'} (${matches.length} ${unit})`
+                            : `📌 تجميعات ${opts.subject || 'شاملة'} فقط (${matches.length} ${unit})`;
+                    }
+                    switchView('trainer');
+                    if (typeof updateVsLiveBanner === 'function') updateVsLiveBanner();
+                    if (typeof playExamStartSound === 'function') playExamStartSound();
+                    renderQuestion();
+                    if (IS_THEORY) setTimeout(applyTheoryVisualAndTerminologyPass, 40);
+                    return;
                 }
+
+                if (wantCat === 'practice') {
+                    const noPracSub = document.getElementById('no-practice-subject');
+                    if (noPracSub) {
+                        const lbl = IS_THEORY ? 'قسم التدريبات النظرية' : 'قسم التدريبات العملية';
+                        noPracSub.innerText = opts.subject ? `${lbl} • ${opts.subject}` : `${lbl} • MED26`;
+                    }
+                    switchView('no-practice');
+                    if (IS_THEORY) setTimeout(applyTheoryVisualAndTerminologyPass, 40);
+                    return;
+                }
+
+                alert(IS_THEORY ? 'لا توجد تجميعات نظري مطابقة لهذا الخيار حالياً.' : 'لا توجد تجميعات مطابقة لهذا الخيار حالياً.');
+                return;
             }
             if (typeof origStartTrain === 'function') {
                 origStartTrain(opts);
                 if (Array.isArray(currentList)) {
-                    const filtered = currentList.filter(window.isQuestionVisibleInTrack);
+                    const filtered = currentList.filter(q => window.isQuestionVisibleInTrack(q) && (!opts.category || opts.category === 'all' || String(q.category || 'compilation').trim().toLowerCase() === String(opts.category).trim().toLowerCase()));
                     if (!filtered.length) {
                         switchView('home');
                         alert(IS_THEORY ? 'لا توجد أسئلة نظري مطابقة لهذا الخيار حالياً.' : 'لا توجد محطات مطابقة لهذا الخيار حالياً.');
@@ -1450,12 +1594,12 @@
 
         const origSim = window.startExamSimulator;
         if (typeof origSim === 'function' && !origSim._v8Synced) {
-            window.startExamSimulator = function(customList = null, customTitle = null) {
-                try { mergeDynamicStationsInPlace(JSON.parse(localStorage.getItem('med26_dynamic_stations') || '[]')); } catch (e) {}
-                const pool = customList || getQuestionsArray().filter(window.isQuestionVisibleInTrack).sort(() => Math.random() - 0.5).slice(0, 18);
-                if (!pool.length) { alert('لا توجد أسئلة منشورة في هذا القسم لبدء المحاكي بعد!'); return; }
-                const title = customTitle || (IS_THEORY ? `⏱️ محاكي الاختبار النظري (${pool.length} سؤال • من 20 درجة)` : null);
-                const r = origSim.apply(this, [pool, title]);
+            window.startExamSimulator = function(customList = null, customTitle = null, vsOpts = null) {
+             try { mergeDynamicStationsInPlace(JSON.parse(localStorage.getItem('med26_dynamic_stations') || '[]')); } catch (e) {}
+             const pool = customList || getQuestionsArray().filter(window.isQuestionVisibleInTrack).sort(() => Math.random() - 0.5).slice(0, 18);
+             if (!pool.length) { alert('لا توجد أسئلة منشورة في هذا القسم لبدء المحاكي بعد!'); return; }
+             const title = customTitle || (IS_THEORY ? `⏱️ محاكي الاختبار النظري (${pool.length} سؤال • من 20 درجة)` : null);
+             const r = origSim.apply(this, [pool, title, vsOpts]);
                 if (IS_THEORY) setTimeout(applyTheoryVisualAndTerminologyPass, 40);
                 return r;
             };

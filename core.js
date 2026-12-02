@@ -20,6 +20,11 @@ var maxSessionStreak = 0;
 var currentAtlasFilter = 'ALL';
 var currentSpotStation = null;
 
+// متغيرات وضع تحدي 1v1 (0 بايت على Firebase)
+var activeVsOpponent = null;
+var is1v1CreatorMode = false;
+var lastFinishedSessionSummary = null;
+
 var loupeActive = false;
 var currentRotation = 0;
 var enhanceLevel = 0;
@@ -29,6 +34,200 @@ var mistakeIds = JSON.parse(localStorage.getItem('med26_f2_mistakes') || '[]');
 var bookmarkIds = JSON.parse(localStorage.getItem('med26_f2_bookmarks') || '[]');
 var personalNotes = JSON.parse(localStorage.getItem('med26_f2_notes') || '{}');
 
+// ================= محرك تشفير وفك تشفير روابط تحدي 1v1 (يدعم الأسماء العربية) =================
+function formatSecMMSS(sec) {
+    const s = Math.max(0, parseInt(sec, 10) || 0);
+    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}
+
+function encodeVsPayload(obj) {
+    try {
+        const json = JSON.stringify(obj);
+        const bytes = new TextEncoder().encode(json);
+        let bin = '';
+        bytes.forEach(b => { bin += String.fromCharCode(b); });
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    } catch (e) { return ''; }
+}
+
+function decodeVsPayload(str) {
+    try {
+        if (!str) return null;
+        let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const obj = JSON.parse(new TextDecoder().decode(bytes));
+        if (obj && typeof obj.n === 'string' && typeof obj.s === 'number') return obj;
+    } catch (e) {}
+    return null;
+}
+
+// ================= محرك بنك الأخطاء والمراجعة المتباعدة الذكية (التثبيت المزدوج 2×) =================
+var smartMistakesMap = {};
+var smartMistakeToastTimer = null;
+(function initSmartMistakesStore() {
+    try {
+        const raw = JSON.parse(localStorage.getItem('med26_smart_mistakes_v1') || '{}');
+        if (raw && typeof raw === 'object' && !Array.isArray(raw)) smartMistakesMap = raw;
+    } catch (e) { smartMistakesMap = {}; }
+    if (Array.isArray(mistakeIds)) {
+        mistakeIds.forEach(id => {
+            const k = String(id);
+            if (!smartMistakesMap[k]) smartMistakesMap[k] = { streak: 0, misses: 1, lastSeen: Date.now() };
+        });
+    }
+    mistakeIds = Object.keys(smartMistakesMap).map(Number).filter(n => !isNaN(n));
+    localStorage.setItem('med26_smart_mistakes_v1', JSON.stringify(smartMistakesMap));
+    localStorage.setItem('med26_f2_mistakes', JSON.stringify(mistakeIds));
+})();
+
+function syncSmartMistakesStorage() {
+    mistakeIds = Object.keys(smartMistakesMap).map(Number).filter(n => !isNaN(n));
+    localStorage.setItem('med26_smart_mistakes_v1', JSON.stringify(smartMistakesMap));
+    localStorage.setItem('med26_f2_mistakes', JSON.stringify(mistakeIds));
+}
+
+function getTrackMistakeQuestions() {
+    const curTrack = document.body.dataset.track === 'theory' ? 'theory' : 'practical';
+    const db = typeof questionsDB !== 'undefined' ? questionsDB : [];
+    return db
+        .filter(q => smartMistakesMap[String(q.id)] && (q.track || 'practical') === curTrack)
+        .sort((a, b) => (smartMistakesMap[String(a.id)]?.streak || 0) - (smartMistakesMap[String(b.id)]?.streak || 0));
+}
+
+function hideSmartMistakeToast() {
+    clearTimeout(smartMistakeToastTimer);
+    document.getElementById('smart-mistake-toast')?.classList.add('hidden');
+}
+
+function dismissSmartMistakeToastForever() {
+    localStorage.setItem('med26_hide_mistake_toasts', '1');
+    hideSmartMistakeToast();
+    updateMistakeToastMenuLabel();
+}
+
+function toggleMistakeToastsPref() {
+    if (localStorage.getItem('med26_hide_mistake_toasts') === '1') {
+        localStorage.removeItem('med26_hide_mistake_toasts');
+        updateMistakeToastMenuLabel();
+        showSmartMistakeToast('🔔 تم تفعيل إشعارات الأخطاء المنبثقة مجدداً', 'emerald', true);
+    } else {
+        dismissSmartMistakeToastForever();
+    }
+}
+
+function updateMistakeToastMenuLabel() {
+    const muted = localStorage.getItem('med26_hide_mistake_toasts') === '1';
+    const txt = muted ? '🔔 إعادة تفعيل إشعارات الأخطاء' : '🔕 إيقاف إشعارات الأخطاء نهائياً';
+    ['toggle-mistake-toasts-label', 'mob-toggle-mistake-toasts-label'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerText = txt;
+    });
+}
+
+function showSmartMistakeToast(msg, tone = 'rose', forceShow = false) {
+    if (!forceShow && localStorage.getItem('med26_hide_mistake_toasts') === '1') return;
+    const el = document.getElementById('smart-mistake-toast');
+    if (!el) return;
+    const styles = {
+        emerald: 'bg-emerald-950/95 border-emerald-400/80 text-emerald-100',
+        amber: 'bg-amber-950/95 border-amber-400/80 text-amber-100',
+        rose: 'bg-slate-950/95 border-rose-400/80 text-rose-100'
+    };
+    el.className = `px-3.5 py-2 rounded-2xl text-xs font-extrabold border flex items-center gap-2.5 ${styles[tone] || styles.rose}`;
+    el.innerHTML = `
+        <span class="leading-snug">${msg}</span>
+        <button type="button" onclick="dismissSmartMistakeToastForever()" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-black whitespace-nowrap shrink-0">إيقاف نهائياً</button>
+        <button type="button" onclick="hideSmartMistakeToast()" class="w-5 h-5 rounded-full bg-white/10 hover:bg-white/25 text-[10px] font-black flex items-center justify-center shrink-0">✕</button>
+    `;
+    el.classList.remove('hidden');
+    clearTimeout(smartMistakeToastTimer);
+    smartMistakeToastTimer = setTimeout(hideSmartMistakeToast, 3200);
+}
+
+function updateStationMistakeBadge(qId) {
+    const banner = document.getElementById('station-mistake-banner');
+    if (!banner) return;
+    const rec = smartMistakesMap[String(qId)];
+    if (!rec) { banner.classList.add('hidden'); return; }
+    const st = rec.streak || 0;
+    banner.className = st >= 1
+        ? 'px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-lg text-[10px] sm:text-xs font-extrabold border bg-amber-500/20 border-amber-400/60 text-amber-200'
+        : 'px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-lg text-[10px] sm:text-xs font-extrabold border bg-rose-500/20 border-rose-400/60 text-rose-200';
+    banner.innerText = `🎯 أخطائي (${st}/2)`;
+    banner.classList.remove('hidden');
+}
+
+// ================= إصلاح لون الشريط العلوي للنظري + توهّج بطاقات المواد بلون كل مادة =================
+function hexToRgbaGlow(hex, alpha = 0.36) {
+    if (!hex || typeof hex !== 'string') return '';
+    const m = hex.trim().match(/^#?([0-9a-fA-F]{6})$/);
+    if (!m) return hex;
+    const n = parseInt(m[1], 16);
+    return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+}
+
+function fixTheorySubjectCardTopBorders() {
+    const grid = document.querySelector('#view-home > .grid.grid-cols-1.md\\:grid-cols-2');
+    if (!grid) return;
+
+    const isTheory = document.body.dataset.track === 'theory';
+    let subjects = Array.isArray(window.MED26_ALL_SUBJECTS) ? window.MED26_ALL_SUBJECTS : [];
+    if (!subjects.length) {
+        try { subjects = JSON.parse(localStorage.getItem('med26_subjects_config') || '[]'); } catch (e) {}
+    }
+
+    Array.from(grid.children).forEach(card => {
+        if (!card || card.nodeType !== 1) return;
+        let col = '';
+
+        const titleEl = card.querySelector('h3, h4');
+        const cardTitle = (titleEl?.innerText || '').trim().toLowerCase();
+        if (cardTitle && subjects.length) {
+            const match = subjects.find(s => (s.track || 'practical') === (isTheory ? 'theory' : 'practical') && String(s.name || '').trim().toLowerCase() === cardTitle)
+                || subjects.find(s => String(s.name || '').trim().toLowerCase() === cardTitle);
+            if (match?.color) col = match.color;
+        }
+
+        if (!col) {
+            const styled = card.querySelector('[style*="background-color"], [style*="background:"], [style*="color:"]');
+            if (styled) {
+                const raw = styled.getAttribute('style') || '';
+                const hexM = raw.match(/#[0-9a-fA-F]{6}\b/);
+                if (hexM) col = hexM[0];
+            }
+        }
+        if (!col && card.style.borderTopColor) col = card.style.borderTopColor;
+        if (!col) return;
+
+        card.style.setProperty('--card-glow', hexToRgbaGlow(col, 0.38));
+
+        if (isTheory) {
+            card.style.setProperty('border-top', `3px solid ${col}`, 'important');
+            Array.from(card.children).forEach(ch => {
+                if (ch.offsetHeight > 0 && ch.offsetHeight <= 6) {
+                    ch.style.setProperty('background', col, 'important');
+                }
+            });
+        }
+    });
+}
+
+(function watchSubjectCardsStyle() {
+    let rafId = null;
+    const scheduleFix = () => {
+        if (rafId) return;
+        rafId = requestAnimationFrame(() => { rafId = null; fixTheorySubjectCardTopBorders(); });
+    };
+    window.addEventListener('DOMContentLoaded', () => {
+        fixTheorySubjectCardTopBorders();
+        const home = document.getElementById('view-home');
+        if (home) new MutationObserver(scheduleFix).observe(home, { childList: true, subtree: true });
+    });
+})();
+
 var PAGE_TITLES_MAP = {
     home: 'الرئيسية | منصة OSPE التفاعلية MED26',
     atlas: 'الأطلس البصري ومفاتيح البصم | MED26 OSPE',
@@ -37,27 +236,46 @@ var PAGE_TITLES_MAP = {
     trainer: 'جلسة التدريب والاختبار | MED26 OSPE',
     report: 'تقرير النتيجة ونقاط الضعف | MED26 OSPE',
     'no-practice': 'قسم التدريبات العملية | MED26 OSPE',
-    checklist: 'جدول ختم اللابات Checklist | MED26 OSPE'
+    checklist: 'جدول ختم اللابات Checklist | MED26 OSPE',
+    anki: 'قسم بطاقات أنكي التفاعلية (MedQuest) | MED26',
+    'anki-player': 'جلسة بطاقات أنكي التفاعلية | MED26'
 };
 var MULTI_PAGE_FILES = { home: 'index.html', atlas: 'atlas.html', custom: 'custom.html', scoreboard: 'scoreboard.html' };
+
 var MED26_ADHKAR_LIST = [
-    // آيات قرآنية للتوفيق والطمأنينة وطلب العلم
+    // آيات قرآنية في الذكر والطمأنينة والصبر وطلب العلم
+    "📖 ﴿وَاذْكُر رَّبَّكَ كَثِيرًا وَسَبِّحْ بِالْعَشِيِّ وَالْإِبْكَارِ﴾",
+    "📖 ﴿رَّبُّ السَّمَاوَاتِ وَالْأَرْضِ وَمَا بَيْنَهُمَا فَاعْبُدْهُ وَاصْطَبِرْ لِعِبَادَتِهِ ۚ هَلْ تَعْلَمُ لَهُ سَمِيًّا﴾",
+    "📖 ﴿وَاذْكُرِ اسْمَ رَبِّكَ وَتَبَتَّلْ إِلَيْهِ تَبْتِيلًا﴾",
     "📖 ﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾",
     "📖 ﴿رَبِّ اشْرَحْ لِي صَدْرِي ۝ وَيَسِّرْ لِي أَمْرِي﴾",
     "📖 ﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾",
+    "📖 ﴿فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ﴾",
+    "📖 ﴿وَاذْكُر رَّبَّكَ إِذَا نَسِيتَ وَقُلْ عَسَىٰ أَن يَهْدِيَنِ رَبِّي لِأَقْرَبَ مِنْ هَٰذَا رَشَدًا﴾",
+    "📖 ﴿وَسَبِّحْ بِحَمْدِ رَبِّكَ قَبْلَ طُلُوعِ الشَّمْسِ وَقَبْلَ غُرُوبِهَا﴾",
+    "📖 ﴿وَمِنَ اللَّيْلِ فَسَبِّحْهُ وَإِدْبَارَ النُّجُومِ﴾",
     "📖 ﴿إِنَّ مَعَ الْعُسْرِ يُسْرًا﴾",
+    "📖 ﴿سَيَجْعَلُ اللَّهُ بَعْدَ عُسْرٍ يُسْرًا﴾",
     "📖 ﴿وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ﴾",
+    "📖 ﴿وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا ۝ وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ﴾",
     "📖 ﴿وَمَا تَوْفِيقِي إِلَّا بِاللَّهِ عَلَيْهِ تَوَكَّلْتُ وَإِلَيْهِ أُنِيبُ﴾",
+    "📖 ﴿وَتَوَكَّلْ عَلَى الْحَيِّ الَّذِي لَا يَمُوتُ وَسَبِّحْ بِحَمْدِهِ﴾",
     "📖 ﴿إِنَّ اللَّهَ لَا يُضِيعُ أَجْرَ مَنْ أَحْسَنَ عَمَلًا﴾",
     "📖 ﴿وَأَن لَّيْسَ لِلْإِنسَانِ إِلَّا مَا سَعَىٰ ۝ وَأَنَّ سَعْيَهُ سَوْفَ يُرَىٰ﴾",
     "📖 ﴿يَرْفَعِ اللَّهُ الَّذِينَ آمَنُوا مِنكُمْ وَالَّذِينَ أُوتُوا الْعِلْمَ دَرَجَاتٍ﴾",
     "📖 ﴿لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا﴾",
     "📖 ﴿لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ﴾",
     "📖 ﴿وَاصْبِرْ فَإِنَّ اللَّهَ لَا يُضِيعُ أَجْرَ الْمُحْسِنِينَ﴾",
+    "📖 ﴿فَاصْبِرْ إِنَّ وَعْدَ اللَّهِ حَقٌّ وَاسْتَغْفِرْ لِذَنبِكَ﴾",
+    "📖 ﴿إِنَّ اللَّهَ مَعَ الصَّابِرِينَ﴾",
     "📖 ﴿وَقَالَ رَبُّكُمُ ادْعُونِي أَسْتَجِبْ لَكُمْ﴾",
+    "📖 ﴿إِنَّ رَبِّي قَرِيبٌ مُّجِيبٌ﴾",
+    "📖 ﴿وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰ﴾",
+    "📖 ﴿وَالذَّاكِرِينَ اللَّهَ كَثِيرًا وَالذَّاكِرَاتِ أَعَدَّ اللَّهُ لَهُم مَّغْفِرَةً وَأَجْرًا عَظِيمًا﴾",
+    "📖 ﴿فَسَبِّحْ بِحَمْدِ رَبِّكَ وَكُن مِّنَ السَّاجِدِينَ﴾",
     "📖 ﴿إِن يَنصُرْكُمُ اللَّهُ فَلَا غَالِبَ لَكُمْ﴾",
 
-    // أذكار وأدعية المذاكرة والاختبارات
+    // أذكار وأدعية المذاكرة والاختبارات والسكينة
     "🌿 سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ",
     "✨ اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى نَبِيِّنَا مُحَمَّدٍ",
     "🤲 اللَّهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا، وَأَنْتَ تَجْعَلُ الْحَزْنَ إِذَا شِئْتَ سَهْلًا",
@@ -71,8 +289,17 @@ var MED26_ADHKAR_LIST = [
     "🌙 لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
     "🤲 اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا",
     "🌿 سُبْحَانَ اللَّهِ وَبِحَمْدِهِ عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ",
-    "✨ اللَّهُمَّ بَارِكْ لِي فِي وَقْتِي وَجُهْدِي وَارْزُقْنِي التَّوْفِيقَ وَالسَّدَادَ"
+    "✨ اللَّهُمَّ بَارِكْ لِي فِي وَقْتِي وَجُهْدِي وَارْزُقْنِي التَّوْفِيقَ وَالسَّدَادَ",
+    "🤲 اللَّهُمَّ إِنِّي أَسْتَوْدِعُكَ مَا قَرَأْتُ وَمَا حَفِظْتُ وَمَا تَعَلَّمْتُ فَرُدَّهُ عِنْدَ حَاجَتِي إِلَيْهِ",
+    "💎 اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ",
+    "🤍 رَبِّ أَدْخِلْنِي مُدْخَلَ صِدْقٍ وَأَخْرِجْنِي مُخْرَجَ صِدْقٍ وَاجْعَل لِّي مِن لَّدُنكَ سُلْطَانًا نَّصِيرًا",
+    "🌟 رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا وَرَسُولًا",
+    "🌿 اللَّهُمَّ فَقِّهْنِي فِي عِلْمِي، وَافْتَحْ عَلَيَّ فُتُوحَ الْعَارِفِينَ",
+    "✨ يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ",
+    "🤲 اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ، وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ",
+    "🌱 أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ"
 ];
+
 var BUZZWORDS_DATA = [
     ['Tonsillitis + Exudate + Cocci in chains', 'Streptococcus pyogenes (Beta)'],
     ['Yellow colonies on Mannitol Salt Agar (MSA)', 'Staphylococcus aureus'],
@@ -88,7 +315,7 @@ var BUZZWORDS_DATA = [
     ['Orange peel skin + Nipple retraction + Redness', "Peau d'orange (Breast Cancer)"]
 ];
 
-var currentDhikrIdx = 0;
+var currentDhikrIdx = Math.floor(Math.random() * MED26_ADHKAR_LIST.length);
 var pomoTimeLeft = parseInt(localStorage.getItem('med26_pomo_custom_min') || '25', 10) * 60;
 var pomoTotalTime = pomoTimeLeft;
 var pomoInterval = null;
@@ -102,14 +329,114 @@ var prevCohortSnapshot = {};
 var cohortToastTimer = null;
 var initialPulseShown = false;
 
-if (localStorage.getItem('med26_theme_mode') === 'light') {
-    document.body.classList.add('light-mode');
+// ================= تطبيق المظهر المحفوظ (داكن / أسود عميق AMOLED / فاتح) =================
+function applyThemeMode(mode) {
+    const valid = ['dark', 'amoled', 'light'].includes(mode) ? mode : 'dark';
+    document.body.classList.remove('light-mode', 'amoled-mode');
+    if (valid === 'light') document.body.classList.add('light-mode');
+    else if (valid === 'amoled') document.body.classList.add('amoled-mode');
+    localStorage.setItem('med26_theme_mode', valid);
+    updateThemeLabelsUI(valid);
+}
+
+function updateThemeLabelsUI(mode) {
+    const m = mode || localStorage.getItem('med26_theme_mode') || 'dark';
+    const nextLabel = m === 'dark' ? '🖤 تبديل للأسود العميق (AMOLED)' : m === 'amoled' ? '☀️ تبديل للمظهر الفاتح' : '🌙 تبديل للمظهر الداكن';
+    const shortIcon = m === 'dark' ? '🌙' : m === 'amoled' ? '🖤' : '☀️';
+    ['desktop-theme-label', 'mob-theme-label'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerText = nextLabel;
+    });
+    const trBtn = document.getElementById('trainer-theme-btn');
+    if (trBtn) trBtn.innerText = shortIcon;
+    const mqBtn = document.getElementById('mq-theme-btn');
+    if (mqBtn) mqBtn.innerText = shortIcon;
+}
+
+applyThemeMode(localStorage.getItem('med26_theme_mode') || 'dark');
+
+// ================= التحكم في حركة الخلفية المتحركة (إيقاف/تشغيل) =================
+function getBgMotionEnabled() {
+    return localStorage.getItem('med26_bg_motion_v2') !== 'off';
+}
+function updateBgMotionLabelsUI(enabled) {
+    const on = typeof enabled === 'boolean' ? enabled : getBgMotionEnabled();
+    const txt = on ? '⏸️ إيقاف حركة الخلفية' : '✨ تشغيل حركة الخلفية';
+    ['desktop-bg-motion-label', 'mob-bg-motion-label'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerText = txt;
+    });
+}
+function applyBgMotionPref(enabled) {
+    const on = typeof enabled === 'boolean' ? enabled : getBgMotionEnabled();
+    document.body.classList.toggle('no-bg-motion', !on);
+    localStorage.setItem('med26_bg_motion_v2', on ? 'on' : 'off');
+    updateBgMotionLabelsUI(on);
+}
+function toggleBgMotion() {
+    applyBgMotionPref(!getBgMotionEnabled());
+}
+applyBgMotionPref(getBgMotionEnabled());
+
+// ================= اكتشاف الآيباد والأجهزة اللمسية + تثبيت موضع الصفحة عند اختيار الإجابة =================
+(function detectIPadOrTouchDevice() {
+    try {
+        const ua = navigator.userAgent || '';
+        const isIPad = /iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const isCoarseTouch = !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
+        if (isIPad || isCoarseTouch) document.documentElement.classList.add('is-ipad-or-touch');
+    } catch (e) {}
+})();
+
+var _answerScrollLockDepth = 0;
+function lockScrollDuringAnswerUpdate(fn) {
+    if (_answerScrollLockDepth > 0) return fn();
+    _answerScrollLockDepth++;
+    const lockedY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+    const lockedX = window.scrollX || window.pageXOffset || 0;
+    if (document.activeElement && document.activeElement !== document.body && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+    }
+    try {
+        return fn();
+    } finally {
+        _answerScrollLockDepth--;
+        let userInteracted = false;
+        const cancelLock = () => { userInteracted = true; };
+        window.addEventListener('touchstart', cancelLock, { passive: true, once: true });
+        window.addEventListener('wheel', cancelLock, { passive: true, once: true });
+        const restore = () => {
+            if (userInteracted) return;
+            const curY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+            if (Math.abs(curY - lockedY) > 1) {
+                window.scrollTo({ top: lockedY, left: lockedX, behavior: 'instant' });
+            }
+        };
+        restore();
+        requestAnimationFrame(() => {
+            restore();
+            requestAnimationFrame(restore);
+        });
+        setTimeout(() => {
+            restore();
+            window.removeEventListener('touchstart', cancelLock);
+            window.removeEventListener('wheel', cancelLock);
+        }, 80);
+    }
 }
 
 function formatPomoTime(sec) {
     return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
 }
 
+function toggleAdhkarDrawer() {
+    const body = document.getElementById('adhkar-collapsible-body');
+    const arrow = document.getElementById('adhkar-toggle-arrow');
+    if (!body) return;
+    const isNowHidden = body.classList.toggle('hidden');
+    localStorage.setItem('med26_adhkar_open', isNowHidden ? '0' : '1');
+    if (arrow) arrow.innerText = isNowHidden ? 'تسبيح ▾' : 'طي ▴';
+}
 // ================= 1. بناء هيكل الواجهة الموحّد لجميع الصفحات =================
 (function mountUnifiedAppShell() {
     const root = document.getElementById('app-root');
@@ -123,26 +450,30 @@ function formatPomoTime(sec) {
     const t3 = localStorage.getItem('med26_tasbeeh_3') || '0';
     const t4 = localStorage.getItem('med26_tasbeeh_4') || '0';
     const pomoHidden = localStorage.getItem('med26_hide_pomo') === '1' ? 'hidden' : '';
+    const adhkarOpen = localStorage.getItem('med26_adhkar_open') === '1';
+    const initDhikr = MED26_ADHKAR_LIST[currentDhikrIdx % MED26_ADHKAR_LIST.length];
 
     const marqueeHtml = [
-        `<span class="mx-6 text-xs sm:text-sm font-extrabold text-[var(--gold-bright)]">📖 ﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾</span>`,
+        `<span class="mx-6 text-xs sm:text-sm font-extrabold text-[var(--gold-bright)]">📖 ﴿وَاذْكُر رَّبَّكَ كَثِيرًا وَسَبِّحْ بِالْعَشِيِّ وَالْإِبْكَارِ﴾</span>`,
         `<span class="mx-6 text-xs sm:text-sm font-black text-white" dir="ltr">✨ Done by <span class="kw-highlight">Lester Crest</span> • MED26</span>`,
-        `<span class="mx-6 text-xs sm:text-sm font-extrabold text-emerald-300">📖 ﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾</span>`,
+        `<span class="mx-6 text-xs sm:text-sm font-extrabold text-emerald-300">📖 ﴿رَّبُّ السَّمَاوَاتِ وَالْأَرْضِ وَمَا بَيْنَهُمَا فَاعْبُدْهُ وَاصْطَبِرْ لِعِبَادَتِهِ ۚ هَلْ تَعْلَمُ لَهُ سَمِيًّا﴾</span>`,
         `<span class="mx-6 text-xs sm:text-sm font-extrabold text-[var(--gold-bright)]">🌿 سُبْحَانَ اللَّهِ وَبِحَمْدِهِ • سُبْحَانَ اللَّهِ الْعَظِيمِ</span>`,
-        `<span class="mx-6 text-xs sm:text-sm font-extrabold text-amber-300">📖 ﴿وَمَا تَوْفِيقِي إِلَّا بِاللَّهِ عَلَيْهِ تَوَكَّلْتُ وَإِلَيْهِ أُنِيبُ﴾</span>`,
+        `<span class="mx-6 text-xs sm:text-sm font-extrabold text-amber-300">📖 ﴿وَاذْكُرِ اسْمَ رَبِّكَ وَتَبَتَّلْ إِلَيْهِ تَبْتِيلًا﴾</span>`,
         `<span class="mx-6 text-xs sm:text-sm font-black text-white" dir="ltr">🏛️ MED26 JAZAN UNIVERSITY • FOUNDATION 2 OSPE</span>`,
-        `<span class="mx-6 text-xs sm:text-sm font-extrabold text-emerald-300">🤲 اللَّهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا</span>`,
-        `<span class="mx-6 text-xs sm:text-sm font-extrabold text-[var(--gold-bright)]">📖 ﴿إِنَّ اللَّهَ لَا يُضِيعُ أَجْرَ مَنْ أَحْسَنَ عَمَلًا﴾</span>`,
-        `<span class="mx-6 text-xs sm:text-sm font-extrabold text-amber-300">✨ اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ</span>`,
-        `<span class="mx-6 text-xs sm:text-sm font-extrabold text-emerald-300">📖 ﴿إِنَّ مَعَ الْعُسْرِ يُسْرًا﴾</span>`,
+        `<span class="mx-6 text-xs sm:text-sm font-extrabold text-emerald-300">📖 ﴿فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ﴾</span>`,
+        `<span class="mx-6 text-xs sm:text-sm font-extrabold text-[var(--gold-bright)]">🤲 اللَّهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا</span>`,
+        `<span class="mx-6 text-xs sm:text-sm font-extrabold text-amber-300">📖 ﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾</span>`,
+        `<span class="mx-6 text-xs sm:text-sm font-extrabold text-emerald-300">✨ اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى نَبِيِّنَا مُحَمَّدٍ</span>`,
+        `<span class="mx-6 text-xs sm:text-sm font-extrabold text-[var(--gold-bright)]">📖 ﴿وَمَا تَوْفِيقِي إِلَّا بِاللَّهِ عَلَيْهِ تَوَكَّلْتُ وَإِلَيْهِ أُنِيبُ﴾</span>`,
         `<span class="mx-6 text-xs sm:text-sm font-black text-white" dir="ltr">⚡ Done by <span class="kw-highlight">Lester Crest</span></span>`,
+        `<span class="mx-6 text-xs sm:text-sm font-extrabold text-emerald-300">📖 ﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾</span>`,
         `<span class="mx-6 text-xs sm:text-sm font-extrabold text-[var(--gold-bright)]">💎 لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ</span>`
     ].join('');
 
     const dhikrBar = (id) => `
-        <div id="${id}" onclick="rotateGlobalAdhkar()" class="cursor-pointer app-card rounded-2xl px-4 py-2.5 border border-amber-500/35 flex justify-between items-center gap-2 text-xs font-extrabold">
-            <div class="flex items-center gap-2"><span>🤲</span><span class="text-emerald-300">ذكر وتوفيق:</span><span class="live-dhikr-text text-[var(--gold-bright)] transition-opacity duration-200">${MED26_ADHKAR_LIST[2]}</span></div>
-            <span class="text-[10px] text-[var(--text-muted)] shrink-0">اضغط لذكر آخر 🔄</span>
+        <div id="${id}" onclick="rotateGlobalAdhkar()" class="cursor-pointer app-card rounded-2xl px-4 py-2 border border-amber-500/35 flex justify-between items-center gap-2 text-xs font-extrabold">
+            <div class="flex items-center gap-2 min-w-0"><span>🤲</span><span class="text-emerald-300 shrink-0">ذكر:</span><span class="live-dhikr-text text-[var(--gold-bright)] truncate">${initDhikr}</span></div>
+            <span class="text-[10px] text-[var(--text-muted)] shrink-0">التالي 🔄</span>
         </div>`;
 
     const buzzHtml = BUZZWORDS_DATA.map(([k, v]) => `
@@ -151,7 +482,7 @@ function formatPomoTime(sec) {
             <span class="kw-highlight text-xs sm:text-sm shrink-0">${v}</span>
         </div>`).join('');
 
-    const yearsHtml = ['2025','2024','2023','2022','2021','2020'].map(y => `
+    const yearsHtml = ['2025','2024','2023','2022','2021','2020','2019','2018'].map(y => `
         <label class="flex items-center justify-center gap-1.5 cursor-pointer font-bold text-xs bg-[var(--bg-card)] p-2 rounded-xl border border-[var(--border-color)]">
             <input type="checkbox" value="${y}" checked onchange="updateCustomCount()" class="accent-[#cfa96b]"> ${y}
         </label>`).join('');
@@ -164,6 +495,9 @@ function formatPomoTime(sec) {
         <div class="fog-layer fog-cloud-left"></div>
         <div class="fog-layer fog-bottom-glow"></div>
     </div>
+
+    <!-- شريط التقدّم النحيف المثبّت أعلى شاشة الأسئلة (3px) -->
+    <div id="trainer-top-progress-wrap" class="hidden"><div id="trainer-top-progress-bar"></div></div>
 
     <div id="disclaimer-modal" ${isSubPage ? 'style="display:none;"' : ''}></div>
 
@@ -180,8 +514,8 @@ function formatPomoTime(sec) {
                 </div>
             </div>
 
-            <div id="top-dhikr-pill" onclick="rotateGlobalAdhkar()" title="اضغط للذكر التالي" class="cursor-pointer bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/40 px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-[var(--gold-bright)] flex items-center gap-1.5 transition">
-                <span>📿</span><span class="live-dhikr-text transition-opacity duration-200">${MED26_ADHKAR_LIST[0]}</span>
+            <div id="top-dhikr-pill" onclick="rotateGlobalAdhkar()" title="اضغط للذكر التالي" class="cursor-pointer bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/40 px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-[var(--gold-bright)] flex items-center gap-1.5 transition max-w-[420px]">
+                <span class="shrink-0">📿</span><span class="live-dhikr-text truncate transition-opacity duration-200">${initDhikr}</span>
             </div>
 
             <button id="top-user-badge" onclick="changeUsernamePrompt()" class="pill-btn px-3 py-1.5 rounded-2xl text-xs font-extrabold flex items-center gap-2 shadow-sm">
@@ -189,92 +523,141 @@ function formatPomoTime(sec) {
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-black border text-sky-300 border-sky-400/40 bg-sky-500/15">🌱 مبتدئ</span>
             </button>
 
-            <div class="flex items-center gap-1.5 md:hidden">
-                <button id="mob-top-checklist-btn" onclick="openLabChecklistModal()" class="pill-btn px-2 py-1.5 rounded-xl text-[11px] font-extrabold text-emerald-300">✅ الختم</button>
-                <button onclick="startBlitzMode()" class="pill-btn px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold text-amber-300">⚡ 60ث</button>
-                <button onclick="toggleTheme()" class="pill-btn px-2.5 py-1.5 rounded-xl text-xs font-bold">☀️/🌙</button>
+            <!-- قائمة أدواتي العلوية للجوال -->
+            <div id="mob-tools-dropdown-wrap" class="relative md:hidden">
+                <button type="button" onclick="document.getElementById('mob-tools-menu').classList.toggle('hidden')" class="pill-btn px-2.5 py-1.5 rounded-xl text-[11px] font-black flex items-center gap-1"><span>⚙️ أدواتي</span><span class="text-[9px]">▼</span></button>
+                <div id="mob-tools-menu" class="hidden absolute left-0 mt-2 w-64 bg-[var(--bg-card)] border-2 border-[var(--gold-primary)] rounded-2xl shadow-2xl p-2 z-50 space-y-1 text-right">
+                    <button onclick="openAnkiPage();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-extrabold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-sky-300"><span>🃏 قسم بطاقات أنكي (MedQuest)</span><span>789</span></button>
+                    <button id="mob-custom" onclick="switchView('custom');document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between"><span>🎯 التدريب المخصص</span><span>⬅️</span></button>
+                    <button id="mob-fav" onclick="startTraining({source:'bookmarks'});document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-amber-300"><span>⭐ المفضلة (<span id="mob-fav-count">0</span>)</span><span>⭐</span></button>
+                    <button id="mob-sim" onclick="startExamSimulator();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between"><span>⏱️ المحاكي (18 محطة)</span><span>🚀</span></button>
+                    <button onclick="startBlitzMode();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-amber-300"><span>⚡ تحدي 60 ثانية (Blitz)</span><span>🔥</span></button>
+                    <button onclick="createDirectFriendChallenge();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-emerald-300"><span>⚔️ تحدي صاحبي (1v1)</span><span>🏆</span></button>
+                    <button onclick="startTraining({source:'mistakes'});document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-rose-300"><span>🔁 جلسة مراجعة أخطائي (2×)</span><span>🎯</span></button>
+                    <button onclick="toggleMistakeToastsPref();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-amber-200"><span id="mob-toggle-mistake-toasts-label">🔕 إيقاف إشعارات الأخطاء نهائياً</span><span>💬</span></button>
+                    <button onclick="togglePomodoroVisibility();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-emerald-300"><span>🍅 إظهار / إخفاء بومودورو</span><span>⏱️</span></button>
+                    <button onclick="printCustomPDF('both');document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between"><span>🖨️ طباعة أخطائي ومفضلتي PDF</span><span>📄</span></button>
+                    <button onclick="changeUsernamePrompt();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-amber-300"><span>🔑 اسمي وكود المزامنة</span><span>👤</span></button>
+                    <button onclick="toggleTheme();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between"><span id="mob-theme-label">🖤 تبديل المظهر (داكن/AMOLED/فاتح)</span><span>🎨</span></button>
+                    <button onclick="toggleBgMotion();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-sky-300"><span id="mob-bg-motion-label">⏸️ إيقاف حركة الخلفية</span><span>🌌</span></button>
+                    <a href="https://t.me/Med26JU_bot" target="_blank" class="w-full text-right px-3 py-2 rounded-xl text-xs font-extrabold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-[var(--gold-bright)] border-t border-[var(--border-color)] pt-2"><span>✈️ بوت الدفعة</span><span dir="ltr">@Med26JU_bot</span></a>
+                </div>
             </div>
 
-            <div class="hidden md:flex items-center gap-1.5 bg-[var(--bg-main)]/80 border border-[var(--border-color)] px-2.5 py-1.5 rounded-2xl shadow-inner">
-                <button onclick="switchView('home')" id="nav-home" class="pill-btn ${defView === 'home' ? 'active' : ''} px-3 py-2 rounded-xl text-xs lg:text-sm font-bold">🏠 الرئيسية</button>
-                <button onclick="switchView('scoreboard')" id="nav-scoreboard" class="pill-btn ${defView === 'scoreboard' ? 'active' : ''} px-3 py-2 rounded-xl text-xs lg:text-sm font-black text-orange-300 border-orange-400/40">🔥 Score Board</button>
-                <button onclick="openLabChecklistModal()" id="nav-checklist-btn" type="button" class="pill-btn px-3 py-2 rounded-xl text-xs lg:text-sm font-black inline-flex items-center">✅ Checklist <span id="nav-cl-badge" class="mr-1 px-1.5 py-0.5 text-[10px] rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">0/12</span></button>
-                <button onclick="switchView('atlas')" id="nav-atlas" class="pill-btn ${defView === 'atlas' ? 'active' : ''} px-3 py-2 rounded-xl text-xs lg:text-sm font-bold">🖼️ الأطلس البصري</button>
-                <div id="my-tools-dropdown-wrap" class="relative">
-                    <button type="button" onclick="document.getElementById('my-tools-menu').classList.toggle('hidden')" class="pill-btn px-3.5 py-2 rounded-xl text-xs lg:text-sm font-black flex items-center gap-1.5"><span>⚙️ أدواتي</span><span class="text-[10px]">▼</span></button>
-                    <div id="my-tools-menu" class="hidden absolute left-0 mt-2 w-64 bg-[var(--bg-card)] border-2 border-[var(--gold-primary)] rounded-2xl shadow-2xl p-2 z-50 space-y-1 text-right">
-                        <button onclick="switchView('custom');document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between"><span>🎯 إعداد التدريب المخصص</span><span>⬅️</span></button>
-                        <button onclick="togglePomodoroVisibility();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-emerald-300"><span>🍅 إظهار / إخفاء مؤقت بومودورو</span><span>⏱️</span></button>
-                        <button onclick="printCustomPDF('both');document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between"><span>🖨️ طباعة أخطائي ومفضلتي PDF</span><span>📄</span></button>
-                        <button onclick="changeUsernamePrompt();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-amber-300"><span>🔑 اسمي وكود مزامنة أجهزتي</span><span>👤</span></button>
-                        <button onclick="toggleTheme();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between"><span>☀️ / 🌙 تبديل المظهر (فاتح/داكن)</span><span>🎨</span></button>
-                        <a href="https://t.me/Med26JU_bot" target="_blank" class="w-full text-right px-3 py-2 rounded-xl text-xs font-extrabold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-[var(--gold-bright)] border-t border-[var(--border-color)] pt-2"><span>✈️ بوت الدفعة الرسمي</span><span dir="ltr">@Med26JU_bot</span></a>
+            <!-- شريط التنقل العلوي للجوال -->
+            <div id="mobile-top-nav-row" class="md:hidden w-full pt-1">
+                <div id="mobile-top-nav" class="grid grid-cols-5 gap-1 bg-[var(--bg-main)]/85 border border-[var(--border-color)] p-1 rounded-2xl">
+                    <button onclick="switchView('home')" id="mob-home" class="pill-btn ${defView === 'home' ? 'active' : ''} py-1.5 px-1 rounded-xl flex flex-col items-center justify-center text-[10px] font-extrabold leading-tight"><span class="text-xs">🏠</span><span>الرئيسية</span></button>
+                    <button onclick="openAnkiPage()" id="mob-anki" class="pill-btn py-1.5 px-1 rounded-xl flex flex-col items-center justify-center text-[10px] font-extrabold text-sky-300 leading-tight"><span class="text-xs">🃏</span><span>أنكي</span></button>
+                    <button onclick="switchView('scoreboard')" id="mob-scoreboard" class="pill-btn ${defView === 'scoreboard' ? 'active' : ''} py-1.5 px-1 rounded-xl flex flex-col items-center justify-center text-[10px] font-extrabold text-orange-300 leading-tight"><span class="text-xs">🔥</span><span>المتصدرين</span></button>
+                    <button onclick="openLabChecklistModal()" id="mob-top-checklist-btn" type="button" class="pill-btn py-1.5 px-1 rounded-xl flex flex-col items-center justify-center text-[10px] font-extrabold text-emerald-300 leading-tight"><span class="text-xs">✅</span><span>الختم <span id="mob-cl-badge">0/12</span></span></button>
+                    <button onclick="startTraining({source:'mistakes'})" id="mob-top-mistakes-btn" type="button" class="pill-btn py-1.5 px-1 rounded-xl flex flex-col items-center justify-center text-[10px] font-extrabold text-rose-300 leading-tight"><span class="text-xs">🎯</span><span>أخطائي (<span id="mob-top-mistake-count">0</span>)</span></button>
+                    <button onclick="switchView('atlas')" id="mob-atlas" class="pill-btn ${defView === 'atlas' ? 'active' : ''} py-1.5 px-1 rounded-xl flex flex-col items-center justify-center text-[10px] font-extrabold leading-tight"><span class="text-xs">🖼️</span><span>الأطلس</span></button>
+                </div>
+            </div>
+
+            <!-- شريط التنقل العلوي المتمركز للشاشات المتوسطة والبيسي -->
+            <div id="desktop-nav-row" class="hidden md:flex w-full justify-center pt-0.5">
+                <div id="desktop-main-nav" class="flex flex-wrap items-center justify-center gap-1.5 bg-[var(--bg-main)]/80 border border-[var(--border-color)] px-2.5 py-1.5 rounded-2xl shadow-inner">
+                    <button onclick="switchView('home')" id="nav-home" class="pill-btn ${defView === 'home' ? 'active' : ''} px-3 py-2 rounded-xl text-xs lg:text-sm font-bold">🏠 الرئيسية</button>
+                    <button onclick="switchView('scoreboard')" id="nav-scoreboard" class="pill-btn ${defView === 'scoreboard' ? 'active' : ''} px-3 py-2 rounded-xl text-xs lg:text-sm font-black text-orange-300 border-orange-400/40">🔥 Score Board</button>
+                    <button onclick="openLabChecklistModal()" id="nav-checklist-btn" type="button" class="pill-btn px-3 py-2 rounded-xl text-xs lg:text-sm font-black inline-flex items-center">✅ Checklist <span id="nav-cl-badge" class="mr-1 px-1.5 py-0.5 text-[10px] rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">0/12</span></button>
+                    <button onclick="startTraining({source:'mistakes'})" id="nav-mistakes-btn" type="button" class="pill-btn px-3 py-2 rounded-xl text-xs lg:text-sm font-black text-rose-300 border-rose-400/40 inline-flex items-center">🎯 مراجعة أخطائي <span id="nav-mistakes-badge" class="mr-1 px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500/25 text-rose-200 border border-rose-400/50">0</span></button>
+                    <button onclick="openAnkiPage()" id="nav-anki" class="pill-btn px-3 py-2 rounded-xl text-xs lg:text-sm font-black text-sky-300 border-sky-400/40 inline-flex items-center gap-1"><span>🃏 بطاقات أنكي</span><span class="px-1.5 py-0.5 text-[10px] rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/40">789</span></button>
+                    <button onclick="switchView('atlas')" id="nav-atlas" class="pill-btn ${defView === 'atlas' ? 'active' : ''} px-3 py-2 rounded-xl text-xs lg:text-sm font-bold">🖼️ الأطلس البصري</button>
+                    <div id="my-tools-dropdown-wrap" class="relative">
+                        <button type="button" onclick="document.getElementById('my-tools-menu').classList.toggle('hidden')" class="pill-btn px-3.5 py-2 rounded-xl text-xs lg:text-sm font-black flex items-center gap-1.5"><span>⚙️ أدواتي</span><span class="text-[10px]">▼</span></button>
+                        <div id="my-tools-menu" class="hidden absolute left-0 mt-2 w-64 bg-[var(--bg-card)] border-2 border-[var(--gold-primary)] rounded-2xl shadow-2xl p-2 z-50 space-y-1 text-right">
+                            <button onclick="openAnkiPage();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-extrabold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-sky-300"><span>🃏 قسم بطاقات أنكي (MedQuest)</span><span>789</span></button>
+                            <button onclick="switchView('custom');document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between"><span>🎯 إعداد التدريب المخصص</span><span>⬅️</span></button>
+                            <button onclick="createDirectFriendChallenge();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-emerald-300"><span>⚔️ تحدي صاحبي (1v1)</span><span>🏆</span></button>
+                            <button onclick="startTraining({source:'mistakes'});document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-rose-300"><span>🔁 جلسة مراجعة أخطائي (2×)</span><span>🎯</span></button>
+                            <button onclick="toggleMistakeToastsPref();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-amber-200"><span id="toggle-mistake-toasts-label">🔕 إيقاف إشعارات الأخطاء نهائياً</span><span>💬</span></button>
+                            <button onclick="togglePomodoroVisibility();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-emerald-300"><span>🍅 إظهار / إخفاء مؤقت بومودورو</span><span>⏱️</span></button>
+                            <button onclick="printCustomPDF('both');document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between"><span>🖨️ طباعة أخطائي ومفضلتي PDF</span><span>📄</span></button>
+                            <button onclick="changeUsernamePrompt();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-amber-300"><span>🔑 اسمي وكود مزامنة أجهزتي</span><span>👤</span></button>
+                            <button onclick="toggleTheme();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between"><span id="desktop-theme-label">🖤 تبديل المظهر (داكن/AMOLED/فاتح)</span><span>🎨</span></button>
+                            <button onclick="toggleBgMotion();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-sky-300"><span id="desktop-bg-motion-label">⏸️ إيقاف حركة الخلفية</span><span>🌌</span></button>
+                            <a href="https://t.me/Med26JU_bot" target="_blank" class="w-full text-right px-3 py-2 rounded-xl text-xs font-extrabold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-[var(--gold-bright)] border-t border-[var(--border-color)] pt-2"><span>✈️ بوت الدفعة الرسمي</span><span dir="ltr">@Med26JU_bot</span></a>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </header>
 
-    <main class="flex-grow max-w-[1440px] w-[95%] mx-auto py-4 sm:py-7 space-y-5 sm:space-y-7 relative z-10">
+    <main class="flex-grow max-w-[1440px] w-[95%] mx-auto py-3.5 sm:py-6 space-y-4 sm:space-y-6 relative z-10">
 
-        <!-- 1. الرئيسية -->
-        <section id="view-home" class="${defView === 'home' ? '' : 'hidden'} space-y-5 sm:space-y-7">
-            <div class="app-card rounded-2xl px-4 py-3 sm:px-6 sm:py-3.5 flex flex-wrap justify-between items-center gap-3 border border-amber-500/40">
-                <div class="flex items-center gap-2.5"><span class="text-lg sm:text-xl">⏳</span><span class="text-xs sm:text-sm font-extrabold text-[var(--gold-bright)]">العد التنازلي لاختبار F2 OSPE (27/12 - 8:00 ص):</span></div>
-                <div class="flex items-center gap-2 sm:gap-3 text-center" dir="ltr">
-                    <div class="bg-[var(--bg-secondary)] px-2.5 py-1 rounded-xl border border-[var(--border-color)] min-w-[52px]"><span id="cd-days" class="text-sm sm:text-lg font-black text-[var(--gold-bright)]">00</span><span class="block text-[9px] text-[var(--text-muted)]">DAYS</span></div>
-                    <div class="bg-[var(--bg-secondary)] px-2.5 py-1 rounded-xl border border-[var(--border-color)] min-w-[52px]"><span id="cd-hours" class="text-sm sm:text-lg font-black text-white">00</span><span class="block text-[9px] text-[var(--text-muted)]">HRS</span></div>
-                    <div class="bg-[var(--bg-secondary)] px-2.5 py-1 rounded-xl border border-[var(--border-color)] min-w-[52px]"><span id="cd-mins" class="text-sm sm:text-lg font-black text-white">00</span><span class="block text-[9px] text-[var(--text-muted)]">MIN</span></div>
-                    <div class="bg-[var(--bg-secondary)] px-2.5 py-1 rounded-xl border border-[var(--border-color)] min-w-[52px]"><span id="cd-secs" class="text-sm sm:text-lg font-black text-amber-400">00</span><span class="block text-[9px] text-[var(--text-muted)]">SEC</span></div>
+        <!-- 1. الرئيسية (نظام Bento متوازن بـ 3 أعمدة على البيسي بدون فراغ في المنتصف) -->
+        <section id="view-home" class="${defView === 'home' ? '' : 'hidden'} space-y-4 sm:space-y-6">
+
+            <div id="bento-hero-upgraded" class="app-card rounded-3xl p-4 sm:p-6">
+                <img data-logo alt="" class="card-watermark">
+                <div class="relative z-10 grid grid-cols-1 xl:grid-cols-12 gap-4 items-center">
+
+                    <!-- العمود الأيمن: الترحيب والعنوان والأزرار السريعة -->
+                    <div class="xl:col-span-5 space-y-3 text-center xl:text-right">
+                        <div class="flex flex-wrap items-center justify-center xl:justify-start gap-2">
+                            <span class="text-xs sm:text-sm font-extrabold text-[var(--text-muted)]">مرحباً بك يا دكتور،</span>
+                            <span id="bento-welcome-name" class="text-sm sm:text-lg font-black text-[var(--gold-bright)]">${savedUser}</span>
+                            <span id="bento-welcome-rank" class="px-2.5 py-0.5 rounded-full text-[11px] font-black border text-sky-300 border-sky-400/40 bg-sky-500/15">🌱 مبتدئ</span>
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[10px] sm:text-[11px] font-bold text-[var(--gold-bright)]">تجميعات 2018 – 2025</span>
+                        </div>
+                        <h2 class="text-lg sm:text-2xl font-black leading-snug">بنك التجميعات والتدريبات التفاعلي لـ Foundation 2</h2>
+                        <div class="flex flex-wrap justify-center xl:justify-start gap-2 pt-0.5">
+                            <button onclick="resumeLastSession()" class="w-full sm:w-auto gold-btn px-4 py-2.5 rounded-2xl text-right flex items-center justify-between sm:justify-start gap-2.5 shadow-lg">
+                                <span class="text-base">▶️</span>
+                                <div><div class="text-xs sm:text-sm font-black leading-tight">أكمل من حيث توقفت</div><div id="continue-session-subtext" class="text-[10px] font-bold opacity-85">ابدأ بالمحطات الأكثر تكراراً</div></div>
+                            </button>
+                            <button onclick="switchView('atlas')" class="pill-btn px-3 py-2 rounded-xl text-xs font-black">🖼️ الأطلس</button>
+                            <button onclick="startBlitzMode()" class="pill-btn px-3 py-2 rounded-xl text-xs font-extrabold text-amber-300">⚡ 60ث</button>
+                            <button onclick="printCustomPDF('both')" class="pill-btn px-3 py-2 rounded-xl text-xs font-bold">🖨️ PDF</button>
+                        </div>
+                    </div>
+
+                    <!-- العمود الأوسط: العدّاد التنازلي + شريط الإحصائيات الثلاثية (يملى الفراغ بتوازن) -->
+                    <div class="xl:col-span-4 space-y-2.5">
+                        <div class="bg-[var(--bg-secondary)]/90 border border-amber-500/40 rounded-2xl px-3.5 py-2.5 flex flex-wrap justify-between items-center gap-2">
+                            <div class="flex items-center gap-1.5"><span class="text-sm sm:text-base">⏳</span><span class="text-[11px] sm:text-xs font-extrabold text-[var(--gold-bright)]">اختبار F2 OSPE:</span></div>
+                            <div class="flex items-center gap-1.5 text-center" dir="ltr">
+                                <div class="bg-[var(--bg-card)] px-2 py-0.5 rounded-lg border border-[var(--border-color)] min-w-[44px]"><span id="cd-days" class="text-xs sm:text-sm font-black text-[var(--gold-bright)]">00</span><span class="block text-[8px] text-[var(--text-muted)]">DAYS</span></div>
+                                <div class="bg-[var(--bg-card)] px-2 py-0.5 rounded-lg border border-[var(--border-color)] min-w-[44px]"><span id="cd-hours" class="text-xs sm:text-sm font-black text-[var(--text-main)]">00</span><span class="block text-[8px] text-[var(--text-muted)]">HRS</span></div>
+                                <div class="bg-[var(--bg-card)] px-2 py-0.5 rounded-lg border border-[var(--border-color)] min-w-[44px]"><span id="cd-mins" class="text-xs sm:text-sm font-black text-[var(--text-main)]">00</span><span class="block text-[8px] text-[var(--text-muted)]">MIN</span></div>
+                                <div class="bg-[var(--bg-card)] px-2 py-0.5 rounded-lg border border-[var(--border-color)] min-w-[44px]"><span id="cd-secs" class="text-xs sm:text-sm font-black text-amber-400">00</span><span class="block text-[8px] text-[var(--text-muted)]">SEC</span></div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div class="bg-[var(--bg-secondary)]/85 border border-[var(--border-color)] rounded-xl px-2.5 py-2 text-center"><div class="text-[9px] text-[var(--text-muted)] font-bold">سلسلة الإجابات</div><div id="hero-quick-streak" class="text-[11px] sm:text-xs font-black text-amber-300 mt-0.5">🔥 0 متتالية</div></div>
+                            <div onclick="openLabChecklistModal()" class="bg-[var(--bg-secondary)]/85 border border-[var(--border-color)] rounded-xl px-2.5 py-2 text-center cursor-pointer hover:border-emerald-400"><div class="text-[9px] text-[var(--text-muted)] font-bold">ختم اللابات</div><div id="hero-quick-labs" class="text-[11px] sm:text-xs font-black text-emerald-400 mt-0.5">✅ 0/12 لاب</div></div>
+                            <div onclick="switchView('scoreboard')" class="bg-[var(--bg-secondary)]/85 border border-[var(--border-color)] rounded-xl px-2.5 py-2 text-center cursor-pointer hover:border-amber-400"><div class="text-[9px] text-[var(--text-muted)] font-bold">ترتيبك بالدفعة</div><div id="hero-quick-rank" class="text-[11px] sm:text-xs font-black text-[var(--gold-bright)] mt-0.5">🏆 #--</div></div>
+                        </div>
+                    </div>
+
+                    <!-- العمود الأيسر: مربعات الأرقام الأربعة (2×2 على البيسي و 4×1 على الجوال والآيباد) -->
+                    <div class="xl:col-span-3 grid grid-cols-4 xl:grid-cols-2 gap-2">
+                        <div class="bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl p-2.5 text-center"><div class="text-base sm:text-xl font-black text-[var(--gold-bright)]" id="stat-total">0</div><div class="text-[10px] text-[var(--text-muted)] font-bold">المحطات</div></div>
+                        <div class="bg-[var(--bg-secondary)] border border-emerald-500/40 rounded-xl p-2.5 text-center"><div class="text-base sm:text-xl font-black text-emerald-400" id="stat-mastered">0</div><div class="text-[10px] text-emerald-300 font-bold">أتقنتها</div></div>
+                        <div onclick="startTraining({source:'bookmarks'})" class="bg-[var(--bg-secondary)] border border-amber-400/50 rounded-xl p-2.5 text-center cursor-pointer hover:bg-amber-500/10"><div class="text-base sm:text-xl font-black text-amber-300" id="stat-bookmarks">0</div><div class="text-[10px] text-amber-200 font-bold">⭐ المفضلة</div></div>
+                        <div onclick="startTraining({source:'mistakes'})" class="bg-[var(--bg-secondary)] border border-red-400/40 rounded-xl p-2.5 text-center cursor-pointer hover:bg-red-500/10"><div class="text-base sm:text-xl font-black text-red-400" id="stat-mistakes">0</div><div class="text-[10px] text-red-300 font-bold">🎯 أخطائي</div></div>
+                    </div>
                 </div>
             </div>
 
-            <div id="home-adhkar-oasis" class="app-card rounded-2xl px-4 py-3 sm:px-6 sm:py-3.5 border border-emerald-500/40 flex flex-col lg:flex-row justify-between items-center gap-3">
-                <div class="flex items-center gap-2 text-center sm:text-right">
-                    <span class="text-lg">📿</span><span class="text-xs sm:text-sm font-black text-emerald-300">واحة الأذكار أثناء المذاكرة:</span>
-                    <span class="live-dhikr-text text-xs sm:text-sm font-bold text-[var(--gold-bright)] transition-opacity duration-200">${MED26_ADHKAR_LIST[0]}</span>
+            <!-- واحة الأذكار المدمجة القابلة للطي -->
+            <div id="home-adhkar-oasis" class="app-card rounded-2xl px-3.5 py-2.5 sm:px-5 border border-emerald-500/40 space-y-2.5">
+                <div class="flex justify-between items-center gap-2">
+                    <div onclick="rotateGlobalAdhkar()" class="cursor-pointer flex items-center gap-2 min-w-0 flex-1">
+                        <span class="text-base shrink-0">📿</span>
+                        <span class="text-xs font-black text-emerald-300 shrink-0 hidden sm:inline">واحة الأذكار:</span>
+                        <span class="live-dhikr-text text-xs sm:text-sm font-bold text-[var(--gold-bright)] truncate">${initDhikr}</span>
+                    </div>
+                    <button type="button" onclick="toggleAdhkarDrawer()" class="pill-btn px-2.5 py-1 rounded-xl text-[10px] font-black text-emerald-300 shrink-0"><span id="adhkar-toggle-arrow">${adhkarOpen ? 'طي ▴' : 'تسبيح ▾'}</span></button>
                 </div>
-                <div class="flex flex-wrap justify-center items-center gap-1.5">
+                <div id="adhkar-collapsible-body" class="${adhkarOpen ? '' : 'hidden'} flex flex-wrap justify-center sm:justify-start items-center gap-1.5 pt-2 border-t border-[var(--border-color)]">
                     <button onclick="incrementTasbeehCounter(this,'1')" class="pill-btn px-2.5 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1.5"><span>سبحان الله وبحمده</span><span class="tasbeeh-count px-1.5 rounded-full bg-emerald-500/25 text-emerald-300 font-black">${t1}</span></button>
                     <button onclick="incrementTasbeehCounter(this,'2')" class="pill-btn px-2.5 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1.5"><span>أستغفر الله</span><span class="tasbeeh-count px-1.5 rounded-full bg-amber-500/25 text-amber-300 font-black">${t2}</span></button>
                     <button onclick="incrementTasbeehCounter(this,'3')" class="pill-btn px-2.5 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1.5"><span>اللهم صلِّ على محمد</span><span class="tasbeeh-count px-1.5 rounded-full bg-sky-500/25 text-sky-300 font-black">${t3}</span></button>
                     <button onclick="incrementTasbeehCounter(this,'4')" class="pill-btn px-2.5 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1.5"><span>لا حول ولا قوة إلا بالله</span><span class="tasbeeh-count px-1.5 rounded-full bg-purple-500/25 text-purple-300 font-black">${t4}</span></button>
-                </div>
-            </div>
-
-            <div id="bento-hero-upgraded" class="app-card rounded-3xl p-5 sm:p-7 md:p-8 flex flex-col lg:flex-row justify-between items-center gap-5">
-                <img data-logo alt="" class="card-watermark">
-                <div class="space-y-3 z-10 max-w-2xl text-center lg:text-right">
-                    <div class="space-y-3 pb-1">
-                        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2">
-                            <span class="text-sm sm:text-base font-extrabold text-[var(--text-muted)]">مرحباً بك يا دكتور،</span>
-                            <span id="bento-welcome-name" class="text-base sm:text-lg font-black text-[var(--gold-bright)]">${savedUser}</span>
-                            <span id="bento-welcome-rank" class="px-2.5 py-0.5 rounded-full text-xs font-black border text-sky-300 border-sky-400/40 bg-sky-500/15">🌱 مبتدئ</span>
-                        </div>
-                        <div class="grid grid-cols-3 gap-2 max-w-xl mx-auto lg:mx-0">
-                            <div class="bg-[var(--bg-secondary)]/90 border border-[var(--border-color)] rounded-xl px-3 py-2 text-center"><div class="text-[10px] text-[var(--text-muted)] font-bold">سلسلة الإجابات</div><div id="hero-quick-streak" class="text-xs sm:text-sm font-black text-amber-300 mt-0.5">🔥 0 متتالية</div></div>
-                            <div onclick="openLabChecklistModal()" class="bg-[var(--bg-secondary)]/90 border border-[var(--border-color)] rounded-xl px-3 py-2 text-center cursor-pointer hover:border-emerald-400"><div class="text-[10px] text-[var(--text-muted)] font-bold">ختم اللابات</div><div id="hero-quick-labs" class="text-xs sm:text-sm font-black text-emerald-400 mt-0.5">✅ 0/12 لاب</div></div>
-                            <div onclick="switchView('scoreboard')" class="bg-[var(--bg-secondary)]/90 border border-[var(--border-color)] rounded-xl px-3 py-2 text-center cursor-pointer hover:border-amber-400"><div class="text-[10px] text-[var(--text-muted)] font-bold">ترتيبك بالدفعة</div><div id="hero-quick-rank" class="text-xs sm:text-sm font-black text-[var(--gold-bright)] mt-0.5">🏆 #--</div></div>
-                        </div>
-                        <button onclick="resumeLastSession()" class="w-full sm:w-auto gold-btn px-6 py-3 rounded-2xl text-right flex items-center justify-between sm:justify-start gap-3 shadow-xl">
-                            <span class="text-xl">▶️</span>
-                            <div><div class="text-xs sm:text-sm font-black leading-tight">أكمل من حيث توقفت (Continue Session)</div><div id="continue-session-subtext" class="text-[10px] sm:text-[11px] font-bold opacity-85">ابدأ بالمحطات الأكثر تكراراً في الاختبار</div></div>
-                        </button>
-                    </div>
-                    <div class="inline-flex flex-wrap justify-center lg:justify-start items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[11px] sm:text-xs font-bold text-[var(--gold-bright)]"><span>آخر تحديث: NOV 2026 • شامل تجميعات (2020 – 2025)</span></div>
-                    <h2 class="text-xl sm:text-3xl md:text-4xl font-black leading-snug">بنك التجميعات والتدريبات التفاعلي لـ Foundation 2</h2>
-                    <p class="text-xs sm:text-base text-[var(--text-muted)] leading-relaxed">تدرّب مع محاكي الـ 18 محطة (من 20 درجة)، وتحدي الـ 60 ثانية السريع، ورابط تحدي الأصدقاء، وطباعة ملف أخطائك وملاحظاتك كـ PDF.</p>
-                    <div class="pt-1 flex flex-wrap justify-center lg:justify-start gap-2">
-                        <button onclick="switchView('atlas')" class="gold-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-black">🖼️ الأطلس البصري ومفاتيح البصم</button>
-                        <button onclick="startBlitzMode()" class="pill-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold text-amber-300">⚡ تحدي الـ 60 ثانية (Blitz)</button>
-                        <button onclick="printCustomPDF('both')" class="pill-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold">🖨️ طباعة ملف أخطائي ومفضلتي (PDF)</button>
-                    </div>
-                </div>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5 w-full lg:w-auto z-10">
-                    <div class="bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl p-3.5 sm:p-4 text-center"><div class="text-xl sm:text-2xl font-black text-[var(--gold-bright)]" id="stat-total">0</div><div class="text-[11px] text-[var(--text-muted)] mt-1 font-bold">إجمالي المحطات</div></div>
-                    <div class="bg-[var(--bg-secondary)] border border-emerald-500/40 rounded-2xl p-3.5 sm:p-4 text-center"><div class="text-xl sm:text-2xl font-black text-emerald-400" id="stat-mastered">0</div><div class="text-[11px] text-emerald-300 mt-1 font-bold">محطات أتقنتها</div></div>
-                    <div onclick="startTraining({source:'bookmarks'})" class="bg-[var(--bg-secondary)] border border-amber-400/50 rounded-2xl p-3.5 sm:p-4 text-center cursor-pointer hover:bg-amber-500/10"><div class="text-xl sm:text-2xl font-black text-amber-300" id="stat-bookmarks">0</div><div class="text-[11px] text-amber-200 mt-1 font-bold">⭐ المفضلة</div></div>
-                    <div onclick="startTraining({source:'mistakes'})" class="bg-[var(--bg-secondary)] border border-red-400/40 rounded-2xl p-3.5 sm:p-4 text-center cursor-pointer hover:bg-red-500/10"><div class="text-xl sm:text-2xl font-black text-red-400" id="stat-mistakes">0</div><div class="text-[11px] text-red-300 mt-1 font-bold">⚠️ سلة الأخطاء</div></div>
                 </div>
             </div>
 
@@ -283,11 +666,11 @@ function formatPomoTime(sec) {
                     <div class="flex flex-wrap justify-between items-center gap-2 border-b border-[var(--border-color)] pb-3">
                         <div>
                             <h3 class="text-base sm:text-xl font-black text-[var(--gold-bright)]">🎮 أطوار الاختبار والمنافسة (Game Modes)</h3>
-                            <p class="text-xs text-[var(--text-muted)] font-bold">اختر نمط التدريب المناسب لوقتك أو نافس زملاءك في نفس المحطات</p>
+                            <p class="text-xs text-[var(--text-muted)] font-bold">اختر نمط التدريب المناسب لوقتك أو نافس زملاءك وجهاً لوجه في تحدي 1v1</p>
                         </div>
                         <div class="flex gap-1.5">
                             <button onclick="startTraining({source:'bookmarks'})" class="pill-btn px-3 py-1.5 rounded-xl text-xs font-bold text-amber-300">⭐ المفضلة (<span id="fav-count-btn">0</span>)</button>
-                            <button onclick="startTraining({source:'mistakes'})" class="pill-btn px-3 py-1.5 rounded-xl text-xs font-bold text-red-400">⚠️ أخطائي (<span id="mistake-count-btn">0</span>)</button>
+                            <button onclick="startTraining({source:'mistakes'})" class="pill-btn px-3 py-1.5 rounded-xl text-xs font-bold text-red-400">🎯 مراجعة أخطائي (<span id="mistake-count-btn">0</span>)</button>
                         </div>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
@@ -305,24 +688,49 @@ function formatPomoTime(sec) {
                         </div>
                     </div>
                     <div class="flex flex-wrap gap-2 pt-1">
-                        <button onclick="createDirectFriendChallenge()" class="flex-1 pill-btn py-2.5 px-4 rounded-xl text-xs font-black text-emerald-300">⚔️ إنشاء رابط تحدي صاحبي (18 محطة مشتركة)</button>
+                        <button onclick="createDirectFriendChallenge()" class="flex-1 pill-btn py-2.5 px-4 rounded-xl text-xs font-black text-emerald-300">⚔️ تحدي صاحبي 1v1 (العب ونافسه بنتيجتك ووقتك)</button>
                         <button onclick="startTraining({highYield:true})" class="flex-1 pill-btn py-2.5 px-4 rounded-xl text-xs font-black text-amber-300">🔥 مراجعة المحطات الأكثر تكراراً (High-Yield)</button>
                     </div>
                 </div>
 
-                <div class="lg:col-span-4 app-card rounded-3xl p-5 flex flex-col justify-between space-y-3 border-2 border-[var(--gold-primary)]/60">
-                    <div class="flex justify-between items-center border-b border-[var(--border-color)] pb-2.5">
-                        <div><h3 class="text-sm sm:text-base font-black text-[var(--gold-bright)]">🔬 محطة اليوم السريعة</h3><p id="spot-day-sub" class="text-[10px] text-[var(--text-muted)] font-bold">مراجعة خاطفة في 15 ثانية</p></div>
-                        <div class="flex gap-1">
-                            <button onclick="speakMedicalText(currentSpotStation?currentSpotStation.a:'')" class="pill-btn px-2 py-1 rounded-lg text-xs" title="استمع للنطق">🔊</button>
-                            <button onclick="pickRandomSpotOfTheDay(true)" class="pill-btn px-2.5 py-1 rounded-lg text-[11px] font-bold">🎲 أخرى</button>
+                <div id="home-anki-card" data-custom-site-text="1" class="lg:col-span-4 app-card rounded-3xl p-5 flex flex-col justify-between space-y-3.5 border-2 border-sky-400/55">
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-start gap-2 border-b border-[var(--border-color)] pb-3">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-10 h-10 rounded-2xl bg-sky-500/20 border border-sky-400/50 flex items-center justify-center text-xl shrink-0">🃏</div>
+                                <div class="min-w-0">
+                                    <h3 class="text-sm sm:text-base font-black text-[var(--gold-bright)] truncate">بطاقات أنكي التفاعلية</h3>
+                                    <p class="text-[10px] sm:text-[11px] text-[var(--text-muted)] font-bold">MedQuest • 7 مواد و20 محاضرة (منفصل)</p>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-xl text-[10px] font-black bg-sky-500/20 text-sky-300 border border-sky-400/40 shrink-0">789 بطاقة</span>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2">
+                            <div class="bg-[var(--bg-secondary)] border border-emerald-500/35 rounded-xl p-2 text-center">
+                                <div id="home-mq-mastered" class="text-sm sm:text-base font-black text-emerald-400">0</div>
+                                <div class="text-[9px] text-emerald-300 font-bold">أتقنتها</div>
+                            </div>
+                            <div onclick="openAnkiPage({source:'bookmarks'})" class="bg-[var(--bg-secondary)] border border-amber-400/40 rounded-xl p-2 text-center cursor-pointer hover:bg-amber-500/10 transition">
+                                <div id="home-mq-bookmarks" class="text-sm sm:text-base font-black text-amber-300">0</div>
+                                <div class="text-[9px] text-amber-200 font-bold">⭐ المفضلة</div>
+                            </div>
+                            <div onclick="openAnkiPage({source:'mistakes'})" class="bg-[var(--bg-secondary)] border border-rose-400/40 rounded-xl p-2 text-center cursor-pointer hover:bg-rose-500/10 transition">
+                                <div id="home-mq-mistakes" class="text-sm sm:text-base font-black text-rose-400">0</div>
+                                <div class="text-[9px] text-rose-300 font-bold">🎯 أخطائي</div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button type="button" onclick="openAnkiPage({kind:'mcq'})" class="pill-btn px-2.5 py-2 rounded-xl text-[11px] font-extrabold flex items-center justify-between gap-1"><span>📝 اختيارات</span><span class="text-sky-300 font-black">655</span></button>
+                            <button type="button" onclick="openAnkiPage({kind:'case'})" class="pill-btn px-2.5 py-2 rounded-xl text-[11px] font-extrabold flex items-center justify-between gap-1"><span>🩺 حالات</span><span class="text-rose-300 font-black">43</span></button>
+                            <button type="button" onclick="openAnkiPage({kind:'match'})" class="pill-btn px-2.5 py-2 rounded-xl text-[11px] font-extrabold flex items-center justify-between gap-1"><span>🔗 توصيل</span><span class="text-purple-300 font-black">58</span></button>
+                            <button type="button" onclick="openAnkiPage({kind:'order'})" class="pill-btn px-2.5 py-2 rounded-xl text-[11px] font-extrabold flex items-center justify-between gap-1"><span>🔢 ترتيب</span><span class="text-amber-300 font-black">33</span></button>
                         </div>
                     </div>
-                    <div class="bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl p-2 flex items-center justify-center"><img id="spot-day-img" src="" alt="Spot" loading="lazy" onclick="openZoomModal(this.src)" class="h-36 w-full object-contain rounded-xl cursor-zoom-in"></div>
-                    <div id="spot-day-q" class="text-xs font-bold text-left bg-[var(--bg-secondary)]/80 p-2.5 rounded-xl border border-[var(--border-color)] line-clamp-2" dir="ltr"></div>
-                    <div>
-                        <button id="spot-day-reveal-btn" onclick="document.getElementById('spot-day-ans').classList.remove('hidden');this.classList.add('hidden');" class="w-full gold-btn py-2.5 rounded-xl text-xs font-black shadow">👁️ اكشف الإجابة الفورية</button>
-                        <div id="spot-day-ans" class="hidden bg-emerald-950/40 border border-emerald-500/50 rounded-xl p-2.5 text-xs font-bold text-left leading-relaxed" dir="ltr"></div>
+
+                    <div class="space-y-2 pt-1">
+                        <button type="button" onclick="openAnkiPage()" class="w-full gold-btn py-2.5 px-4 rounded-xl text-xs sm:text-sm font-black shadow-lg flex items-center justify-center gap-2"><span>🃏</span><span>تصفّح بطاقات أنكي والمحاضرات</span><span>⬅️</span></button>
                     </div>
                 </div>
             </div>
@@ -362,11 +770,14 @@ function formatPomoTime(sec) {
             </div>
         </section>
 
-        <!-- 3. تقرير نقاط الضعف وبطاقة النتيجة -->
+        <!-- 3. تقرير نقاط الضعف وبطاقة النتيجة + ساحة مواجهة 1v1 -->
         <section id="view-report" class="hidden space-y-5 py-4">
             <div class="app-card max-w-4xl mx-auto rounded-3xl p-5 sm:p-9 space-y-6 border-2 border-[var(--gold-primary)]">
                 <img data-logo alt="" class="card-watermark">
                 <div class="relative z-10 space-y-6">
+                    <!-- بطاقة ساحة المواجهة 1v1 (تظهر تلقائياً عند وجود متحدّي أو عند إنشاء تحدي 1v1) -->
+                    <div id="vs-arena-card" class="hidden rounded-3xl p-5 sm:p-6 border-2 border-emerald-400/60 bg-gradient-to-br from-slate-900/95 via-slate-950/95 to-emerald-950/40 space-y-4 shadow-2xl"></div>
+
                     <div id="luxury-score-card" class="bg-gradient-to-br from-[#26211b] via-[#1c1814] to-[#2e261d] border-2 border-[#cfa96b] rounded-3xl p-6 sm:p-8 text-center space-y-4 shadow-2xl">
                         <div class="flex justify-between items-center border-b border-[#cfa96b]/30 pb-3"><img data-logo class="h-10 sm:h-12 object-contain"><span id="scorecard-mode-label" class="text-xs sm:text-sm font-black px-3 py-1 rounded-full gold-btn">محاكي الـ OSPE</span></div>
                         <div class="py-2 space-y-1"><div class="text-xs text-[#c4baa8] font-bold">الدرجة النهائية المعتمدة (من 20)</div><div id="report-score-20" class="text-4xl sm:text-6xl font-black text-[#ebd2a4]" dir="ltr">20 / 20</div><div id="report-score-badge" class="text-xs sm:text-sm font-extrabold text-emerald-400 pt-1">الأداء: ممتاز (100%)</div></div>
@@ -377,7 +788,7 @@ function formatPomoTime(sec) {
                         </div>
                         <div class="pt-3 flex flex-wrap justify-center gap-2.5">
                             <button onclick="downloadScoreCardImage()" class="gold-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black shadow-lg">📸 حفظ بطاقة النتيجة كصورة</button>
-                            <button onclick="shareCurrentChallengeLink()" class="pill-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-emerald-300">⚔️ تحدي صاحبي بنفس المحطات</button>
+                            <button onclick="shareCurrentChallengeLink(true)" class="pill-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-emerald-300 border-emerald-400/50">⚔️ نسخ رابط تحدي 1v1 بنتيجتي ووقتي</button>
                         </div>
                         <div dir="ltr" class="text-[11px] text-[#c4baa8] pt-1 font-bold">MED26 PORTAL • Done by Lester Crest</div>
                     </div>
@@ -429,7 +840,7 @@ function formatPomoTime(sec) {
                         </div>
                         <div class="bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl p-4 space-y-2.5">
                             <h3 class="text-sm sm:text-base font-extrabold text-[var(--gold-bright)]">3. سنوات التجميعات (Years):</h3>
-                            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2" id="custom-years">${yearsHtml}</div>
+                            <div class="grid grid-cols-4 gap-2" id="custom-years">${yearsHtml}</div>
                         </div>
                         <div class="bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl p-4 space-y-2.5">
                             <h3 class="text-sm sm:text-base font-extrabold text-[var(--gold-bright)]">4. إعدادات الجلسة والمؤقت:</h3>
@@ -449,7 +860,7 @@ function formatPomoTime(sec) {
                     <div class="text-sm font-bold">عدد المحطات المطابقة لاختياراتك: <span id="custom-match-count" class="text-xl font-black text-[var(--gold-bright)]">0</span></div>
                     <div class="flex flex-col sm:flex-row gap-2.5 w-full sm:w-auto">
                         <button onclick="launchCustomTraining()" class="w-full sm:w-auto gold-btn px-8 py-3 rounded-2xl text-sm font-black shadow-lg">🚀 ابدأ التدريب المخصص الآن</button>
-                        <button onclick="launchCustomFriendChallenge()" class="w-full sm:w-auto pill-btn px-6 py-3 rounded-2xl text-sm font-black text-emerald-300 border-emerald-500/50">⚔️ تحدي صاحبي بهذه الإعدادات</button>
+                        <button onclick="launchCustomFriendChallenge()" class="w-full sm:w-auto pill-btn px-6 py-3 rounded-2xl text-sm font-black text-emerald-300 border-emerald-500/50">⚔️ تحدي صاحبي 1v1 بهذه الإعدادات</button>
                     </div>
                 </div>
             </div>
@@ -466,15 +877,19 @@ function formatPomoTime(sec) {
                 <div id="streak-badge" class="hidden items-center gap-1.5 bg-gradient-to-r from-orange-600/30 to-amber-500/30 border border-amber-400 px-3 py-1 rounded-xl text-xs font-black text-amber-200"><span id="streak-text">🔥 سلسلة 3 صح!</span></div>
                 <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     <div id="exam-timer-box" class="hidden items-center gap-1.5 bg-amber-500/20 border border-amber-400 px-3 py-1 rounded-xl"><span id="exam-timer" class="text-sm sm:text-lg font-black text-amber-300">01:30</span></div>
-                    <button onclick="shareCurrentChallengeLink()" class="pill-btn px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-emerald-300">⚔️ تحدي صاحبي</button>
+                    <button onclick="shareCurrentChallengeLink(false)" class="pill-btn px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-emerald-300">⚔️ تحدي 1v1</button>
                     <button id="zen-mode-toggle-btn" type="button" onclick="toggleZenFocusMode()" class="pill-btn px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-amber-200 flex items-center gap-1"><span>🧘</span><span id="zen-btn-label" class="hidden sm:inline">وضع التركيز</span></button>
                     <span id="question-counter" class="text-xs sm:text-sm font-extrabold bg-[var(--bg-secondary)] px-3 py-1.5 rounded-xl border border-[var(--border-color)]">1 / 18</span>
-                    <button onclick="toggleTheme()" class="pill-btn px-2.5 py-1.5 rounded-xl text-xs font-bold">☀️/🌙</button>
+                    <button id="trainer-theme-btn" onclick="toggleTheme()" title="تبديل المظهر (داكن / AMOLED / فاتح)" class="pill-btn px-2.5 py-1.5 rounded-xl text-xs font-bold">🌙</button>
                 </div>
             </div>
 
-            <div id="timeout-toast" class="hidden bg-red-600/90 border border-red-300 text-white px-4 py-3 rounded-2xl text-center text-xs sm:text-sm font-extrabold">🔔 انتهى وقت المحطة! تم احتساب السؤال كخطأ وإضافته إلى سلة المراجعة.</div>
-            <div id="srs-toast" class="hidden bg-amber-500/90 border border-amber-200 text-black px-4 py-2.5 rounded-2xl text-center text-xs sm:text-sm font-extrabold">🔁 تم جدولة هذه المحطة لتظهر لك مجدداً بعد قليل لتثبيت حفظها!</div>
+            <!-- شريط حالة تحدي 1v1 الحي أثناء الحل -->
+            <div id="vs-live-banner" class="hidden rounded-2xl px-4 py-2.5 border border-emerald-400/50 bg-emerald-950/35 text-xs sm:text-sm font-extrabold text-emerald-200 flex flex-wrap justify-between items-center gap-2"></div>
+
+            <div id="timeout-toast" class="hidden bg-red-600/95 border border-red-300 text-white px-4 py-2.5 rounded-2xl text-center text-xs sm:text-sm font-extrabold">🔔 انتهى وقت المحطة! أُضيف السؤال لقسم «مراجعة أخطائي».</div>
+            <div id="srs-toast" class="hidden bg-amber-500/95 border border-amber-200 text-black px-4 py-2 rounded-2xl text-center text-xs font-extrabold">🔁 تمت جدولة هذه المحطة لتظهر لك مجدداً بعد قليل!</div>
+            <div id="smart-mistake-toast" class="hidden"></div>
 
             <div id="station-navigator-wrap" class="app-card rounded-2xl px-3.5 py-2 flex items-center justify-between gap-3">
                 <span class="text-xs font-black text-[var(--gold-bright)] shrink-0">🗺️ خريطة المحطات:</span>
@@ -492,8 +907,9 @@ function formatPomoTime(sec) {
                         <span id="q-subject" class="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-lg text-[10px] sm:text-xs font-black uppercase"></span>
                         <span id="q-lab" class="bg-[var(--bg-secondary)] border border-[var(--border-color)] px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-lg text-[10px] sm:text-xs font-bold"></span>
                         <span id="q-year" class="bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-lg text-[10px] sm:text-xs font-extrabold"></span>
-                        <span id="q-highyield" class="hidden bg-red-500/20 text-red-300 border border-red-400/40 px-2.5 py-0.5 rounded-lg text-[10px] sm:text-xs font-extrabold">🔥 الأكثر تكراراً</span>
-                        <span id="q-compilation-tag" class="bg-sky-500/20 text-sky-300 border border-sky-400/40 px-2.5 py-0.5 rounded-lg text-[10px] sm:text-xs font-extrabold">📌 تجميعات سابقة</span>
+                        <span id="q-highyield" class="hidden bg-red-500/20 text-red-300 border border-red-400/40 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-lg text-[10px] sm:text-xs font-extrabold">🔥 الأكثر تكراراً</span>
+                        <span id="q-compilation-tag" class="bg-sky-500/20 text-sky-300 border border-sky-400/40 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-lg text-[10px] sm:text-xs font-extrabold">📌 تجميعات سابقة</span>
+                        <span id="station-mistake-banner" class="hidden"></span>
                     </div>
                     <div id="q-sim-hidden-badge" class="hidden items-center gap-2 bg-amber-500/15 border border-amber-400/40 text-amber-200 px-3 py-1 rounded-xl text-xs font-extrabold">🔒 محطة اختبار محاكي (تم إخفاء المادة واللاب لمنع حرق الإجابة)</div>
                     <div class="flex items-center gap-1.5 sm:gap-2">
@@ -503,7 +919,7 @@ function formatPomoTime(sec) {
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-7 my-4 sm:my-6 z-10 items-start">
+                <div id="station-body-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-7 my-4 sm:my-6 z-10 items-start">
                     <div class="order-1 lg:order-2 lg:col-span-5 flex flex-col items-center w-full" id="q-img-col">
                         <div id="img-wrapper" class="w-full bg-[var(--bg-secondary)] border-2 border-[var(--border-color)] rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 flex flex-col items-center justify-center relative">
                             <div id="loupe-container" class="relative w-full flex justify-center items-center overflow-hidden rounded-xl">
@@ -546,12 +962,12 @@ function formatPomoTime(sec) {
                                     <button onclick="speakCurrentAnswer()" class="pill-btn px-3 py-1 rounded-xl text-xs font-extrabold flex items-center gap-1.5 text-[var(--gold-bright)] border-emerald-500/40"><span>🔊</span><span>استمع للنطق الطبي</span></button>
                                 </div>
                                 <div id="q-answer" class="text-base sm:text-lg md:text-xl font-bold leading-relaxed text-left" dir="ltr"></div>
-                                <div class="pt-3 border-t border-emerald-500/30 space-y-2">
-                                    <div class="text-[11px] text-[var(--text-muted)] font-bold text-center">قيّم مدى إتقانك للمحطة (نظام التكرار المتباعد الذكي):</div>
+                                <div id="flashcard-srs-controls" class="pt-3 border-t border-emerald-500/30 space-y-2">
+                                    <div class="text-[11px] text-[var(--text-muted)] font-bold text-center">قيّم إجابتك للبطاقة (المراجعة المتباعدة وبنك الأخطاء):</div>
                                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                                        <button onclick="handleSpacedRepetition('easy')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-2.5 px-3 rounded-xl text-xs sm:text-sm">🟢 سهل (أتقنتها)</button>
-                                        <button onclick="handleSpacedRepetition('medium')" class="bg-amber-600 hover:bg-amber-500 text-white font-extrabold py-2.5 px-3 rounded-xl text-xs sm:text-sm">🟡 متوسط (أعدها آخر الجلسة)</button>
-                                        <button onclick="handleSpacedRepetition('hard')" class="bg-red-600 hover:bg-red-500 text-white font-extrabold py-2.5 px-3 rounded-xl text-xs sm:text-sm">🔴 صعب (أعدها بعد 3 أسئلة)</button>
+                                        <button onclick="handleSpacedRepetition('easy')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-2.5 px-3 rounded-xl text-xs sm:text-sm">🟢 عرفته صح (أتقنته)</button>
+                                        <button onclick="handleSpacedRepetition('medium')" class="bg-amber-600 hover:bg-amber-500 text-white font-extrabold py-2.5 px-3 rounded-xl text-xs sm:text-sm">🟡 متوسط (أعده آخر الجلسة)</button>
+                                        <button onclick="handleSpacedRepetition('hard')" class="bg-red-600 hover:bg-red-500 text-white font-extrabold py-2.5 px-3 rounded-xl text-xs sm:text-sm">🔴 صعب / راجعني فيه</button>
                                     </div>
                                 </div>
                             </div>
@@ -571,13 +987,12 @@ function formatPomoTime(sec) {
 
                 <div class="space-y-3 pt-4 border-t border-[var(--border-color)] z-10">
                     <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
-                        <div class="grid grid-cols-2 sm:flex gap-2.5 w-full sm:w-auto">
+                        <div id="station-card-nav-btns" class="grid grid-cols-2 sm:flex gap-2.5 w-full sm:w-auto">
                             <button onclick="prevQuestion()" class="pill-btn px-4 py-3 sm:px-6 rounded-xl text-xs sm:text-sm font-extrabold text-center">➡️ المحطة السابقة</button>
                             <button onclick="nextQuestion()" class="gold-btn px-4 py-3 sm:px-8 rounded-xl text-xs sm:text-sm font-extrabold text-center">المحطة التالية ⬅️</button>
                         </div>
                         <div class="flex flex-wrap justify-between sm:justify-end items-center gap-2.5">
                             <a href="https://t.me/Med26JU_bot" target="_blank" class="w-full sm:w-auto bg-[var(--bg-secondary)] border border-[var(--border-color)] px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold flex justify-center items-center gap-1.5"><span>💬 بوت الدفعة:</span><span dir="ltr" class="kw-highlight">@Med26JU_bot</span></a>
-                            <div dir="ltr" class="text-xs text-[var(--text-muted)] font-bold hidden md:inline-block">Done by <span class="kw-highlight">Lester Crest</span></div>
                         </div>
                     </div>
                 </div>
@@ -595,25 +1010,39 @@ function formatPomoTime(sec) {
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full" id="scoreboard-four-lists"></div>
             </div>
         </section>
+
     </main>
+
+    <!-- شريط تنقّل سفلي ثابت داخل شاشة الأسئلة للجوال والآيباد (طولي وعرضي) -->
+    <div id="mobile-trainer-sticky-bar" class="hidden fixed bottom-0 left-0 right-0 z-50 bg-[var(--bg-secondary)]/95 border-t border-[var(--border-color)] px-3 sm:px-6 pt-2.5 shadow-2xl">
+        <div class="w-full max-w-3xl mx-auto flex items-center gap-2 sm:gap-3">
+            <button onclick="prevQuestion()" class="flex-1 pill-btn py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-black text-center"><span class="sm:hidden">➡️ السابق</span><span class="hidden sm:inline">➡️ المحطة السابقة</span></button>
+            <button id="mob-sticky-fav-btn" onclick="toggleBookmarkCurrent()" class="pill-btn px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl text-sm sm:text-base font-black shrink-0" title="المفضلة"><span id="mob-sticky-fav-icon">☆</span></button>
+            <button onclick="nextQuestion()" class="flex-1 gold-btn py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-black text-center"><span class="sm:hidden">التالي ⬅️</span><span class="hidden sm:inline">المحطة التالية ⬅️</span></button>
+        </div>
+    </div>
 
     <div id="print-pdf-container" dir="rtl"></div>
 
-    <nav id="mobile-bottom-bar" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[var(--bg-secondary)]/95 border-t border-[var(--border-color)] px-1 py-1.5 grid grid-cols-6 gap-1">
-        <button onclick="switchView('home')" id="mob-home" class="pill-btn ${defView === 'home' ? 'active' : ''} py-1.5 rounded-xl flex flex-col items-center justify-center text-[10px] font-bold"><span class="text-sm">🏠</span><span>الرئيسية</span></button>
-        <button onclick="switchView('atlas')" id="mob-atlas" class="pill-btn ${defView === 'atlas' ? 'active' : ''} py-1.5 rounded-xl flex flex-col items-center justify-center text-[10px] font-bold"><span class="text-sm">🖼️</span><span>الأطلس</span></button>
-        <button onclick="switchView('custom')" id="mob-custom" class="pill-btn ${defView === 'custom' ? 'active' : ''} py-1.5 rounded-xl flex flex-col items-center justify-center text-[10px] font-bold"><span class="text-sm">🎯</span><span>التخصيص</span></button>
-        <button onclick="startTraining({source:'bookmarks'})" id="mob-fav" class="pill-btn py-1.5 rounded-xl flex flex-col items-center justify-center text-[10px] font-bold text-amber-300"><span class="text-sm">⭐</span><span>المفضلة (<span id="mob-fav-count">0</span>)</span></button>
-        <button onclick="startExamSimulator()" id="mob-sim" class="pill-btn py-1.5 rounded-xl flex flex-col items-center justify-center text-[10px] font-bold"><span class="text-sm">⏱️</span><span>المحاكي</span></button>
-        <button onclick="switchView('scoreboard')" id="mob-scoreboard" class="pill-btn ${defView === 'scoreboard' ? 'active' : ''} py-1.5 rounded-xl flex flex-col items-center justify-center text-[10px] font-bold text-orange-300"><span class="text-sm">🔥</span><span>المتصدرين</span></button>
-    </nav>
-
-    <div id="zoom-modal" onclick="closeZoomModal()" class="fixed inset-0 bg-black/95 z-50 hidden items-center justify-center p-2 sm:p-4 cursor-zoom-out">
-        <img id="zoom-img" src="" class="max-w-[96vw] max-h-[90vh] object-contain rounded-2xl border-2 border-[var(--gold-primary)]">
+    <!-- نافذة تكبير العينات المطوّرة بالقرص والسحب (Pinch-to-Zoom & Pan) -->
+    <div id="zoom-modal" class="fixed inset-0 bg-black/95 z-[150] hidden flex-col">
+        <div class="flex items-center justify-between px-3 py-2.5 bg-black/75 border-b border-white/10 z-20 shrink-0" dir="ltr">
+            <div class="flex items-center gap-1.5">
+                <button type="button" onclick="adjustZoomScale(-0.4)" class="pill-btn px-3 py-1 rounded-xl text-xs font-black text-white">➖</button>
+                <span id="zoom-scale-label" class="text-xs font-black text-amber-300 min-w-[46px] text-center">100%</span>
+                <button type="button" onclick="adjustZoomScale(0.4)" class="pill-btn px-3 py-1 rounded-xl text-xs font-black text-white">➕</button>
+                <button type="button" onclick="resetZoomTransform()" class="pill-btn px-2.5 py-1 rounded-xl text-[11px] font-bold text-slate-200">إعادة ضبط</button>
+            </div>
+            <button type="button" onclick="closeZoomModal()" class="px-3.5 py-1 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black">إغلاق ✕</button>
+        </div>
+        <div id="zoom-stage" class="flex-1">
+            <img id="zoom-img" src="" alt="Zoomed Specimen" class="max-w-[96vw] max-h-[84vh] object-contain rounded-xl border border-[var(--gold-primary)]/60">
+        </div>
+        <div class="text-center py-1.5 text-[10px] text-slate-400 font-bold bg-black/70 shrink-0">كبّر بإصبعين أو بعجلة الفأرة • اسحب لتحريك العينة • نقرتين للتكبير السريع</div>
     </div>
 
-    <button id="ai-floating-btn" onclick="openAiTutor()" class="fixed left-3 sm:left-5 bottom-20 md:bottom-6 z-40 gold-btn px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 text-xs sm:text-sm font-black">
-        <span class="text-base sm:text-lg">🤖</span><span>اسأل المناضل (AI)</span>
+    <button id="ai-floating-btn" onclick="openAiTutor()" title="اسأل المناضل (AI)" class="fixed left-3 sm:left-5 bottom-4 md:bottom-6 z-40 gold-btn px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 text-xs sm:text-sm font-black">
+        <span class="text-base sm:text-lg">🤖</span><span class="ai-btn-label">اسأل المناضل (AI)</span>
     </button>
 
     <aside id="ai-tutor-drawer" class="drawer-closed fixed top-0 left-0 h-[100dvh] w-[92vw] sm:w-[420px] z-[90] bg-[var(--bg-card)] border-r-2 border-[var(--gold-primary)] shadow-2xl flex flex-col justify-between">
@@ -639,7 +1068,7 @@ function formatPomoTime(sec) {
 
     <div id="med26-pomo-widget" dir="rtl" class="${pomoHidden} fixed bottom-4 right-4 z-[110] select-none">
         <div id="pomo-collapsed" onclick="document.getElementById('pomo-expanded').classList.remove('hidden');this.classList.add('hidden');" class="cursor-pointer flex items-center gap-2 px-3.5 py-2 rounded-full bg-slate-900/95 border-2 border-amber-500/70 shadow-xl">
-            <span class="text-base">🍅</span><span id="pomo-mini-time" class="font-mono font-black text-sm text-amber-300">${formatPomoTime(pomoTimeLeft)}</span><span class="text-[11px] font-bold text-slate-200">بومودورو</span>
+            <span class="text-base leading-none">🍅</span><span id="pomo-mini-time" class="font-mono font-black text-sm text-amber-300">${formatPomoTime(pomoTimeLeft)}</span><span class="pomo-mob-hide text-[11px] font-bold text-slate-200">بومودورو</span>
             <button id="pomo-quick-dismiss-btn" type="button" onclick="event.stopPropagation();hidePomodoroWidget();" class="mr-1 w-5 h-5 rounded-full bg-rose-500/25 hover:bg-rose-500 text-rose-200 text-[10px] font-black flex items-center justify-center">✕</button>
         </div>
         <div id="pomo-expanded" class="hidden w-72 bg-slate-900/95 border-2 border-amber-500/60 rounded-2xl p-3.5 shadow-2xl text-white">
@@ -689,8 +1118,10 @@ function formatPomoTime(sec) {
             </div>
         </div>
     </footer>`;
-})();
 
+    updateThemeLabelsUI(localStorage.getItem('med26_theme_mode') || 'dark');
+    updateBgMotionLabelsUI(getBgMotionEnabled());
+})();
 // ================= 2. المؤثرات الصوتية والنطق الطبي =================
 function playToneSequence(freqs, type = 'sine', vol = 0.14, step = 0.08, dur = 0.24) {
     try {
@@ -721,7 +1152,7 @@ function speakMedicalText(rawHtml) {
 }
 function speakCurrentAnswer() { if (currentList[currentIndex]) speakMedicalText(currentList[currentIndex].a); }
 
-// ================= 3. العد التنازلي + الشعار + الأذكار + المظهر =================
+// ================= 3. العد التنازلي + الشعار + الأذكار + تبديل المظهر (3 أوضاع) =================
 function updateExamCountdown() {
     const dEl = document.getElementById('cd-days');
     if (!dEl) return;
@@ -747,7 +1178,10 @@ loadTransparentLogo();
 function rotateGlobalAdhkar() {
     currentDhikrIdx = (currentDhikrIdx + 1) % MED26_ADHKAR_LIST.length;
     const text = MED26_ADHKAR_LIST[currentDhikrIdx];
-    document.querySelectorAll('.live-dhikr-text').forEach(el => { el.innerText = text; });
+    document.querySelectorAll('.live-dhikr-text').forEach(el => {
+     el.innerText = text;
+     if (el.parentElement) el.parentElement.title = text;
+ });
 }
 setInterval(rotateGlobalAdhkar, 7000);
 
@@ -759,11 +1193,12 @@ function incrementTasbeehCounter(btnEl, key) {
 }
 
 function toggleTheme() {
-    const isLight = document.body.classList.toggle('light-mode');
-    localStorage.setItem('med26_theme_mode', isLight ? 'light' : 'dark');
+    const cur = localStorage.getItem('med26_theme_mode') || 'dark';
+    const next = cur === 'dark' ? 'amoled' : cur === 'amoled' ? 'light' : 'dark';
+    applyThemeMode(next);
 }
 
-// ================= 4. أدوات العينة والسحب وتمرير الهيدر =================
+// ================= 4. أدوات العينة + تكبير بالقرص والسحب (Pinch-to-Zoom) =================
 function rotateSpecimen() {
     currentRotation = (currentRotation + 90) % 360;
     const img = document.getElementById('q-image');
@@ -784,8 +1219,28 @@ function toggleLoupe() {
     if (btn) { btn.innerText = loupeActive ? '🔬 العدسة: مفعّلة' : '🔬 العدسة: إيقاف'; btn.classList.toggle('active', loupeActive); }
     if (!loupeActive && lens) lens.style.display = 'none';
 }
-(function bindSpecimenInteractions() {
-    const img = document.getElementById('q-image'), lens = document.getElementById('magnifier-lens'), lc = document.getElementById('loupe-container'), card = document.getElementById('station-card');
+
+var zoomState = { scale: 1, x: 0, y: 0, dragging: false, sx: 0, sy: 0, startX: 0, startY: 0, pinchDist: 0, pinchScale: 1, lastTap: 0 };
+
+function applyZoomTransform(noAnim = false) {
+    const img = document.getElementById('zoom-img'), lbl = document.getElementById('zoom-scale-label');
+    if (!img) return;
+    if (zoomState.scale <= 1) { zoomState.scale = 1; zoomState.x = 0; zoomState.y = 0; }
+    img.classList.toggle('zoom-dragging', noAnim);
+    img.style.transform = `translate3d(${zoomState.x}px, ${zoomState.y}px, 0) scale(${zoomState.scale})`;
+    if (lbl) lbl.innerText = `${Math.round(zoomState.scale * 100)}%`;
+}
+function adjustZoomScale(delta) {
+    zoomState.scale = Math.max(1, Math.min(4.5, +(zoomState.scale + delta).toFixed(2)));
+    applyZoomTransform(false);
+}
+function resetZoomTransform() {
+    zoomState.scale = 1; zoomState.x = 0; zoomState.y = 0;
+    applyZoomTransform(false);
+}
+
+(function bindSpecimenAndZoomInteractions() {
+    const img = document.getElementById('q-image'), lens = document.getElementById('magnifier-lens'), lc = document.getElementById('loupe-container');
     if (lc && img && lens) {
         const move = (e) => {
             if (!loupeActive) return;
@@ -803,15 +1258,83 @@ function toggleLoupe() {
         lc.addEventListener('mousemove', move); lc.addEventListener('touchmove', move, { passive: false });
         lc.addEventListener('mouseleave', () => lens.style.display = 'none'); lc.addEventListener('touchend', () => lens.style.display = 'none');
     }
-    if (card) {
-        let sx = 0, sy = 0;
-        card.addEventListener('touchstart', e => { if (!loupeActive || !e.target.closest('#loupe-container')) { sx = e.changedTouches[0].screenX; sy = e.changedTouches[0].screenY; } }, { passive: true });
-        card.addEventListener('touchend', e => {
-            if ((loupeActive && e.target.closest('#loupe-container')) || ['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) return;
-            const dx = e.changedTouches[0].screenX - sx, dy = e.changedTouches[0].screenY - sy;
-            if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.6) { dx > 0 ? nextQuestion() : prevQuestion(); }
+
+    const stage = document.getElementById('zoom-stage'), zImg = document.getElementById('zoom-img');
+    if (stage && zImg) {
+        const dist = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+
+        stage.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            adjustZoomScale(e.deltaY < 0 ? 0.3 : -0.3);
+        }, { passive: false });
+
+        zImg.addEventListener('dblclick', (e) => {
+            e.stopPropagation();
+            if (zoomState.scale > 1.2) resetZoomTransform();
+            else { zoomState.scale = 2.4; applyZoomTransform(false); }
+        });
+
+        stage.addEventListener('mousedown', (e) => {
+            if (e.target === stage && zoomState.scale <= 1) { closeZoomModal(); return; }
+            if (zoomState.scale <= 1) return;
+            e.preventDefault();
+            zoomState.dragging = true;
+            zoomState.sx = e.clientX; zoomState.sy = e.clientY;
+            zoomState.startX = zoomState.x; zoomState.startY = zoomState.y;
+        });
+        window.addEventListener('mousemove', (e) => {
+            if (!zoomState.dragging) return;
+            zoomState.x = zoomState.startX + (e.clientX - zoomState.sx);
+            zoomState.y = zoomState.startY + (e.clientY - zoomState.sy);
+            applyZoomTransform(true);
+        });
+        window.addEventListener('mouseup', () => {
+            if (zoomState.dragging) { zoomState.dragging = false; applyZoomTransform(false); }
+        });
+
+        stage.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 2) {
+                zoomState.dragging = false;
+                zoomState.pinchDist = dist(e.touches[0], e.touches[1]);
+                zoomState.pinchScale = zoomState.scale;
+            } else if (e.touches.length === 1) {
+                const now = Date.now();
+                if (now - zoomState.lastTap < 280) {
+                    if (zoomState.scale > 1.2) resetZoomTransform();
+                    else { zoomState.scale = 2.4; applyZoomTransform(false); }
+                    zoomState.lastTap = 0;
+                    return;
+                }
+                zoomState.lastTap = now;
+                if (zoomState.scale > 1) {
+                    zoomState.dragging = true;
+                    zoomState.sx = e.touches[0].clientX; zoomState.sy = e.touches[0].clientY;
+                    zoomState.startX = zoomState.x; zoomState.startY = zoomState.y;
+                }
+            }
+        }, { passive: true });
+
+        stage.addEventListener('touchmove', (e) => {
+            if (e.touches.length === 2 && zoomState.pinchDist > 0) {
+                e.preventDefault();
+                const ratio = dist(e.touches[0], e.touches[1]) / zoomState.pinchDist;
+                zoomState.scale = Math.max(1, Math.min(4.5, zoomState.pinchScale * ratio));
+                applyZoomTransform(true);
+            } else if (e.touches.length === 1 && zoomState.dragging) {
+                e.preventDefault();
+                zoomState.x = zoomState.startX + (e.touches[0].clientX - zoomState.sx);
+                zoomState.y = zoomState.startY + (e.touches[0].clientY - zoomState.sy);
+                applyZoomTransform(true);
+            }
+        }, { passive: false });
+
+        stage.addEventListener('touchend', () => {
+            zoomState.dragging = false;
+            zoomState.pinchDist = 0;
+            applyZoomTransform(false);
         }, { passive: true });
     }
+
     let lastY = window.scrollY;
     window.addEventListener('scroll', () => {
         const h = document.getElementById('main-header');
@@ -819,9 +1342,12 @@ function toggleLoupe() {
         h.classList.toggle('header-hidden', window.scrollY > lastY && window.scrollY > 90);
         lastY = window.scrollY;
     }, { passive: true });
+
     document.addEventListener('click', e => {
         const w = document.getElementById('my-tools-dropdown-wrap'), m = document.getElementById('my-tools-menu');
         if (w && m && !w.contains(e.target)) m.classList.add('hidden');
+        const mw = document.getElementById('mob-tools-dropdown-wrap'), mm = document.getElementById('mob-tools-menu');
+        if (mw && mm && !mw.contains(e.target)) mm.classList.add('hidden');
     });
 })();
 
@@ -850,16 +1376,18 @@ function getStudentRankInfo(n) {
 }
 function updateStatsUI() {
     const setT = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+    const trackMistakeCnt = getTrackMistakeQuestions().length;
     setT('stat-total', questionsDB.length); setT('stat-mastered', masteredIds.length);
-    setT('stat-mistakes', mistakeIds.length); setT('stat-bookmarks', bookmarkIds.length);
-    setT('mistake-count-btn', mistakeIds.length); setT('fav-count-btn', bookmarkIds.length); setT('mob-fav-count', bookmarkIds.length);
+    setT('stat-mistakes', trackMistakeCnt); setT('stat-bookmarks', bookmarkIds.length);
+    setT('mistake-count-btn', trackMistakeCnt); setT('fav-count-btn', bookmarkIds.length); setT('mob-fav-count', bookmarkIds.length);
+    setT('nav-mistakes-badge', trackMistakeCnt); setT('mob-top-mistake-count', trackMistakeCnt);
 
     const solved = getTotalSolvedCount(), rank = getStudentRankInfo(solved), user = localStorage.getItem('med26_username') || 'طالب MED26';
     const topB = document.getElementById('top-user-badge');
     if (topB) topB.innerHTML = `<span>👤</span><span id="top-username-text" class="text-[var(--gold-bright)] font-black">${user}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-black border ${rank.color}">${rank.icon} ${rank.title}</span>`;
     setT('bento-welcome-name', user);
     const hr = document.getElementById('bento-welcome-rank');
-    if (hr) { hr.className = `px-2.5 py-0.5 rounded-full text-xs font-black border ${rank.color}`; hr.innerText = `${rank.icon} ${rank.title}`; }
+    if (hr) { hr.className = `px-2.5 py-0.5 rounded-full text-[11px] font-black border ${rank.color}`; hr.innerText = `${rank.icon} ${rank.title}`; }
 
     const bestS = Math.max(parseInt(localStorage.getItem('med26_best_streak') || '0', 10), currentStreak);
     setT('hero-quick-streak', `🔥 ${bestS} متتالية`);
@@ -875,8 +1403,15 @@ function updateStatsUI() {
     const bestT = times.length ? Math.min(...times) : 135;
     setT('gamemode-fastest-time', `⚡ أسرع وقت مسجل في الدفعة: ${String(Math.floor(bestT / 60)).padStart(2, '0')}:${String(bestT % 60).padStart(2, '0')} دقيقة`);
 }
-function updateSubjectCardsLabColors() {}
+function updateSubjectCardsLabColors() { fixTheorySubjectCardTopBorders(); }
 function updateStreakUI() {
+    const sc = document.getElementById('station-card');
+    if (sc) {
+        sc.classList.remove('streak-glow-1', 'streak-glow-2', 'streak-glow-3');
+        if (currentStreak >= 15) sc.classList.add('streak-glow-3');
+        else if (currentStreak >= 10) sc.classList.add('streak-glow-2');
+        else if (currentStreak >= 5) sc.classList.add('streak-glow-1');
+    }
     const b = document.getElementById('streak-badge'), t = document.getElementById('streak-text');
     if (!b || !t) return;
     if (currentStreak >= 3) {
@@ -896,19 +1431,20 @@ function updateContinueSessionBtnUI() {
     if (!sub) return;
     try {
         const st = JSON.parse(localStorage.getItem('med26_last_session') || 'null');
-        if (st && st.ids?.length) { sub.innerText = `${st.subject} • ${st.lab} (المحطة ${(st.index || 0) + 1} من ${st.ids.length})`; return; }
+        if (st && st.ids?.length) { sub.innerText = `${st.subject} • ${st.lab} (${(st.index || 0) + 1}/${st.ids.length})`; return; }
     } catch (e) {}
-    sub.innerText = 'ابدأ بالمحطات الأكثر تكراراً في الاختبار (High-Yield)';
+    sub.innerText = 'ابدأ بالمحطات الأكثر تكراراً';
 }
 function resumeLastSession() {
     try {
         const st = JSON.parse(localStorage.getItem('med26_last_session') || 'null');
         const list = (st?.ids || []).map(id => questionsDB.find(q => q.id === id)).filter(Boolean);
         if (list.length) {
+            activeVsOpponent = null; is1v1CreatorMode = false;
             currentList = list; currentIndex = Math.min(st.index || 0, list.length - 1);
             isExamSimulator = false; isBlitzMode = false; activeTimerSeconds = 0; sessionResults = {}; sessionStartTime = Date.now();
             document.getElementById('trainer-title').innerText = st.title || 'استئناف الجلسة';
-            switchView('trainer'); renderQuestion(); return;
+            switchView('trainer'); updateVsLiveBanner(); renderQuestion(); return;
         }
     } catch (e) {}
     startTraining({ highYield: true });
@@ -919,41 +1455,66 @@ function pickRandomSpotOfTheDay(forceRandom = false) {
     currentSpotStation = forceRandom ? pool[Math.floor(Math.random() * pool.length)] : pool[(new Date().getDate() + new Date().getMonth() * 31) % pool.length];
     const q = currentSpotStation, img = document.getElementById('spot-day-img'), qEl = document.getElementById('spot-day-q');
     if (!img || !qEl) return;
-    setSlideSource(img, q.page, q.slot || 0, false);
+    if (q.customImage) { img.onerror = null; img.style.display = ''; img.src = q.customImage; }
+    else { setSlideSource(img, q.page, q.slot || 0, false); }
     document.getElementById('spot-day-sub').innerText = `${q.subject} • ${q.lab} (${q.year})`;
     qEl.innerText = q.q;
     const ans = document.getElementById('spot-day-ans'); ans.innerHTML = q.a; ans.classList.add('hidden');
     document.getElementById('spot-day-reveal-btn')?.classList.remove('hidden');
 }
 
-// ================= 6. التنقل والروابط الذكية =================
+// ================= 6. التنقل والروابط الذكية (يدعم روابط 1v1 المشفّرة) =================
 function getCurrentFileName() { return (window.location.pathname.split('/').pop() || 'index.html').toLowerCase(); }
 function switchView(view, skipHistoryPush = false) {
     if (window.MED26_MULTIPAGE_MODE && !skipHistoryPush && MULTI_PAGE_FILES[view]) {
         const target = MULTI_PAGE_FILES[view], cur = getCurrentFileName();
         if (cur !== target && !(cur === '' && target === 'index.html')) { window.location.href = target; return; }
     }
-    if (view !== 'trainer') toggleZenFocusMode(false);
+    if (view === 'anki' || view === 'anki-player') { openAnkiPage(); return; }
+    const isTrainer = view === 'trainer';
+    if (!isTrainer) toggleZenFocusMode(false);
+    document.body.classList.toggle('in-trainer-view', isTrainer);
+    document.getElementById('trainer-top-progress-wrap')?.classList.toggle('hidden', !isTrainer);
+    document.getElementById('mobile-trainer-sticky-bar')?.classList.toggle('hidden', !isTrainer);
+
     clearInterval(timerInterval);
     document.getElementById('f2-checklist-modal')?.classList.add('hidden');
-    ['exam-timer-box', 'timeout-toast', 'srs-toast'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
+    ['exam-timer-box', 'timeout-toast', 'srs-toast', 'smart-mistake-toast'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
     ['home', 'atlas', 'report', 'custom', 'trainer', 'no-practice', 'scoreboard'].forEach(v => {
         document.getElementById(`view-${v}`)?.classList.toggle('hidden', view !== v);
         document.getElementById(`nav-${v}`)?.classList.toggle('active', view === v);
         document.getElementById(`mob-${v}`)?.classList.toggle('active', view === v);
     });
     const mh = document.getElementById('main-header');
-    if (mh) { if (view === 'trainer') mh.classList.add('hidden'); else mh.classList.remove('hidden', 'header-hidden'); }
+    if (mh) { if (isTrainer) mh.classList.add('hidden'); else mh.classList.remove('hidden', 'header-hidden'); }
     if (PAGE_TITLES_MAP[view]) document.title = PAGE_TITLES_MAP[view];
     if (!skipHistoryPush && !isHandlingRouteChange) {
         const h = view === 'home' ? '#/home' : `#/${view}`;
         if (window.location.hash !== h) history.pushState({ view }, PAGE_TITLES_MAP[view] || '', h);
     }
+    if (view === 'home') fixTheorySubjectCardTopBorders();
     if (view === 'custom') updateCustomCount();
     if (view === 'atlas') renderAtlasGrid();
     if (view === 'scoreboard') renderScoreboardLists();
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+
+function updateVsLiveBanner() {
+    const el = document.getElementById('vs-live-banner');
+    if (!el) return;
+    if (activeVsOpponent) {
+        el.className = 'rounded-2xl px-4 py-2.5 border border-emerald-400/60 bg-emerald-950/40 text-xs sm:text-sm font-extrabold text-emerald-200 flex flex-wrap justify-between items-center gap-2';
+        el.innerHTML = `<span>⚔️ مواجهة 1v1 ضد <strong class="text-amber-300">${activeVsOpponent.n}</strong></span><span class="px-2.5 py-0.5 rounded-xl bg-black/35 text-[11px] text-amber-200">الهدف: أعلى من ${activeVsOpponent.s}/${activeVsOpponent.t || currentList.length} (أو أسرع من ${formatSecMMSS(activeVsOpponent.sec)})</span>`;
+        el.classList.remove('hidden');
+    } else if (is1v1CreatorMode) {
+        el.className = 'rounded-2xl px-4 py-2.5 border border-amber-400/50 bg-amber-950/35 text-xs sm:text-sm font-extrabold text-amber-200 flex flex-wrap justify-between items-center gap-2';
+        el.innerHTML = `<span>⚔️ وضع إنشاء تحدي 1v1</span><span class="text-[11px] opacity-90">أكمل المحطات الآن ليتم توليد رابط التحدي المشفّر باسمك ونتيجتك ووقتك!</span>`;
+        el.classList.remove('hidden');
+    } else {
+        el.classList.add('hidden');
+    }
+}
+
 function acceptDisclaimer() {
     sessionStorage.setItem('med26_session_agreed', '1');
     document.documentElement.classList.add('session-agreed');
@@ -962,22 +1523,44 @@ function acceptDisclaimer() {
     const params = new URLSearchParams(window.location.search);
     if (params.get('challenge')) {
         const matched = params.get('challenge').split(',').map(n => questionsDB.find(q => q.id === parseInt(n, 10))).filter(Boolean);
-        if (matched.length) { startExamSimulator(matched, '⚔️ تحدي الأصدقاء المشترك'); return; }
+        if (matched.length) {
+            const opp = decodeVsPayload(params.get('vs'));
+            startExamSimulator(
+                matched,
+                opp ? `⚔️ مواجهة 1v1 ضد ${opp.n} (${matched.length} محطة)` : `⚔️ تحدي 1v1 المشترك (${matched.length} محطة)`,
+                { opponent: opp, creatorMode: !opp }
+            );
+            return;
+        }
     }
     const stId = parseInt(params.get('station'), 10);
     if (stId) {
         const idx = questionsDB.findIndex(q => q.id === stId);
         if (idx !== -1) {
+            activeVsOpponent = null; is1v1CreatorMode = false;
             currentList = [...questionsDB]; currentIndex = idx; isExamSimulator = false; isBlitzMode = false; activeTimerSeconds = 0; sessionResults = {}; sessionStartTime = Date.now();
             document.getElementById('trainer-title').innerText = '🔗 محطة مشتركة';
-            switchView('trainer'); renderQuestion();
+            switchView('trainer'); updateVsLiveBanner(); renderQuestion();
         }
     }
 }
 
 // ================= 7. الأطلس والتدريب والمحاكي والتحدي =================
 function getSubjectBadgeClass(sub) { return sub === 'MICROBIOLOGY' ? 'sub-micro' : sub === 'PATHOLOGY' ? 'sub-patho' : sub === 'HISTOLOGY' ? 'sub-histo' : 'sub-surg'; }
-function setSlideSource(imgEl, page, slot, isFull) { imgEl.onerror = null; imgEl.src = isFull ? `slides/p${page}_full.png` : `slides/p${page}_s${slot}.png`; }
+function setSlideSource(imgEl, page, slot, isFull) {
+    if (!imgEl) return;
+    imgEl.style.display = '';
+    imgEl.onerror = function() {
+        this.onerror = null;
+        if (this.id === 'q-image') {
+            document.getElementById('img-wrapper')?.classList.add('hidden');
+            document.getElementById('no-sample-badge')?.classList.remove('hidden');
+        } else {
+            this.style.display = 'none';
+        }
+    };
+    imgEl.src = isFull ? `slides/p${page}_full.png` : `slides/p${page}_s${slot}.png`;
+}
 
 function toggleBuzzwordsSubView(showBuzz) {
     document.getElementById('atlas-images-subview')?.classList.toggle('hidden', showBuzz);
@@ -990,11 +1573,21 @@ function filterAtlas(sub) {
     document.querySelectorAll('#atlas-filter-bar button').forEach(b => b.classList.toggle('active', b.dataset.sub === sub));
     renderAtlasGrid();
 }
+function renderAtlasSkeleton(grid) {
+    grid.innerHTML = Array.from({ length: 6 }).map(() => `
+        <div class="app-card rounded-2xl p-4 space-y-3">
+            <div class="flex justify-between gap-2"><div class="med26-skel h-4 w-24"></div><div class="med26-skel h-4 w-28"></div></div>
+            <div class="med26-skel h-44 w-full"></div>
+            <div class="med26-skel h-12 w-full"></div>
+            <div class="flex justify-between gap-2 pt-1"><div class="med26-skel h-7 w-24"></div><div class="med26-skel h-7 w-28"></div></div>
+        </div>`).join('');
+}
 function renderAtlasGrid() {
     const grid = document.getElementById('atlas-grid'); if (!grid) return;
+    if (!Array.isArray(questionsDB) || !questionsDB.length) { renderAtlasSkeleton(grid); return; }
     const query = (document.getElementById('atlas-search')?.value || '').toLowerCase().trim(), seen = new Set();
     const filtered = questionsDB.filter(q => {
-        if (q.noSample || (currentAtlasFilter !== 'ALL' && q.subject !== currentAtlasFilter)) return false;
+        if (q.noSample || (currentAtlasFilter !== 'ALL' && String(q.subject || '').trim().toLowerCase() !== String(currentAtlasFilter).trim().toLowerCase())) return false;
         const key = `${q.page}_${q.slot}`; if (seen.has(key)) return false;
         const n = (personalNotes[q.id] || '').toLowerCase();
         if (query && !q.a.toLowerCase().includes(query) && !q.lab.toLowerCase().includes(query) && !q.q.toLowerCase().includes(query) && !n.includes(query)) return false;
@@ -1017,9 +1610,10 @@ function renderAtlasGrid() {
 function openStationFromAtlas(qId) {
     const idx = questionsDB.findIndex(q => q.id === qId);
     if (idx === -1) return;
+    activeVsOpponent = null; is1v1CreatorMode = false;
     currentList = [...questionsDB]; currentIndex = idx; isExamSimulator = false; isBlitzMode = false; activeTimerSeconds = 0; sessionResults = {}; sessionStartTime = Date.now();
     document.getElementById('trainer-title').innerText = '🖼️ تدريب من الأطلس البصري';
-    switchView('trainer'); renderQuestion();
+    switchView('trainer'); updateVsLiveBanner(); renderQuestion();
 }
 
 function getCustomFilteredList() {
@@ -1028,7 +1622,20 @@ function getCustomFilteredList() {
     const cat = document.querySelector('input[name="custom-cat"]:checked')?.value || 'all';
     const type = document.getElementById('custom-type')?.value || 'all';
     const hy = !!document.getElementById('custom-highyield')?.checked;
-    return questionsDB.filter(q => subs.includes(q.subject) && (cat === 'all' || q.category === cat) && (q.category !== 'compilation' || yrs.includes(String(q.year))) && (type === 'all' || q.type === type) && (!hy || q.highYield));
+    const subsLow = subs.map(s => String(s || '').trim().toLowerCase());
+ return questionsDB.filter(q => {
+     if (!subsLow.includes(String(q.subject || '').trim().toLowerCase())) return false;
+        if (cat !== 'all' && q.category !== cat) return false;
+        if (q.category === 'compilation') {
+            const rawY = String(q.year || q.badgeText || '');
+            const yMatch = rawY.match(/\b(20\d{2})\b/);
+            const cleanY = yMatch ? yMatch[1] : rawY.trim();
+            if (cleanY && !yrs.includes(cleanY)) return false;
+        }
+        if (type !== 'all' && q.type !== type) return false;
+        if (hy && !q.highYield) return false;
+        return true;
+    });
 }
 function updateCustomCount() { const el = document.getElementById('custom-match-count'); if (el) el.innerText = getCustomFilteredList().length; }
 
@@ -1036,12 +1643,13 @@ function launchCustomTraining() {
     let list = getCustomFilteredList();
     if (!list.length) { alert('يرجى اختيار مادة واحدة على الأقل لتوليد الأسئلة.'); return; }
     if (document.getElementById('custom-shuffle')?.checked) list = [...list].sort(() => Math.random() - 0.5);
+    activeVsOpponent = null; is1v1CreatorMode = false;
     currentList = list.slice(0, parseInt(document.getElementById('custom-limit')?.value || '999', 10));
     currentIndex = 0; sessionResults = {}; sessionStartTime = Date.now(); currentStreak = 0; maxSessionStreak = 0; isBlitzMode = false;
     activeTimerSeconds = parseInt(document.getElementById('custom-timer')?.value || '0', 10);
     isExamSimulator = activeTimerSeconds > 0; updateStreakUI();
     document.getElementById('trainer-title').innerText = `🎯 تدريب مخصص (${currentList.length} محطة)`;
-    switchView('trainer'); playExamStartSound();
+    switchView('trainer'); updateVsLiveBanner(); playExamStartSound();
     if (activeTimerSeconds > 0) { document.getElementById('exam-timer-box').classList.remove('hidden'); document.getElementById('exam-timer-box').classList.add('flex'); resetStationTimer(); }
     renderQuestion();
 }
@@ -1049,46 +1657,51 @@ function launchCustomFriendChallenge() {
     let list = getCustomFilteredList();
     if (!list.length) { alert('يرجى اختيار مادة واحدة على الأقل لإنشاء التحدي.'); return; }
     if (document.getElementById('custom-shuffle')?.checked) list = [...list].sort(() => Math.random() - 0.5);
-    const sel = list.slice(0, parseInt(document.getElementById('custom-limit')?.value || '18', 10));
-    const url = `${window.location.origin}${window.location.pathname}?challenge=${sel.map(q => q.id).join(',')}`;
-    navigator.clipboard.writeText(url).then(() => alert(`⚔️ تم نسخ رابط التحدي المخصص (${sel.length} محطة)!`));
-    startExamSimulator(sel, `⚔️ تحدي مخصص مع صاحبي (${sel.length} محطة)`);
+    const lim = parseInt(document.getElementById('custom-limit')?.value || '18', 10);
+    const sel = list.slice(0, Math.min(lim === 999 ? 18 : lim, 25));
+    startExamSimulator(sel, `⚔️ تحدي 1v1 مخصص (${sel.length} محطة)`, { opponent: null, creatorMode: true });
 }
 
 function startTraining(opts = {}) {
-    clearInterval(timerInterval); isExamSimulator = false; isBlitzMode = false; sessionResults = {}; sessionStartTime = Date.now(); currentStreak = 0; maxSessionStreak = 0; updateStreakUI();
+    clearInterval(timerInterval); activeVsOpponent = null; is1v1CreatorMode = false;
+    isExamSimulator = false; isBlitzMode = false; sessionResults = {}; sessionStartTime = Date.now(); currentStreak = 0; maxSessionStreak = 0; updateStreakUI();
     if (opts.category === 'practice') { document.getElementById('no-practice-subject').innerText = opts.subject ? `قسم التدريبات العملية • ${opts.subject}` : 'قسم التدريبات العملية • MED26'; switchView('no-practice'); return; }
     activeTimerSeconds = opts.timer || 0;
-    currentList = questionsDB.filter(q => {
-        if (opts.source === 'mistakes') return mistakeIds.includes(q.id);
-        if (opts.source === 'bookmarks') return bookmarkIds.includes(q.id);
-        if (opts.subject && q.subject !== opts.subject) return false;
-        if (opts.lab && !(q.lab || '').includes(opts.lab)) return false;
-        if (opts.category && opts.category !== 'all' && q.category !== opts.category) return false;
-        if (opts.year && q.year !== opts.year) return false;
-        if (opts.highYield && !q.highYield) return false;
-        return true;
-    });
-    if (!currentList.length) { alert(opts.source === 'bookmarks' ? 'قائمة المفضلة فارغة حالياً!' : opts.source === 'mistakes' ? 'سلة الأخطاء فارغة حالياً، أحسنت!' : 'لا توجد محطات مطابقة حالياً.'); return; }
+    if (opts.source === 'mistakes') {
+        currentList = getTrackMistakeQuestions();
+    } else {
+        currentList = questionsDB.filter(q => {
+            if (opts.source === 'bookmarks') return bookmarkIds.includes(q.id);
+            if (opts.subject && String(q.subject || '').trim().toLowerCase() !== String(opts.subject).trim().toLowerCase()) return false;
+         if (opts.lab && !String(q.lab || '').trim().toLowerCase().includes(String(opts.lab).trim().toLowerCase())) return false;
+            if (opts.category && opts.category !== 'all' && q.category !== opts.category) return false;
+            if (opts.year && q.year !== opts.year) return false;
+            if (opts.highYield && !q.highYield) return false;
+            return true;
+        });
+    }
+    if (!currentList.length) { alert(opts.source === 'bookmarks' ? 'قائمة المفضلة فارغة حالياً!' : opts.source === 'mistakes' ? '🎉 قسم «مراجعة أخطائي» فارغ حالياً — أحسنت!' : 'لا توجد محطات مطابقة حالياً.'); return; }
     currentIndex = 0;
-    document.getElementById('trainer-title').innerText = opts.subject ? `${opts.subject} (${opts.lab || 'بالكامل'})` : opts.source === 'mistakes' ? '⚠️ مراجعة سلة الأخطاء' : opts.source === 'bookmarks' ? '⭐ المفضلة' : opts.highYield ? '🔥 الأكثر تكراراً' : 'التدريب الشامل';
-    switchView('trainer'); playExamStartSound(); renderQuestion();
+    document.getElementById('trainer-title').innerText = opts.subject ? `${opts.subject} (${opts.lab || 'بالكامل'})` : opts.source === 'mistakes' ? '🎯 مراجعة أخطائي (التثبيت المزدوج 2×)' : opts.source === 'bookmarks' ? '⭐ المفضلة' : opts.highYield ? '🔥 الأكثر تكراراً' : 'التدريب الشامل';
+    switchView('trainer'); updateVsLiveBanner(); playExamStartSound(); renderQuestion();
 }
 
-function startExamSimulator(customList = null, customTitle = null) {
+function startExamSimulator(customList = null, customTitle = null, vsOpts = null) {
+    activeVsOpponent = vsOpts?.opponent || null;
+    is1v1CreatorMode = !!vsOpts?.creatorMode;
     currentList = customList || [...questionsDB].sort(() => Math.random() - 0.5).slice(0, 18);
     currentIndex = 0; activeTimerSeconds = 90; isExamSimulator = true; isBlitzMode = false; sessionResults = {}; sessionStartTime = Date.now(); currentStreak = 0; maxSessionStreak = 0; updateStreakUI();
     document.getElementById('trainer-title').innerText = customTitle || '⏱️ محاكي الـ OSPE الفعلي (18 محطة • من 20 درجة)';
-    switchView('trainer'); playExamStartSound();
+    switchView('trainer'); updateVsLiveBanner(); playExamStartSound();
     document.getElementById('exam-timer-box').classList.remove('hidden'); document.getElementById('exam-timer-box').classList.add('flex');
     renderQuestion(); resetStationTimer();
 }
 function startBlitzMode() {
-    clearInterval(timerInterval);
+    clearInterval(timerInterval); activeVsOpponent = null; is1v1CreatorMode = false;
     currentList = questionsDB.filter(q => q.type === 'mcq').sort(() => Math.random() - 0.5).slice(0, 25);
     currentIndex = 0; isBlitzMode = true; isExamSimulator = true; activeTimerSeconds = 60; timeLeft = 60; currentStreak = 0; maxSessionStreak = 0; sessionResults = {}; sessionStartTime = Date.now(); updateStreakUI();
     document.getElementById('trainer-title').innerText = '⚡ تحدي الـ Blitz السريع (25 سؤال في 60 ثانية)';
-    switchView('trainer'); playExamStartSound();
+    switchView('trainer'); updateVsLiveBanner(); playExamStartSound();
     document.getElementById('exam-timer-box').classList.remove('hidden'); document.getElementById('exam-timer-box').classList.add('flex');
     renderQuestion(); updateTimerDisplay();
     timerInterval = setInterval(() => { timeLeft--; updateTimerDisplay(); if (timeLeft <= 0) { clearInterval(timerInterval); playOspeBell(); showWeaknessReport(); } }, 1000);
@@ -1114,6 +1727,13 @@ function updateTimerDisplay() {
 }
 
 // ================= 8. عرض السؤال والتصحيح وخريطة المحطات =================
+function updateTopProgressBar() {
+    const bar = document.getElementById('trainer-top-progress-bar');
+    if (!bar || !currentList.length) return;
+    const pct = Math.min(100, Math.round(((currentIndex + 1) / currentList.length) * 100));
+    bar.style.width = `${pct}%`;
+}
+
 function renderStationNavigator() {
     const bar = document.getElementById('station-navigator-bar');
     if (!bar || !Array.isArray(currentList)) return;
@@ -1121,7 +1741,10 @@ function renderStationNavigator() {
         const r = sessionResults[q.id];
         return `<button type="button" onclick="jumpToStation(${idx})" class="st-nav-box ${r ? (r.correct ? 'nav-correct' : 'nav-wrong') : ''} ${idx === currentIndex ? 'nav-current' : ''}">${idx + 1}</button>`;
     }).join('');
-    bar.querySelector('.nav-current')?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    const currBtn = bar.querySelector('.nav-current');
+    if (currBtn) {
+        bar.scrollLeft = Math.max(0, currBtn.offsetLeft - (bar.clientWidth / 2) + (currBtn.offsetWidth / 2));
+    }
 }
 function jumpToStation(idx) {
     if (idx < 0 || idx >= currentList.length) return;
@@ -1138,6 +1761,14 @@ function toggleZenFocusMode(force) {
 function renderQuestion() {
     const q = currentList[currentIndex]; if (!q) return;
     showingFullSlide = false; currentStationAnswered = false; currentRotation = 0;
+
+    const bodyGrid = document.getElementById('station-body-grid');
+    if (bodyGrid) {
+        bodyGrid.classList.remove('station-swap-anim');
+        void bodyGrid.offsetWidth;
+        bodyGrid.classList.add('station-swap-anim');
+    }
+
     const img = document.getElementById('q-image'); if (img) img.style.transform = 'rotate(0deg)';
     const lens = document.getElementById('magnifier-lens'); if (lens) lens.style.display = 'none';
     document.getElementById('user-typed-answer').value = '';
@@ -1160,49 +1791,92 @@ function renderQuestion() {
     document.getElementById('q-text').innerText = q.q;
     document.getElementById('img-wrapper').classList.toggle('hidden', !!q.noSample);
     document.getElementById('no-sample-badge').classList.toggle('hidden', !q.noSample);
-    if (!q.noSample) setSlideSource(img, q.page, q.slot || 0, false);
+    if (!q.noSample) {
+        if (q.customImage) { img.onerror = null; img.style.display = ''; img.src = q.customImage; }
+        else { setSlideSource(img, q.page, q.slot || 0, false); }
+    }
 
     document.getElementById('team-note-box').classList.toggle('hidden', !q.note);
     if (q.note) document.getElementById('team-note-text').innerText = q.note;
 
     const mcqBox = document.getElementById('mcq-container'), typBox = document.getElementById('typing-checker-box');
+    const revBtn = document.getElementById('reveal-btn');
     document.getElementById('answer-box').classList.add('hidden');
-    document.getElementById('reveal-btn').classList.remove('hidden');
     document.getElementById('q-answer').innerHTML = q.a;
 
     if (q.type === 'mcq') {
-        typBox.classList.add('hidden'); mcqBox.classList.remove('hidden'); mcqBox.innerHTML = '';
+        typBox.classList.add('hidden');
+        if (revBtn) revBtn.classList.add('hidden');
+        mcqBox.classList.remove('hidden'); mcqBox.innerHTML = '';
+        const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
         (q.options || []).forEach((opt, i) => {
             const b = document.createElement('button');
-            b.className = 'w-full text-left p-3.5 sm:p-4 rounded-xl pill-btn font-bold text-sm sm:text-base md:text-lg block';
-            b.innerText = opt; b.onclick = () => checkMcq(i, q.correct);
+            b.className = 'mcq-option-btn p-3 sm:p-3.5 rounded-xl pill-btn font-bold text-sm sm:text-base md:text-lg';
+            const badge = document.createElement('span');
+            badge.className = 'mcq-letter-badge';
+            badge.textContent = letters[i] || String(i + 1);
+
+            const txtSpan = document.createElement('span');
+            txtSpan.className = 'mcq-opt-text';
+            const rawOpt = String(opt || '').trim();
+            txtSpan.textContent = rawOpt.replace(/^[A-Fa-f][\.\)\-\:]\s+/, '') || rawOpt;
+
+            const iconSpan = document.createElement('span');
+            iconSpan.className = 'mcq-status-icon';
+
+            b.appendChild(badge);
+            b.appendChild(txtSpan);
+            b.appendChild(iconSpan);
+            b.onclick = () => checkMcq(i, q.correct);
             mcqBox.appendChild(b);
         });
-    } else { typBox.classList.remove('hidden'); mcqBox.classList.add('hidden'); }
+    } else {
+        typBox.classList.remove('hidden');
+        if (revBtn) revBtn.classList.remove('hidden');
+        mcqBox.classList.add('hidden');
+    }
 
+    document.getElementById('flashcard-srs-controls')?.classList.toggle('hidden', q.type === 'mcq');
+    updateStationMistakeBadge(q.id);
+    updateTopProgressBar();
     saveLastSessionState(); rotateGlobalAdhkar(); renderStationNavigator();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function checkMcq(selected, correct) {
-    currentStationAnswered = true;
-    const btns = document.getElementById('mcq-container').children;
-    for (let i = 0; i < btns.length; i++) {
-        btns[i].disabled = true;
-        if (i === correct) btns[i].className = 'w-full text-left p-3.5 sm:p-4 rounded-xl bg-emerald-600 text-white font-extrabold text-sm sm:text-base md:text-lg block';
-        else if (i === selected) btns[i].className = 'w-full text-left p-3.5 sm:p-4 rounded-xl bg-red-600 text-white font-extrabold text-sm sm:text-base md:text-lg block';
-    }
-    revealAnswer();
-    if (selected === correct) incrementTotalSolvedCount();
-    markQuestion(selected === correct, false);
-    if (isBlitzMode) setTimeout(() => nextQuestion(), 450);
+    lockScrollDuringAnswerUpdate(() => {
+        currentStationAnswered = true;
+        const btns = document.getElementById('mcq-container').children;
+        for (let i = 0; i < btns.length; i++) {
+            const btn = btns[i];
+            btn.disabled = true;
+            const iconEl = btn.querySelector('.mcq-status-icon');
+            if (i === correct) {
+                btn.classList.add('mcq-opt-correct');
+                if (iconEl) iconEl.textContent = '✓';
+            } else if (i === selected) {
+                btn.classList.add('mcq-opt-wrong');
+                if (iconEl) iconEl.textContent = '✕';
+            }
+        }
+        revealAnswer();
+        if (selected === correct) incrementTotalSolvedCount();
+        markQuestion(selected === correct, false);
+        if (isBlitzMode) setTimeout(() => nextQuestion(), 450);
+    });
 }
 
 function revealAnswer() {
-    document.getElementById('reveal-btn').classList.add('hidden');
-    document.getElementById('answer-box').classList.remove('hidden');
-    document.getElementById('q-meta-badges').classList.remove('hidden');
-    document.getElementById('q-sim-hidden-badge').classList.add('hidden');
+    lockScrollDuringAnswerUpdate(() => {
+        document.getElementById('reveal-btn')?.classList.add('hidden');
+        const ansBox = document.getElementById('answer-box');
+        if (ansBox) {
+            ansBox.classList.remove('hidden', 'answer-reveal-anim');
+            void ansBox.offsetWidth;
+            ansBox.classList.add('answer-reveal-anim');
+        }
+        document.getElementById('q-meta-badges')?.classList.remove('hidden');
+        document.getElementById('q-sim-hidden-badge')?.classList.add('hidden');
+    });
 }
 
 function levenshteinDistance(a, b) {
@@ -1224,32 +1898,72 @@ function checkTypedAnswer() {
     });
     const fb = document.getElementById('typing-feedback'); fb.classList.remove('hidden');
     fb.className = hits > 0 ? 'text-xs sm:text-sm font-extrabold p-3 rounded-xl bg-emerald-600/25 border border-emerald-400 text-emerald-300' : 'text-xs sm:text-sm font-extrabold p-3 rounded-xl bg-amber-600/25 border border-amber-400 text-amber-200';
-    fb.innerText = hits > 0 ? '✅ إجابة صحيحة! طابقت الكلمات المفتاحية.' : '⚠️ لم تطابق الكلمات المفتاحية بدقة، راجع الإجابة النموذجية أدناه.';
-    revealAnswer();
+    lockScrollDuringAnswerUpdate(() => {
+        fb.innerText = hits > 0 ? '✅ إجابة صحيحة! طابقت الكلمات المفتاحية.' : '⚠️ لم تطابق الكلمات المفتاحية بدقة، راجع الإجابة النموذجية أدناه.';
+        revealAnswer();
+    });
 }
 
 function handleSpacedRepetition(level) {
     const q = currentList[currentIndex];
-    if (level === 'easy') { incrementTotalSolvedCount(); markQuestion(true, false); nextQuestion(); }
-    else if (level === 'medium') { currentStreak = 0; updateStreakUI(); sessionResults[q.id] = { correct: false, q }; if (!isExamSimulator && !isBlitzMode && currentList.length < 150) currentList.push({ ...q }); renderStationNavigator(); nextQuestion(); }
-    else { markQuestion(false, false); if (!isExamSimulator && !isBlitzMode && currentList.length < 150) { currentList.splice(Math.min(currentIndex + 3, currentList.length), 0, { ...q }); const t = document.getElementById('srs-toast'); t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 2000); } renderStationNavigator(); nextQuestion(); }
+    if (!q) return;
+    if (level === 'easy') {
+        incrementTotalSolvedCount();
+        markQuestion(true, false);
+        nextQuestion();
+    } else if (level === 'medium') {
+        markQuestion(false, false);
+        if (!isExamSimulator && !isBlitzMode && currentList.length < 150) currentList.push({ ...q });
+        renderStationNavigator();
+        nextQuestion();
+    } else {
+        markQuestion(false, false);
+        if (!isExamSimulator && !isBlitzMode && currentList.length < 150) {
+            currentList.splice(Math.min(currentIndex + 3, currentList.length), 0, { ...q });
+            const t = document.getElementById('srs-toast');
+            if (t) { t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 2000); }
+        }
+        renderStationNavigator();
+        nextQuestion();
+    }
 }
 
 function markQuestion(isMastered, autoAdvance = true) {
     currentStationAnswered = true;
     const q = currentList[currentIndex]; if (!q) return;
+    const idKey = String(q.id);
     sessionResults[q.id] = { correct: isMastered, q };
+
     if (isMastered) {
-        currentStreak++; if (currentStreak > maxSessionStreak) maxSessionStreak = currentStreak;
-        if (!masteredIds.includes(q.id)) masteredIds.push(q.id);
-        mistakeIds = mistakeIds.filter(id => id !== q.id);
+        currentStreak++;
+        if (currentStreak > maxSessionStreak) maxSessionStreak = currentStreak;
+
+        if (smartMistakesMap[idKey]) {
+            smartMistakesMap[idKey].streak = (smartMistakesMap[idKey].streak || 0) + 1;
+            smartMistakesMap[idKey].lastSeen = Date.now();
+            if (smartMistakesMap[idKey].streak >= 2) {
+                delete smartMistakesMap[idKey];
+                if (!masteredIds.includes(q.id)) masteredIds.push(q.id);
+                showSmartMistakeToast('🎉 بطل! تم إتقانه مرتين متتاليتين وحذفه من أخطائك', 'emerald');
+            } else {
+                showSmartMistakeToast('🔥 ممتاز (1/2) — حلّه صح مرة أخرى ليتخرج من أخطائك', 'amber');
+            }
+        } else {
+            if (!masteredIds.includes(q.id)) masteredIds.push(q.id);
+        }
     } else {
-        currentStreak = 0; if (!mistakeIds.includes(q.id)) mistakeIds.push(q.id);
+        currentStreak = 0;
+        const prevMisses = smartMistakesMap[idKey]?.misses || 0;
+        smartMistakesMap[idKey] = { streak: 0, misses: prevMisses + 1, lastSeen: Date.now() };
+        showSmartMistakeToast('🎯 أُضيف لقسم «مراجعة أخطائي» (0/2)', 'rose');
     }
+
+    syncSmartMistakesStorage();
     updateStreakUI();
     localStorage.setItem('med26_f2_mastered', JSON.stringify(masteredIds));
-    localStorage.setItem('med26_f2_mistakes', JSON.stringify(mistakeIds));
-    updateStatsUI(); renderStationNavigator();
+    updateStatsUI();
+    renderStationNavigator();
+    updateStationMistakeBadge(q.id);
     if (autoAdvance) nextQuestion();
 }
 
@@ -1263,8 +1977,10 @@ function savePersonalNote() {
 }
 function updateBookmarkBtnUI(id) {
     const fav = bookmarkIds.includes(id);
-    document.getElementById('bookmark-icon').innerText = fav ? '⭐' : '☆';
-    document.getElementById('bookmark-btn').classList.toggle('active', fav);
+    const bi = document.getElementById('bookmark-icon'); if (bi) bi.innerText = fav ? '⭐' : '☆';
+    document.getElementById('bookmark-btn')?.classList.toggle('active', fav);
+    const mbi = document.getElementById('mob-sticky-fav-icon'); if (mbi) mbi.innerText = fav ? '⭐' : '☆';
+    document.getElementById('mob-sticky-fav-btn')?.classList.toggle('active', fav);
 }
 function toggleBookmarkCurrent() {
     const id = currentList[currentIndex]?.id; if (!id) return;
@@ -1282,21 +1998,168 @@ function copyStationLink() {
 function nextQuestion() { if (currentIndex < currentList.length - 1) { currentIndex++; renderQuestion(); if (activeTimerSeconds > 0 && !isBlitzMode) resetStationTimer(); } else { clearInterval(timerInterval); showWeaknessReport(); } }
 function prevQuestion() { if (currentIndex > 0) { currentIndex--; renderQuestion(); if (activeTimerSeconds > 0 && !isBlitzMode) resetStationTimer(); } }
 function toggleFullSlide() { showingFullSlide = !showingFullSlide; const q = currentList[currentIndex]; setSlideSource(document.getElementById('q-image'), q.page, q.slot || 0, showingFullSlide); }
-function openZoomModal(src) { document.getElementById('zoom-img').src = src; const m = document.getElementById('zoom-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
-function closeZoomModal() { document.getElementById('zoom-modal').classList.add('hidden'); }
+function openZoomModal(src) {
+    if (!src) return;
+    document.getElementById('zoom-img').src = src;
+    resetZoomTransform();
+    const m = document.getElementById('zoom-modal');
+    if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+}
+function closeZoomModal() {
+    const m = document.getElementById('zoom-modal');
+    if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+}
+// ================= 9. التقرير والطباعة ونظام المواجهة 1v1 (0 بايت على Firebase) =================
+function finishOrExitSession() {
+    clearInterval(timerInterval);
+    Object.keys(sessionResults).length ? showWeaknessReport() : switchView('home');
+}
 
-// ================= 9. التقرير والطباعة والتحديات =================
-function finishOrExitSession() { clearInterval(timerInterval); Object.keys(sessionResults).length ? showWeaknessReport() : switchView('home'); }
+function getTrackVisibleQuestions() {
+    const db = typeof questionsDB !== 'undefined' ? questionsDB : [];
+    if (typeof window.isQuestionVisibleInTrack === 'function') {
+        return db.filter(window.isQuestionVisibleInTrack);
+    }
+    const curTrack = document.body.dataset.track === 'theory' ? 'theory' : 'practical';
+    return db.filter(q => (q.track || 'practical') === curTrack);
+}
+
+function build1v1ChallengeUrl(includeMyResult = false) {
+    const trackPool = getTrackVisibleQuestions();
+    const trackIds = new Set(trackPool.map(q => q.id));
+    const validCurrent = (Array.isArray(currentList) ? currentList : []).filter(q => q && trackIds.has(q.id));
+    const list = validCurrent.length ? validCurrent : [...trackPool].sort(() => Math.random() - 0.5).slice(0, Math.min(10, trackPool.length));
+    const ids = list.map(q => q.id).join(',');
+    let url = `${window.location.origin}${window.location.pathname}?challenge=${ids}`;
+    if (includeMyResult && lastFinishedSessionSummary) {
+        const payload = encodeVsPayload({
+            n: localStorage.getItem('med26_username') || 'طالب MED26',
+            s: lastFinishedSessionSummary.ok,
+            t: lastFinishedSessionSummary.total,
+            sec: lastFinishedSessionSummary.sec,
+            st: lastFinishedSessionSummary.streak
+        });
+        if (payload) url += `&vs=${payload}`;
+    }
+    return { url, count: list.length };
+}
+
+function copyVsTelegramMessage() {
+    if (!lastFinishedSessionSummary) { shareCurrentChallengeLink(true); return; }
+    const { url } = build1v1ChallengeUrl(true);
+    const myName = localStorage.getItem('med26_username') || 'طالب MED26';
+    const { ok, total, sec } = lastFinishedSessionSummary;
+    const msg = activeVsOpponent
+        ? `⚔️ تحدي 1v1 في منصة MED26!\nنتيجتي: ${ok}/${total} في وقت ${formatSecMMSS(sec)} ضد ${activeVsOpponent.n} (${activeVsOpponent.s}/${activeVsOpponent.t || total})\nتقدر تكسر رقمي على نفس الأسئلة؟ 👇\n${url}`
+        : `⚔️ اتحداك 1v1 على نفس المحطات في منصة MED26!\nأنا (${myName}) جبت ${ok}/${total} في وقت ${formatSecMMSS(sec)} ⏱️\nادخل وجرب تهزمني 👇\n${url}`;
+    navigator.clipboard.writeText(msg)
+        .then(() => alert('📋 تم نسخ رسالة التحدي + الرابط! الصقها مباشرة في التلقرام أو الواتساب 🔥'))
+        .catch(() => prompt('انسخ الرسالة والرابط:', msg));
+}
+
+function rematchVsChallenge() {
+    if (!currentList.length) return;
+    startExamSimulator(
+        [...currentList],
+        activeVsOpponent ? `⚔️ إعادة المواجهة 1v1 ضد ${activeVsOpponent.n}` : `⚔️ إعادة تحدي 1v1 (${currentList.length} محطة)`,
+        { opponent: activeVsOpponent, creatorMode: !activeVsOpponent }
+    );
+}
+
+function renderVsArenaResult(summary) {
+    const card = document.getElementById('vs-arena-card');
+    if (!card) return;
+    const myName = localStorage.getItem('med26_username') || 'أنت';
+
+    if (activeVsOpponent) {
+        const opp = activeVsOpponent;
+        const oppTotal = opp.t || summary.total;
+        const myWon = (summary.ok > opp.s) || (summary.ok === opp.s && summary.sec < opp.sec);
+        const isTie = (summary.ok === opp.s && summary.sec === opp.sec);
+        const timeDiff = Math.abs(summary.sec - opp.sec);
+
+        let verdictTitle = '';
+        let verdictSub = '';
+        let borderCls = 'border-emerald-400/70';
+
+        if (myWon) {
+            verdictTitle = `🏆 كفو يا بطل! هزمت ${opp.n} في مواجهة 1v1!`;
+            verdictSub = summary.ok > opp.s
+                ? `تفوّقت عليه بفارق ${summary.ok - opp.s} محطات صحيحة (${summary.ok}/${summary.total} مقابل ${opp.s}/${oppTotal}) 🔥`
+                : `تعادلتما في الدرجة (${summary.ok}/${summary.total}) لكنك حسمتها بسرعة بفارق ${timeDiff} ثانية ⚡`;
+            borderCls = 'border-emerald-400/80';
+        } else if (isTie) {
+            verdictTitle = `🤝 تعادل تاريخي مع ${opp.n}!`;
+            verdictSub = `نفس الدرجة (${summary.ok}/${summary.total}) ونفس الوقت بالثانية (${formatSecMMSS(summary.sec)})!`;
+            borderCls = 'border-amber-400/80';
+        } else {
+            verdictTitle = `🔥 تفوّق عليك ${opp.n} هذه المرة!`;
+            verdictSub = opp.s > summary.ok
+                ? `تقدّم عليك بفارق ${opp.s - summary.ok} محطات (${opp.s}/${oppTotal} مقابل ${summary.ok}/${summary.total}) — جرب تردّها الآن!`
+                : `تعادلتما في الدرجة (${summary.ok}/${summary.total}) لكنه كان أسرع منك بفارق ${timeDiff} ثانية!`;
+            borderCls = 'border-rose-400/70';
+        }
+
+        card.className = `rounded-3xl p-5 sm:p-6 border-2 ${borderCls} bg-gradient-to-br from-slate-900/95 via-slate-950/95 to-emerald-950/35 space-y-4 shadow-2xl text-white`;
+        card.innerHTML = `
+            <div class="text-center space-y-1">
+                <span class="inline-block px-3 py-0.5 rounded-full text-[11px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">⚔️ نتيجة المواجهة المباشرة (1v1 VS MODE)</span>
+                <h3 class="text-lg sm:text-2xl font-black text-amber-300 pt-1">${verdictTitle}</h3>
+                <p class="text-xs sm:text-sm text-slate-300 font-bold">${verdictSub}</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-11 gap-3 items-center">
+                <div class="sm:col-span-5 rounded-2xl p-4 border ${myWon ? 'border-emerald-400 bg-emerald-950/40' : 'border-slate-700 bg-black/35'} text-center space-y-1.5">
+                    <div class="text-xs font-black text-amber-300">${myWon ? '👑 ' : ''}${myName} (أنت)</div>
+                    <div class="text-2xl sm:text-3xl font-black text-white" dir="ltr">${summary.ok} / ${summary.total}</div>
+                    <div class="text-xs text-slate-300 font-bold" dir="ltr">⏱️ ${formatSecMMSS(summary.sec)} • 🔥 ${summary.streak}</div>
+                </div>
+                <div class="sm:col-span-1 text-center text-xl font-black text-amber-400">VS</div>
+                <div class="sm:col-span-5 rounded-2xl p-4 border ${!myWon && !isTie ? 'border-rose-400 bg-rose-950/35' : 'border-slate-700 bg-black/35'} text-center space-y-1.5">
+                    <div class="text-xs font-black text-sky-300">${!myWon && !isTie ? '👑 ' : ''}${opp.n} (المتحدّي)</div>
+                    <div class="text-2xl sm:text-3xl font-black text-white" dir="ltr">${opp.s} / ${oppTotal}</div>
+                    <div class="text-xs text-slate-300 font-bold" dir="ltr">⏱️ ${formatSecMMSS(opp.sec)}${typeof opp.st === 'number' ? ` • 🔥 ${opp.st}` : ''}</div>
+                </div>
+            </div>
+            <div class="flex flex-wrap justify-center gap-2 pt-1">
+                <button onclick="copyVsTelegramMessage()" class="gold-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black shadow">📤 نسخ رسالة ردّ التحدي 1v1</button>
+                <button onclick="rematchVsChallenge()" class="pill-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-amber-300">🔄 إعادة نفس المواجهة</button>
+            </div>`;
+        card.classList.remove('hidden');
+        return;
+    }
+
+    if (is1v1CreatorMode) {
+        card.className = 'rounded-3xl p-5 sm:p-6 border-2 border-emerald-400/70 bg-gradient-to-br from-slate-900/95 via-slate-950/95 to-emerald-950/40 space-y-3 shadow-2xl text-center text-white';
+        card.innerHTML = `
+            <span class="inline-block px-3 py-0.5 rounded-full text-[11px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">⚔️ رابط تحدي 1v1 جاهز للإرسال!</span>
+            <h3 class="text-base sm:text-xl font-black text-amber-300">سجّلت ${summary.ok}/${summary.total} في ${formatSecMMSS(summary.sec)} — أرسل التحدي لصاحبك الآن!</h3>
+            <p class="text-xs text-slate-300 font-bold">عندما يفتح زميلك الرابط سيحل نفس المحطات وتظهر له شاشة مقارنة (VS) مباشرة ضد نتيجتك ووقتك.</p>
+            <div class="flex flex-wrap justify-center gap-2 pt-1">
+                <button onclick="copyVsTelegramMessage()" class="gold-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black shadow-lg">📋 نسخ رسالة ورابط التحدي للتلقرام</button>
+                <button onclick="shareCurrentChallengeLink(true)" class="pill-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-emerald-300">🔗 نسخ الرابط فقط</button>
+            </div>`;
+        card.classList.remove('hidden');
+        return;
+    }
+
+    card.classList.add('hidden');
+}
+
 function recordScoreboardStats() {
     const entries = Object.values(sessionResults), ok = entries.filter(e => e.correct).length;
     const sec = Math.max(5, Math.floor((Date.now() - sessionStartTime) / 1000));
     if (maxSessionStreak > parseInt(localStorage.getItem('med26_best_streak') || '0', 10)) localStorage.setItem('med26_best_streak', String(maxSessionStreak));
     if (isExamSimulator && !isBlitzMode && ok >= 12 && sec < parseInt(localStorage.getItem('med26_best_sim_time') || '9999', 10)) localStorage.setItem('med26_best_sim_time', String(sec));
-    if ((window.location.search.includes('challenge=') || (document.getElementById('trainer-title')?.innerText || '').includes('تحدي')) && ok >= Math.ceil(currentList.length * 0.6)) {
+
+    const won1v1 = activeVsOpponent
+        ? (ok > activeVsOpponent.s || (ok === activeVsOpponent.s && sec < activeVsOpponent.sec))
+        : ((window.location.search.includes('challenge=') || (document.getElementById('trainer-title')?.innerText || '').includes('تحدي')) && ok >= Math.ceil(currentList.length * 0.6));
+    if (won1v1) {
         localStorage.setItem('med26_challenge_wins', String(parseInt(localStorage.getItem('med26_challenge_wins') || '0', 10) + 1));
     }
     if (typeof window.syncLiveScoreboard === 'function') window.syncLiveScoreboard(true);
 }
+
 function showWeaknessReport() {
     clearInterval(timerInterval); toggleZenFocusMode(false);
     const entries = Object.values(sessionResults); if (!entries.length) { switchView('home'); return; }
@@ -1304,12 +2167,16 @@ function showWeaknessReport() {
     const total = isExamSimulator ? currentList.length : entries.length, ok = entries.filter(e => e.correct).length;
     const pct = Math.round((ok / Math.max(1, total)) * 100), sc20 = Math.round(((ok / Math.max(1, total)) * 20) * 10) / 10;
     const sec = Math.max(1, Math.floor((Date.now() - sessionStartTime) / 1000));
-    document.getElementById('scorecard-mode-label').innerText = isBlitzMode ? '⚡ تحدي 60 ثانية' : (isExamSimulator ? `⏱️ المحاكي (${total} محطة)` : `📊 تقرير (${total} محطة)`);
+
+    lastFinishedSessionSummary = { ok, total, sec, streak: maxSessionStreak };
+    renderVsArenaResult(lastFinishedSessionSummary);
+
+    document.getElementById('scorecard-mode-label').innerText = isBlitzMode ? '⚡ تحدي 60 ثانية' : (activeVsOpponent ? `⚔️ 1v1 ضد ${activeVsOpponent.n}` : is1v1CreatorMode ? `⚔️ تحدي 1v1 (${total} محطة)` : isExamSimulator ? `⏱️ المحاكي (${total} محطة)` : `📊 تقرير (${total} محطة)`);
     document.getElementById('report-score-20').innerText = `${sc20} / 20`;
     document.getElementById('report-score-badge').innerText = `نسبة الإتقان: ${pct}% (${ok} من ${total})`;
     document.getElementById('sc-correct').innerText = `${ok}/${total}`;
     document.getElementById('sc-streak').innerText = `🔥 ${maxSessionStreak}`;
-    document.getElementById('sc-time').innerText = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+    document.getElementById('sc-time').innerText = formatSecMMSS(sec);
 
     const labs = {};
     entries.forEach(e => { const k = `${e.q.subject} • ${e.q.lab}`; if (!labs[k]) labs[k] = { t: 0, c: 0, s: e.q.subject, l: e.q.lab }; labs[k].t++; if (e.correct) labs[k].c++; });
@@ -1323,12 +2190,15 @@ function showWeaknessReport() {
     document.getElementById('report-retry-mistakes-btn').classList.toggle('hidden', !entries.some(e => !e.correct));
     switchView('report');
 }
+
 function retrySessionMistakes() {
     const m = Object.values(sessionResults).filter(e => !e.correct).map(e => e.q); if (!m.length) return;
+    activeVsOpponent = null; is1v1CreatorMode = false;
     currentList = m; currentIndex = 0; activeTimerSeconds = 0; isExamSimulator = false; isBlitzMode = false; sessionResults = {}; sessionStartTime = Date.now();
     document.getElementById('trainer-title').innerText = `🔄 مراجعة أخطاء الجلسة (${m.length})`;
-    switchView('trainer'); playExamStartSound(); renderQuestion();
+    switchView('trainer'); updateVsLiveBanner(); playExamStartSound(); renderQuestion();
 }
+
 function downloadScoreCardImage() {
     const c = document.createElement('canvas'); c.width = 1080; c.height = 680; const ctx = c.getContext('2d');
     const g = ctx.createLinearGradient(0, 0, 1080, 680); g.addColorStop(0, '#1e1b17'); g.addColorStop(1, '#29221a');
@@ -1343,14 +2213,30 @@ function downloadScoreCardImage() {
     ctx.fillStyle = '#c4baa8'; ctx.font = 'bold 22px Arial'; ctx.fillText('MED26 JAZAN UNIVERSITY • Done by Lester Crest', 540, 595);
     const a = document.createElement('a'); a.download = 'MED26_ScoreCard.png'; a.href = c.toDataURL('image/png'); a.click();
 }
-function shareCurrentChallengeLink() {
-    const list = currentList.length ? currentList : [...questionsDB].sort(() => Math.random() - 0.5).slice(0, 18);
-    navigator.clipboard.writeText(`${window.location.origin}${window.location.pathname}?challenge=${list.map(q => q.id).join(',')}`).then(() => alert(`⚔️ تم نسخ رابط التحدي (${list.length} محطة)!`));
+
+function shareCurrentChallengeLink(includeMyScore = false) {
+    const withScore = includeMyScore || !document.getElementById('view-report')?.classList.contains('hidden');
+    const { url, count } = build1v1ChallengeUrl(withScore);
+    const msg = withScore && lastFinishedSessionSummary
+        ? `⚔️ تم نسخ رابط تحدي 1v1 (${count} محطة) متضمّناً اسمك ودرجتك (${lastFinishedSessionSummary.ok}/${lastFinishedSessionSummary.total}) ووقتك (${formatSecMMSS(lastFinishedSessionSummary.sec)})!\nأرسله لصاحبك الآن لمقارنة النتائج وجهاً لوجه 🔥`
+        : `⚔️ تم نسخ رابط تحدي 1v1 (${count} محطة)! (ولمقارنة الدرجة والوقت تلقائياً، أنهِ الجلسة وانسخ الرابط من شاشة النتيجة).`;
+    navigator.clipboard.writeText(url)
+        .then(() => alert(msg))
+        .catch(() => prompt('انسخ رابط تحدي 1v1:', url));
 }
+
 function createDirectFriendChallenge() {
-    const r18 = [...questionsDB].sort(() => Math.random() - 0.5).slice(0, 18);
-    navigator.clipboard.writeText(`${window.location.origin}${window.location.pathname}?challenge=${r18.map(q => q.id).join(',')}`).then(() => { alert('⚔️ تم نسخ رابط التحدي (18 محطة)! أرسله لصاحبك الآن.'); startExamSimulator(r18, '⚔️ تحدي الأصدقاء (18 محطة)'); });
+    const isTheory = document.body.dataset.track === 'theory';
+    const trackPool = getTrackVisibleQuestions();
+    const pool = [...trackPool].sort(() => Math.random() - 0.5).slice(0, Math.min(10, trackPool.length));
+    if (!pool.length) {
+        alert(isTheory ? 'لا توجد أسئلة نظري منشورة حالياً لبدء تحدي 1v1.' : 'لا توجد محطات عملي متاحة حالياً لبدء تحدي 1v1.');
+        return;
+    }
+    const unit = isTheory ? 'سؤال' : 'محطة';
+    startExamSimulator(pool, `⚔️ تحدي صاحبي 1v1 (${pool.length} ${unit})`, { opponent: null, creatorMode: true });
 }
+
 function printCustomPDF(mode = 'both') {
     const ids = mode === 'mistakes' ? [...mistakeIds] : mode === 'bookmarks' ? [...bookmarkIds] : Array.from(new Set([...mistakeIds, ...bookmarkIds]));
     const list = questionsDB.filter(q => ids.includes(q.id));
@@ -1368,12 +2254,12 @@ function triggerChecklistCelebration(evt) {
     playToneSequence([587.33, 880, 1174.66], 'triangle', 0.12, 0.07, 0.18);
     const r = evt?.target?.getBoundingClientRect() || { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 10, height: 10 };
     const cols = ['#fbbf24', '#10b981', '#f43f5e', '#8b5cf6', '#38bdf8'];
-    for (let i = 0; i < 24; i++) {
+    for (let i = 0; i < 20; i++) {
         const p = document.createElement('div');
         p.style.cssText = `position:fixed;left:${r.left + r.width/2}px;top:${r.top + r.height/2}px;width:7px;height:7px;background:${cols[i % cols.length]};border-radius:50%;pointer-events:none;z-index:9999;`;
         document.body.appendChild(p);
         const ang = Math.random() * Math.PI * 2, v = 45 + Math.random() * 85;
-        p.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(ang)*v}px,${Math.sin(ang)*v+40}px) scale(0.2)`, opacity: 0 }], { duration: 700 }).onfinish = () => p.remove();
+        p.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(ang)*v}px,${Math.sin(ang)*v+40}px) scale(0.2)`, opacity: 0 }], { duration: 650 }).onfinish = () => p.remove();
     }
 }
 function saveChecklistItem(labId, field, value, evt) {
@@ -1387,10 +2273,11 @@ function updateChecklistProgressUI() {
     let checks = 0, studied = 0;
     labs.forEach(l => { const r = d[l.id] || {}; if (r.study1) studied++; ['study1','rev1','rev2','rev3','qs'].forEach(f => { if (r[f]) checks++; }); });
     const pct = labs.length ? Math.round((checks / (labs.length * 5)) * 100) : 0;
-    const bar = document.getElementById('cl-progress-bar'), txt = document.getElementById('cl-progress-text'), b = document.getElementById('nav-cl-badge'), hl = document.getElementById('hero-quick-labs');
+    const bar = document.getElementById('cl-progress-bar'), txt = document.getElementById('cl-progress-text'), b = document.getElementById('nav-cl-badge'), mb = document.getElementById('mob-cl-badge'), hl = document.getElementById('hero-quick-labs');
     if (bar) bar.style.width = `${pct}%`;
     if (txt) txt.innerText = `أنجزت مذاكرة ${studied} من ${labs.length} (${pct}%) 🎉`;
     if (b) b.innerText = `${studied}/${labs.length}`;
+    if (mb) mb.innerText = `${studied}/${labs.length}`;
     if (hl) hl.innerText = `✅ ${studied}/${labs.length} (${labs.length ? Math.round((studied / labs.length) * 100) : 0}%)`;
 }
 function openLabChecklistModal() {
@@ -1442,7 +2329,15 @@ function togglePomodoroVisibility() {
     if (w.classList.contains('hidden')) { localStorage.removeItem('med26_hide_pomo'); w.classList.remove('hidden'); } else hidePomodoroWidget();
 }
 
-// ================= 11. لوحة المتصدرين + المناضل AI + نبض الدفعة =================
+// ================= 11. لوحة المتصدرين (مع هياكل تحميل نابضة) + المناضل AI + نبض الدفعة =================
+function renderScoreboardSkeleton(con) {
+    con.innerHTML = Array.from({ length: 4 }).map(() => `
+        <div class="bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl p-4 space-y-3">
+            <div class="med26-skel h-5 w-48"></div>
+            <div class="space-y-2">${Array.from({ length: 4 }).map(() => `<div class="med26-skel h-10 w-full"></div>`).join('')}</div>
+        </div>`).join('');
+}
+
 function buildScoreboardHTML() {
     const user = localStorage.getItem('med26_username') || 'طالب MED26', sbU = document.getElementById('sb-current-user'), con = document.getElementById('scoreboard-four-lists');
     if (sbU) sbU.innerText = user; if (!con) return;
@@ -1466,10 +2361,26 @@ function buildScoreboardHTML() {
     }).join('');
 }
 async function renderScoreboardLists() {
-    buildScoreboardHTML();
-    if (!isFetchingScores && (Date.now() - lastScoreboardFetchTime > 15000 || !globalLivePlayers.length)) {
+    const con = document.getElementById('scoreboard-four-lists');
+    const CACHE_TTL_MS = 300000; // 5 دقائق كاش محلي للسكور بورد لتقليل استهلاك Firebase
+    if (!globalLivePlayers.length) {
+        try {
+            const cached = JSON.parse(localStorage.getItem('med26_scoreboard_cache_v1') || 'null');
+            if (Array.isArray(cached) && cached.length) globalLivePlayers = cached;
+        } catch (e) {}
+    }
+    const cachedTs = parseInt(localStorage.getItem('med26_scoreboard_cache_ts') || '0', 10);
+    const lastTs = Math.max(lastScoreboardFetchTime, cachedTs);
+    const needFetch = !isFetchingScores && (Date.now() - lastTs > CACHE_TTL_MS || !globalLivePlayers.length);
+    if (con && !globalLivePlayers.length && needFetch) {
+        renderScoreboardSkeleton(con);
+    } else {
+        buildScoreboardHTML();
+    }
+    if (needFetch) {
         isFetchingScores = true; lastScoreboardFetchTime = Date.now();
-        try { if (typeof window.syncLiveScoreboard === 'function') await window.syncLiveScoreboard(false); buildScoreboardHTML(); } catch (e) {}
+        try { if (typeof window.syncLiveScoreboard === 'function') await window.syncLiveScoreboard(false, true); } catch (e) {}
+        buildScoreboardHTML();
         isFetchingScores = false;
     }
 }
@@ -1496,38 +2407,58 @@ function showCohortToast(msg, icon = '🔥') {
     t.classList.add('toast-visible'); clearTimeout(cohortToastTimer); cohortToastTimer = setTimeout(hideCohortToast, 6000);
 }
 async function pollLiveCohortActivity() {
+    // تم إيقاف سحب scores.json الدوري كل 90 ثانية لتوفير 95%+ من باندويث Firebase
+    if (document.hidden || initialPulseShown) return;
     try {
-        const res = await fetch(`${FIREBASE_BASE_URL}/scores.json?t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) return;
-        const data = (await res.json()) || {}, me = (localStorage.getItem('med26_username') || '').toLowerCase();
-        if (Object.keys(prevCohortSnapshot).length) {
-            for (const [k, p] of Object.entries(data)) {
-                if (k.startsWith('_') || !p?.name || p.name.toLowerCase() === me) continue;
-                const old = prevCohortSnapshot[k];
-                if (old && (p.solved || 0) > (old.solved || 0)) { showCohortToast(`البطل ${p.name} رفع رصيده إلى ${p.solved} محطة محلولة! 🚀`, '🏆'); break; }
-            }
-        } else if (!initialPulseShown) {
-            initialPulseShown = true;
-            const top = Object.entries(data).filter(([k, p]) => !k.startsWith('_') && p?.solved > 0).map(([, p]) => p).sort((a, b) => b.solved - a.solved)[0];
-            if (top) setTimeout(() => showCohortToast(`يتصدر الدفعة حالياً ${top.name} بـ ${top.solved} محطة! نافسه الآن 💪`, '👑'), 8000);
-        }
-        prevCohortSnapshot = data;
+        const cached = Array.isArray(globalLivePlayers) && globalLivePlayers.length
+            ? globalLivePlayers
+            : JSON.parse(localStorage.getItem('med26_scoreboard_cache_v1') || '[]');
+        if (!Array.isArray(cached) || !cached.length) return;
+        initialPulseShown = true;
+        const me = (localStorage.getItem('med26_username') || '').toLowerCase();
+        const top = cached.filter(p => p?.name && p.name.toLowerCase() !== me && p.solved > 0).sort((a, b) => b.solved - a.solved)[0];
+        if (top) setTimeout(() => showCohortToast(`يتصدر الدفعة حالياً ${top.name} بـ ${top.solved} محطة! نافسه الآن 💪`, '👑'), 8000);
     } catch (e) {}
 }
-setInterval(pollLiveCohortActivity, 25000); setTimeout(pollLiveCohortActivity, 4500);
+setTimeout(pollLiveCohortActivity, 4500);
+
+// ================= 12. بوابة بطاقات أنكي المستقلة (لا تحمّل أي بيانات إلا عند دخول anki.html) =================
+function openAnkiPage(opts = {}) {
+    const params = new URLSearchParams();
+    if (document.body.dataset.track === 'theory') params.set('track', 'theory');
+    if (opts.kind && opts.kind !== 'all') params.set('kind', opts.kind);
+    if (opts.source) params.set('source', opts.source);
+    const qs = params.toString();
+    window.location.href = qs ? `anki.html?${qs}` : 'anki.html';
+}
+
+function updateMedQuestStatsUI() {
+    try {
+        const getLen = (k) => { const a = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(a) ? a.length : 0; };
+        const setT = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+        setT('home-mq-mastered', getLen('med26_mq_mastered'));
+        setT('home-mq-bookmarks', getLen('med26_mq_bookmarks'));
+        setT('home-mq-mistakes', getLen('med26_mq_mistakes'));
+    } catch (e) {}
+}
 
 window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && document.body.classList.contains('med26-zen-mode')) { toggleZenFocusMode(false); return; }
-    if (document.getElementById('view-trainer')?.classList.contains('hidden')) return;
+    if (e.key === 'Escape') {
+        const zm = document.getElementById('zoom-modal');
+        if (zm && !zm.classList.contains('hidden')) { closeZoomModal(); return; }
+        if (document.body.classList.contains('med26-zen-mode')) { toggleZenFocusMode(false); return; }
+    }
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+    if (document.getElementById('view-trainer')?.classList.contains('hidden')) return;
     if (e.code === 'ArrowLeft') { e.preventDefault(); nextQuestion(); }
     else if (e.code === 'ArrowRight') { e.preventDefault(); prevQuestion(); }
 });
 
 window.addEventListener('DOMContentLoaded', () => {
-    updateStatsUI(); updateContinueSessionBtnUI(); pickRandomSpotOfTheDay(false);
+    updateStatsUI(); updateMedQuestStatsUI(); updateContinueSessionBtnUI(); pickRandomSpotOfTheDay(false); updateMistakeToastMenuLabel(); fixTheorySubjectCardTopBorders();
     const params = new URLSearchParams(window.location.search);
     if ((params.get('challenge') || params.get('station')) && sessionStorage.getItem('med26_session_agreed') === '1') { acceptDisclaimer(); return; }
+    if (window.location.hash === '#/anki') { openAnkiPage(); return; }
     const def = document.body.dataset.defaultView || 'home';
     if (def === 'atlas') renderAtlasGrid();
     if (def === 'scoreboard') renderScoreboardLists();

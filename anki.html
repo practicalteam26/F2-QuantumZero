@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>بطاقات أنكي التفاعلية (MedQuest) | MED26</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="core.css?v=3">
+    <style>
+        /* دعم هوية مسار النظري القرمزية عند الدخول من theory.html */
+        body[data-track="theory"]:not(.light-mode):not(.amoled-mode) {
+            --bg-main: #18060a;
+            --bg-secondary: #240b10;
+            --bg-card: #2c0e14;
+            --text-main: #fff1f2;
+            --text-muted: #fda4af;
+            --gold-bright: #fecdd3;
+            --gold-primary: #e11d38;
+            --border-color: rgba(244, 63, 94, 0.36);
+        }
+        body[data-track="theory"].light-mode {
+            --bg-main: #fdf2f4;
+            --bg-secondary: #fce7ea;
+            --bg-card: #ffffff;
+            --text-main: #1f0a0e;
+            --text-muted: #6b2634;
+            --gold-bright: #9f1239;
+            --gold-primary: #be123c;
+            --border-color: rgba(190, 18, 60, 0.30);
+        }
+        body[data-track="theory"]:not(.amoled-mode) .gold-btn {
+            background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
+            color: #ffffff;
+        }
+        body[data-track="theory"]:not(.amoled-mode) .gold-btn:hover,
+        body[data-track="theory"]:not(.amoled-mode) .gold-btn:active {
+            background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
+        }
+        body[data-track="theory"]:not(.amoled-mode) .pill-btn:hover,
+        body[data-track="theory"]:not(.amoled-mode) .pill-btn.active {
+            background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
+            color: #ffffff !important;
+            border-color: transparent;
+        }
+        body[data-track="theory"]:not(.amoled-mode) .kw-highlight {
+            background: rgba(244, 63, 94, 0.18);
+            border-color: rgba(244, 63, 94, 0.42);
+        }
+        body[data-track="theory"]:not(.amoled-mode) .fog-top-spotlight {
+            background: radial-gradient(ellipse at 50% 0%, rgba(251, 113, 133, 0.30) 0%, rgba(225, 29, 56, 0.14) 45%, transparent 74%);
+        }
+        body[data-track="theory"]:not(.amoled-mode) .fog-cloud-right {
+            background: radial-gradient(ellipse at center, rgba(225, 29, 56, 0.24) 0%, transparent 70%);
+        }
+        body[data-track="theory"]:not(.amoled-mode) .fog-cloud-left {
+            background: radial-gradient(ellipse at center, rgba(190, 18, 60, 0.22) 0%, transparent 72%);
+        }
+        body[data-track="theory"]:not(.amoled-mode) .fog-bottom-glow {
+            background: radial-gradient(ellipse at 50% 100%, rgba(225, 29, 56, 0.26) 0%, transparent 74%);
+        }
+        body.light-mode .text-sky-200,
+        body.light-mode .text-sky-300 { color: #0369a1 !important; }
+        body.light-mode .text-purple-300 { color: #6d28d9 !important; }
+        body.light-mode .text-rose-300,
+        body.light-mode .text-rose-400 { color: #be123c !important; }
+        body.light-mode .bg-emerald-600,
+        body.light-mode .bg-rose-600,
+        body.light-mode .nav-correct,
+        body.light-mode .nav-wrong { color: #ffffff !important; }
+        body:not([data-track="theory"]).light-mode .gold-btn,
+        body:not([data-track="theory"]).light-mode .gold-btn *,
+        body:not([data-track="theory"]).light-mode .pill-btn.active,
+        body:not([data-track="theory"]).light-mode .pill-btn.active *,
+        body:not([data-track="theory"]).light-mode .pill-btn:hover,
+        body:not([data-track="theory"]).light-mode .pill-btn:hover * { color: #181512 !important; }
+        body[data-track="theory"].light-mode .gold-btn,
+        body[data-track="theory"].light-mode .gold-btn *,
+        body[data-track="theory"].light-mode .pill-btn.active,
+        body[data-track="theory"].light-mode .pill-btn.active *,
+        body[data-track="theory"].light-mode .pill-btn:hover,
+        body[data-track="theory"].light-mode .pill-btn:hover * { color: #ffffff !important; }
+
+        /* ضمان عدم قفز الصفحة عند الإجابة على الآيباد والجوال والبيسي */
+        html, body, #view-anki-player, #view-anki-player * {
+            overflow-anchor: none !important;
+        }
+        #mq-mcq-box .mcq-option-btn.mcq-opt-correct,
+        #mq-mcq-box .mcq-option-btn.mcq-opt-correct:hover,
+        #mq-mcq-box .mcq-option-btn.mcq-opt-correct:active,
+        #mq-mcq-box .mcq-option-btn.mcq-opt-correct:focus {
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important;
+            border-color: #6ee7b7 !important;
+            color: #ffffff !important;
+        }
+        #mq-mcq-box .mcq-option-btn.mcq-opt-correct *,
+        #mq-mcq-box .mcq-option-btn.mcq-opt-wrong * { color: #ffffff !important; }
+        #mq-mcq-box .mcq-option-btn.mcq-opt-wrong,
+        #mq-mcq-box .mcq-option-btn.mcq-opt-wrong:hover,
+        #mq-mcq-box .mcq-option-btn.mcq-opt-wrong:active,
+        #mq-mcq-box .mcq-option-btn.mcq-opt-wrong:focus {
+            background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%) !important;
+            border-color: #fca5a5 !important;
+            color: #ffffff !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <div id="bg-Stage"></div>
+    <div id="cinematic-fog-stage">
+        <div class="fog-layer fog-top-spotlight"></div>
+        <div class="fog-layer fog-cloud-right"></div>
+        <div class="fog-layer fog-cloud-left"></div>
+        <div class="fog-layer fog-bottom-glow"></div>
+    </div>
+
+    <!-- شريط التقدّم النحيف المثبّت أعلى شاشة البطاقات (3px) -->
+    <div id="trainer-top-progress-wrap" class="hidden"><div id="trainer-top-progress-bar"></div></div>
+
+    <!-- الهيدر الموحد لصفحة بطاقات أنكي -->
+    <header id="main-header" class="sticky top-0 z-40 border-b border-[var(--border-color)] bg-[var(--bg-secondary)]/95">
+        <div class="max-w-[1440px] w-[95%] mx-auto py-2.5 sm:py-3 flex flex-wrap justify-between items-center gap-2">
+            <div class="flex items-center gap-2.5 sm:gap-3 cursor-pointer" onclick="goBackToMainSite()">
+                <img data-logo src="logo.png" alt="MED26 Logo" class="h-10 sm:h-11 w-auto object-contain shrink-0">
+                <div>
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                        <h1 class="font-black text-sm sm:text-lg md:text-xl whitespace-nowrap">بطاقات أنكي التفاعلية | MedQuest</h1>
+                        <span class="text-[10px] sm:text-xs font-extrabold px-2 py-0.5 rounded-full gold-btn">MED26</span>
+                    </div>
+                    <p class="text-[10px] sm:text-xs text-[var(--text-muted)] line-clamp-1">صفحة مستقلة • 789 بطاقة • 7 مواد و20 محاضرة</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button type="button" onclick="toggleBgMotion()" id="anki-motion-btn" title="إيقاف/تشغيل حركة الخلفية" class="pill-btn px-2.5 py-1.5 rounded-xl text-xs font-bold">🌌</button>
+                <button type="button" onclick="toggleTheme()" id="anki-header-theme-btn" title="تبديل المظهر (داكن / AMOLED / فاتح)" class="pill-btn px-2.5 py-1.5 rounded-xl text-xs font-bold">🌙</button>
+                <a id="back-to-portal-link" href="index.html" class="gold-btn px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm font-black flex items-center gap-1.5 shadow"><span>🏠</span><span id="back-to-portal-label">عودة للمنصة</span></a>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-[1440px] w-[95%] mx-auto py-4 sm:py-6 space-y-5 relative z-10">
+
+        <!-- 1. لوحة بطاقات أنكي (المواد والمحاضرات والفلاتر) -->
+        <section id="view-anki" class="space-y-5">
+            <div onclick="rotateAdhkar()" class="cursor-pointer app-card rounded-2xl px-4 py-2 border border-amber-500/35 flex justify-between items-center gap-2 text-xs font-extrabold">
+                <div class="flex items-center gap-2 min-w-0"><span>🤲</span><span class="text-emerald-300 shrink-0">ذكر:</span><span class="live-dhikr-text text-[var(--gold-bright)] truncate"></span></div>
+                <span class="text-[10px] text-[var(--text-muted)] shrink-0">التالي 🔄</span>
+            </div>
+
+            <div class="app-card rounded-3xl p-5 sm:p-7 space-y-5 border-2 border-sky-400/45">
+                <img data-logo src="logo.png" alt="" class="card-watermark">
+                <div class="relative z-10 space-y-5">
+                    <div class="flex flex-wrap justify-between items-center gap-3 border-b border-[var(--border-color)] pb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl bg-sky-500/20 border border-sky-400/50 flex items-center justify-center text-2xl shrink-0">🃏</div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h2 class="text-lg sm:text-2xl font-black text-[var(--gold-bright)]">قسم بطاقات أنكي التفاعلية | MedQuest</h2>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-black bg-sky-500/20 text-sky-300 border border-sky-400/40">منفصل عن التدريبات</span>
+                                </div>
+                                <p class="text-xs sm:text-sm text-[var(--text-muted)] font-bold mt-0.5">789 بطاقة تدريبية منظمة حسب 7 مواد و20 محاضرة • اختيارات، حالات سريرية، توصيل تفاعلي، وترتيب خطوات</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="resetMedQuestProgress()" class="pill-btn px-3 py-1.5 rounded-xl text-[11px] font-bold text-rose-300 shrink-0">🗑️ تصفير تقدم أنكي</button>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <div class="bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl p-3 text-center">
+                            <div id="mq-stat-total" class="text-lg sm:text-2xl font-black text-[var(--gold-bright)]">789</div>
+                            <div class="text-[11px] text-[var(--text-muted)] font-bold">إجمالي بطاقات أنكي</div>
+                        </div>
+                        <div class="bg-[var(--bg-secondary)] border border-emerald-500/40 rounded-2xl p-3 text-center">
+                            <div id="mq-stat-mastered" class="text-lg sm:text-2xl font-black text-emerald-400">0</div>
+                            <div class="text-[11px] text-emerald-300 font-bold">أتقنتها في أنكي</div>
+                        </div>
+                        <div onclick="startMedQuestSession({source:'bookmarks'})" class="bg-[var(--bg-secondary)] border border-amber-400/50 rounded-2xl p-3 text-center cursor-pointer hover:bg-amber-500/10 transition">
+                            <div id="mq-stat-bookmarks" class="text-lg sm:text-2xl font-black text-amber-300">0</div>
+                            <div class="text-[11px] text-amber-200 font-bold">⭐ مفضلة أنكي</div>
+                        </div>
+                        <div onclick="startMedQuestSession({source:'mistakes'})" class="bg-[var(--bg-secondary)] border border-rose-400/50 rounded-2xl p-3 text-center cursor-pointer hover:bg-rose-500/10 transition">
+                            <div id="mq-stat-mistakes" class="text-lg sm:text-2xl font-black text-rose-400">0</div>
+                            <div class="text-[11px] text-rose-300 font-bold">🎯 أخطائي في أنكي</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-[var(--bg-secondary)]/85 border border-[var(--border-color)] rounded-2xl p-3.5 sm:p-4 space-y-3">
+                        <div class="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3">
+                            <div id="mq-kind-filter-bar" class="flex flex-wrap gap-1.5">
+                                <button type="button" onclick="setMedQuestKindFilter('all')" data-mq-kind="all" class="pill-btn active px-3 py-1.5 rounded-xl text-xs font-extrabold">الكل (789)</button>
+                                <button type="button" onclick="setMedQuestKindFilter('mcq')" data-mq-kind="mcq" class="pill-btn px-3 py-1.5 rounded-xl text-xs font-bold">اختيارات MCQ (655)</button>
+                                <button type="button" onclick="setMedQuestKindFilter('case')" data-mq-kind="case" class="pill-btn px-3 py-1.5 rounded-xl text-xs font-bold">🩺 حالات سريرية (43)</button>
+                                <button type="button" onclick="setMedQuestKindFilter('match')" data-mq-kind="match" class="pill-btn px-3 py-1.5 rounded-xl text-xs font-bold">🔗 توصيل (58)</button>
+                                <button type="button" onclick="setMedQuestKindFilter('order')" data-mq-kind="order" class="pill-btn px-3 py-1.5 rounded-xl text-xs font-bold">🔢 ترتيب (33)</button>
+                            </div>
+                            <div class="flex gap-2">
+                                <input type="text" id="mq-search-input" onkeydown="if(event.key==='Enter'){event.preventDefault();launchMedQuestSearch();}" placeholder="🔍 ابحث في أسئلة أنكي..." class="flex-1 lg:w-64 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl px-3.5 py-2 text-xs font-bold text-[var(--text-main)] focus:outline-none focus:border-[var(--gold-primary)]">
+                                <button type="button" onclick="launchMedQuestSearch()" class="gold-btn px-3.5 py-2 rounded-xl text-xs font-black shrink-0">بحث</button>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-[var(--border-color)]/60">
+                            <div class="flex flex-wrap items-center gap-4">
+                                <label class="flex items-center gap-1.5 cursor-pointer text-xs font-bold text-[var(--text-main)]"><input type="checkbox" id="mq-opt-shuffle" class="accent-[#cfa96b]"> 🔀 ترتيب عشوائي للبطاقات</label>
+                                <label class="flex items-center gap-1.5 cursor-pointer text-xs font-bold text-sky-300"><input type="checkbox" id="mq-opt-flashcard" class="accent-[#38bdf8]"> 🃏 البدء بوضع الفلاش كارد (إخفاء الخيارات للتذكر النشط)</label>
+                            </div>
+                            <button type="button" onclick="startMedQuestSession({source:'all'})" class="pill-btn px-4 py-1.5 rounded-xl text-xs font-black text-[var(--gold-bright)]">🚀 ابدأ جميع البطاقات المطابقة</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="anki-subjects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6"></div>
+        </section>
+
+        <!-- 2. شاشة حل بطاقات أنكي التفاعلية -->
+        <section id="view-anki-player" class="hidden space-y-3.5 sm:space-y-4">
+            <div onclick="rotateAdhkar()" class="cursor-pointer app-card rounded-2xl px-4 py-2 border border-amber-500/35 flex justify-between items-center gap-2 text-xs font-extrabold">
+                <div class="flex items-center gap-2 min-w-0"><span>🤲</span><span class="text-emerald-300 shrink-0">ذكر:</span><span class="live-dhikr-text text-[var(--gold-bright)] truncate"></span></div>
+                <span class="text-[10px] text-[var(--text-muted)] shrink-0">التالي 🔄</span>
+            </div>
+
+            <div class="app-card rounded-2xl px-3.5 py-2.5 sm:p-4 flex flex-wrap justify-between items-center gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <button type="button" onclick="exitMedQuestPlayer()" class="pill-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold shrink-0">⬅️ عودة لقسم أنكي</button>
+                    <span id="mq-player-title" class="text-xs sm:text-base md:text-lg font-black text-[var(--gold-bright)] truncate">بطاقات أنكي</span>
+                </div>
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <button id="mq-flashcard-toggle-btn" type="button" onclick="toggleMedQuestFlashcardMode()" class="pill-btn px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-sky-300 flex items-center gap-1"><span>🃏</span><span id="mq-fc-btn-label">وضع الفلاش كارد</span></button>
+                    <span id="mq-counter" class="text-xs sm:text-sm font-extrabold bg-[var(--bg-secondary)] px-3 py-1.5 rounded-xl border border-[var(--border-color)]">1 / 42</span>
+                    <button id="mq-theme-btn" type="button" onclick="toggleTheme()" title="تبديل المظهر (داكن / AMOLED / فاتح)" class="pill-btn px-2.5 py-1.5 rounded-xl text-xs font-bold">🌙</button>
+                </div>
+            </div>
+
+            <div id="mq-nav-wrap" class="app-card rounded-2xl px-3.5 py-2 flex items-center justify-between gap-3">
+                <span class="text-xs font-black text-[var(--gold-bright)] shrink-0">🗺️ خريطة البطاقات:</span>
+                <div id="mq-nav-bar" class="flex items-center gap-1.5 overflow-x-auto py-1 flex-1" dir="ltr"></div>
+                <div class="hidden sm:flex items-center gap-2 text-[10px] font-bold text-[var(--text-muted)] shrink-0">
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span>صحيحة</span>
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span>خاطئة</span>
+                </div>
+            </div>
+
+            <div id="mq-session-summary" class="hidden app-card rounded-3xl p-6 sm:p-9 text-center space-y-5 border-2 border-[var(--gold-primary)]"></div>
+
+            <div id="mq-card" class="app-card rounded-3xl p-4 sm:p-7 md:p-9 space-y-5">
+                <img data-logo src="logo.png" alt="" class="card-watermark">
+                <div class="relative z-10 flex flex-wrap justify-between items-center gap-2 border-b border-[var(--border-color)] pb-3.5">
+                    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                        <span id="mq-badge-subject" class="px-2.5 py-1 rounded-lg text-[10px] sm:text-xs font-black inline-flex items-center gap-1.5"></span>
+                        <span id="mq-badge-lecture" class="bg-[var(--bg-secondary)] border border-[var(--border-color)] px-2.5 py-1 rounded-lg text-[10px] sm:text-xs font-bold"></span>
+                        <span id="mq-badge-kind" class="px-2.5 py-1 rounded-lg text-[10px] sm:text-xs font-extrabold"></span>
+                        <span id="mq-badge-group" class="bg-[var(--bg-secondary)] border border-[var(--border-color)] px-2.5 py-1 rounded-lg text-[10px] sm:text-xs font-bold text-[var(--text-muted)]"></span>
+                    </div>
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                        <button type="button" onclick="mqSpeakCurrent()" class="pill-btn px-2.5 py-1.5 rounded-xl text-xs font-bold" title="استمع للنطق الطبي">🔊</button>
+                        <button id="mq-bookmark-btn" type="button" onclick="mqToggleBookmarkCurrent()" class="pill-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1"><span id="mq-bookmark-icon">☆</span><span class="hidden sm:inline">المفضلة</span></button>
+                    </div>
+                </div>
+
+                <div id="mq-body-wrap" class="relative z-10 space-y-4 sm:space-y-5">
+                    <div class="bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl p-4 sm:p-6">
+                        <div class="text-[11px] sm:text-xs text-[var(--gold-bright)] font-bold mb-1.5">FLASHCARD QUESTION:</div>
+                        <h3 id="mq-q-text" class="text-base sm:text-xl md:text-2xl font-extrabold leading-relaxed whitespace-pre-line text-left" dir="ltr"></h3>
+                    </div>
+
+                    <div id="mq-mcq-box" class="hidden space-y-2.5" dir="ltr"></div>
+
+                    <div id="mq-flashcard-box" class="hidden space-y-3">
+                        <button id="mq-fc-reveal-btn" type="button" onclick="mqRevealFlashcardAnswer()" class="w-full gold-btn py-3.5 sm:py-4 rounded-2xl text-base sm:text-lg font-black shadow-lg">👁️ إظهار الإجابة النموذجية</button>
+                    </div>
+
+                    <div id="mq-match-box" class="hidden space-y-3" dir="ltr"></div>
+                    <div id="mq-order-box" class="hidden space-y-3" dir="ltr"></div>
+
+                    <div id="mq-answer-box" class="hidden bg-emerald-950/30 border-2 border-emerald-500/50 rounded-2xl p-4 sm:p-6 space-y-4">
+                        <div class="flex flex-wrap justify-between items-center gap-2">
+                            <span class="text-xs font-extrabold text-emerald-400">MODEL ANSWER & EXPLANATION:</span>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button id="mq-slide-ref-btn" type="button" onclick="mqOpenCurrentSlide()" class="hidden pill-btn px-3 py-1.5 rounded-xl text-xs font-black text-sky-300 border-sky-400/50 flex items-center gap-1.5"><span>📄</span><span id="mq-slide-ref-label">عرض السلايد المرجعي</span></button>
+                                <button type="button" onclick="mqSpeakCurrent()" class="pill-btn px-3 py-1.5 rounded-xl text-xs font-extrabold text-[var(--gold-bright)] border-emerald-500/40">🔊 نطق</button>
+                            </div>
+                        </div>
+                        <div id="mq-ans-content" class="text-sm sm:text-base md:text-lg font-bold leading-relaxed text-left space-y-2.5" dir="ltr"></div>
+                        <div id="mq-why-content" class="hidden bg-black/25 border border-emerald-500/30 rounded-xl p-3 text-xs sm:text-sm font-semibold text-left leading-relaxed" dir="ltr"></div>
+                        <div id="mq-fc-grade-controls" class="hidden pt-3 border-t border-emerald-500/30 grid grid-cols-2 gap-2.5">
+                            <button type="button" onclick="mqGradeFlashcard(true)" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-2.5 px-3 rounded-xl text-xs sm:text-sm">🟢 عرفته صح (أتقنته)</button>
+                            <button type="button" onclick="mqGradeFlashcard(false)" class="bg-rose-600 hover:bg-rose-500 text-white font-extrabold py-2.5 px-3 rounded-xl text-xs sm:text-sm">🔴 أخطأت (أضفه لأخطاء أنكي)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="mq-card-nav-btns" class="relative z-10 pt-4 border-t border-[var(--border-color)] flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
+                    <div class="grid grid-cols-2 sm:flex gap-2.5 w-full sm:w-auto">
+                        <button type="button" onclick="mqPrevCard()" class="pill-btn px-4 py-3 sm:px-6 rounded-xl text-xs sm:text-sm font-extrabold text-center">➡️ السؤال السابق</button>
+                        <button type="button" onclick="mqNextCard()" class="gold-btn px-4 py-3 sm:px-8 rounded-xl text-xs sm:text-sm font-extrabold text-center">السؤال التالي ⬅️</button>
+                    </div>
+                    <button type="button" onclick="mqFinishSession()" class="pill-btn px-4 py-2.5 rounded-xl text-xs font-bold text-emerald-300">📊 إنهاء الجلسة وعرض النتيجة</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- شريط تنقّل سفلي ثابت داخل شاشة البطاقات للجوال والآيباد (طولي وعرضي) -->
+    <div id="mq-sticky-bar" class="hidden fixed bottom-0 left-0 right-0 z-50 bg-[var(--bg-secondary)]/95 border-t border-[var(--border-color)] px-3 sm:px-6 pt-2.5 shadow-2xl">
+        <div class="w-full max-w-3xl mx-auto flex items-center gap-2 sm:gap-3">
+            <button type="button" onclick="mqPrevCard()" class="flex-1 pill-btn py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-black text-center"><span class="sm:hidden">➡️ السابق</span><span class="hidden sm:inline">➡️ السؤال السابق</span></button>
+            <button id="mq-sticky-fav-btn" type="button" onclick="mqToggleBookmarkCurrent()" class="pill-btn px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl text-sm sm:text-base font-black shrink-0" title="المفضلة"><span id="mq-sticky-fav-icon">☆</span></button>
+            <button type="button" onclick="mqNextCard()" class="flex-1 gold-btn py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-black text-center"><span class="sm:hidden">التالي ⬅️</span><span class="hidden sm:inline">السؤال التالي ⬅️</span></button>
+        </div>
+    </div>
+
+    <!-- نافذة تكبير السلايدات المرجعية بالقرص والسحب (Pinch-to-Zoom & Pan) -->
+    <div id="zoom-modal" class="fixed inset-0 bg-black/95 z-[150] hidden flex-col">
+        <div class="flex items-center justify-between px-3 py-2.5 bg-black/75 border-b border-white/10 z-20 shrink-0" dir="ltr">
+            <div class="flex items-center gap-1.5">
+                <button type="button" onclick="adjustZoomScale(-0.4)" class="pill-btn px-3 py-1 rounded-xl text-xs font-black text-white">➖</button>
+                <span id="zoom-scale-label" class="text-xs font-black text-amber-300 min-w-[46px] text-center">100%</span>
+                <button type="button" onclick="adjustZoomScale(0.4)" class="pill-btn px-3 py-1 rounded-xl text-xs font-black text-white">➕</button>
+                <button type="button" onclick="resetZoomTransform()" class="pill-btn px-2.5 py-1 rounded-xl text-[11px] font-bold text-slate-200">إعادة ضبط</button>
+            </div>
+            <button type="button" onclick="closeZoomModal()" class="px-3.5 py-1 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black">إغلاق ✕</button>
+        </div>
+        <div id="zoom-stage" class="flex-1">
+            <img id="zoom-img" src="" alt="Reference Slide" class="max-w-[96vw] max-h-[84vh] object-contain rounded-xl border border-[var(--gold-primary)]/60">
+        </div>
+        <div class="text-center py-1.5 text-[10px] text-slate-400 font-bold bg-black/70 shrink-0">كبّر بإصبعين أو بعجلة الفأرة • اسحب لتحريك السلايد • نقرتين للتكبير السريع</div>
+    </div>
+
+    <footer class="border-t border-[var(--border-color)] bg-[var(--bg-secondary)] py-4 mt-8 relative z-10">
+        <div class="max-w-[1440px] w-[95%] mx-auto flex flex-col sm:flex-row justify-between items-center gap-3 text-center sm:text-right">
+            <div class="flex items-center gap-2.5"><img data-logo src="logo.png" alt="MED26 Logo" class="h-8 object-contain"><span class="text-xs sm:text-sm font-black text-[var(--text-muted)]">MED26 JAZAN UNIVERSITY • MEDQUEST ANKI</span></div>
+            <div class="flex flex-wrap justify-center items-center gap-3">
+                <a href="https://t.me/Med26JU_bot" target="_blank" class="pill-btn px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5"><span>بوت الدفعة:</span><span dir="ltr" class="kw-highlight">@Med26JU_bot</span></a>
+                <div dir="ltr" class="text-xs sm:text-sm font-black text-[var(--text-main)]">Done by <span class="kw-highlight">Lester Crest</span></div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- يتم تحميل ملف بيانات أنكي (medquest-data.js) هنا فقط عند دخول الطالب لصفحة anki.html -->
+    <script src="medquest-data.js?v=2"></script>
+    <script>
+        (function initTrackAndTheme() {
+            const params = new URLSearchParams(window.location.search);
+            const ref = (document.referrer || '').toLowerCase();
+            const isTheory = params.get('track') === 'theory' || ref.includes('theory.html');
+            if (isTheory) {
+                document.body.dataset.track = 'theory';
+                const backLink = document.getElementById('back-to-portal-link');
+                const backLbl = document.getElementById('back-to-portal-label');
+                if (backLink) backLink.href = 'theory.html';
+                if (backLbl) backLbl.innerText = 'عودة للنظري';
+            }
+
+            // خلفية الخطوط المائلة المتطابقة مع المسار
+            const bg = document.getElementById('bg-Stage');
+            if (bg) {
+                if (isTheory) {
+                    bg.innerHTML = `<svg class="bg-streaks-svg" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="anki-streaks" width="90" height="90" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><line x1="15" y1="0" x2="15" y2="55" stroke="#fb7185" stroke-width="4" stroke-linecap="round" opacity="0.45"/><line x1="45" y1="25" x2="45" y2="85" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.28"/><line x1="75" y1="5" x2="75" y2="65" stroke="#e11d38" stroke-width="5" stroke-linecap="round" opacity="0.5"/></pattern></defs><rect width="100%" height="100%" fill="url(#anki-streaks)"/></svg>`;
+                } else {
+                    bg.innerHTML = `<svg class="bg-streaks-svg" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="anki-streaks" width="90" height="90" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><line x1="15" y1="0" x2="15" y2="55" stroke="#ebd2a4" stroke-width="4" stroke-linecap="round" opacity="0.45"/><line x1="45" y1="25" x2="45" y2="85" stroke="#fff8eb" stroke-width="2.5" stroke-linecap="round" opacity="0.28"/><line x1="75" y1="5" x2="75" y2="65" stroke="#cfa96b" stroke-width="5" stroke-linecap="round" opacity="0.5"/></pattern></defs><rect width="100%" height="100%" fill="url(#anki-streaks)"/></svg>`;
+                }
+            }
+
+            // الشعار المتطابق مع المسار
+            const logoSrc = isTheory ? 'logo-theory.png' : 'logo.png';
+            document.querySelectorAll('img[data-logo]').forEach(el => {
+                el.onerror = function() { if (!this.dataset.fb) { this.dataset.fb = '1'; this.src = 'logo.png'; } };
+                el.src = logoSrc;
+            });
+
+            // اكتشاف الآيباد والأجهزة اللمسية
+            try {
+                const ua = navigator.userAgent || '';
+                const isIPad = /iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+                const isCoarseTouch = !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
+                if (isIPad || isCoarseTouch) document.documentElement.classList.add('is-ipad-or-touch');
+            } catch (e) {}
+
+            applyThemeMode(localStorage.getItem('med26_theme_mode') || 'dark');
+            applyBgMotionPref(localStorage.getItem('med26_bg_motion_v2') !== 'off');
+        })();
+
+        function goBackToMainSite() {
+            const backLink = document.getElementById('back-to-portal-link');
+            window.location.href = backLink ? backLink.getAttribute('href') : 'index.html';
+        }
+
+        function applyThemeMode(mode) {
+            const valid = ['dark', 'amoled', 'light'].includes(mode) ? mode : 'dark';
+            document.body.classList.remove('light-mode', 'amoled-mode');
+            if (valid === 'light') document.body.classList.add('light-mode');
+            else if (valid === 'amoled') document.body.classList.add('amoled-mode');
+            localStorage.setItem('med26_theme_mode', valid);
+            const icon = valid === 'dark' ? '🌙' : valid === 'amoled' ? '🖤' : '☀️';
+            ['anki-header-theme-btn', 'mq-theme-btn'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerText = icon;
+            });
+        }
+        function toggleTheme() {
+            const cur = localStorage.getItem('med26_theme_mode') || 'dark';
+            applyThemeMode(cur === 'dark' ? 'amoled' : cur === 'amoled' ? 'light' : 'dark');
+        }
+        function applyBgMotionPref(enabled) {
+            document.body.classList.toggle('no-bg-motion', !enabled);
+            localStorage.setItem('med26_bg_motion_v2', enabled ? 'on' : 'off');
+            const btn = document.getElementById('anki-motion-btn');
+            if (btn) btn.innerText = enabled ? '🌌' : '⏸️';
+        }
+        function toggleBgMotion() {
+            applyBgMotionPref(localStorage.getItem('med26_bg_motion_v2') === 'off');
+        }
+
+        // أذكار متجددة
+        const ADHKAR = [
+            "📖 ﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾",
+            "📖 ﴿رَبِّ اشْرَحْ لِي صَدْرِي ۝ وَيَسِّرْ لِي أَمْرِي﴾",
+            "📖 ﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾",
+            "🌿 سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ",
+            "🤲 اللَّهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا",
+            "✨ اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى نَبِيِّنَا مُحَمَّدٍ",
+            "💎 لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ",
+            "💡 اللَّهُمَّ انْفَعْنِي بِمَا عَلَّمْتَنِي، وَعَلِّمْنِي مَا يَنْفَعُنِي، وَزِدْنِي عِلْمًا"
+        ];
+        let dhikrIdx = Math.floor(Math.random() * ADHKAR.length);
+        function rotateAdhkar() {
+            dhikrIdx = (dhikrIdx + 1) % ADHKAR.length;
+            document.querySelectorAll('.live-dhikr-text').forEach(el => { el.innerText = ADHKAR[dhikrIdx]; });
+        }
+        rotateAdhkar();
+        setInterval(rotateAdhkar, 8000);
+
+        // تثبيت موضع التمرير عند الإجابة (يمنع القفز للأسفل على الآيباد والجوال والبيسي)
+        let _scrollLockDepth = 0;
+        function lockScrollDuringAnswerUpdate(fn) {
+            if (_scrollLockDepth > 0) return fn();
+            _scrollLockDepth++;
+            const lockedY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+            const lockedX = window.scrollX || window.pageXOffset || 0;
+            if (document.activeElement && document.activeElement !== document.body && typeof document.activeElement.blur === 'function') {
+                document.activeElement.blur();
+            }
+            try { return fn(); } finally {
+                _scrollLockDepth--;
+                let userMoved = false;
+                const cancel = () => { userMoved = true; };
+                window.addEventListener('touchstart', cancel, { passive: true, once: true });
+                window.addEventListener('wheel', cancel, { passive: true, once: true });
+                const restore = () => {
+                    if (userMoved) return;
+                    const curY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+                    if (Math.abs(curY - lockedY) > 1) window.scrollTo({ top: lockedY, left: lockedX, behavior: 'instant' });
+                };
+                restore();
+                requestAnimationFrame(() => { restore(); requestAnimationFrame(restore); });
+                setTimeout(() => {
+                    restore();
+                    window.removeEventListener('touchstart', cancel);
+                    window.removeEventListener('wheel', cancel);
+                }, 80);
+            }
+        }
+
+        // نطق طبي
+        function speakMedicalText(rawText) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const txt = String(rawText || '').replace(/[\u0600-\u06FF]/g, '').replace(/\s+/g, ' ').trim();
+            if (!txt) return;
+            const u = new SpeechSynthesisUtterance(txt);
+            u.lang = 'en-US'; u.rate = 0.88;
+            window.speechSynthesis.speak(u);
+        }
+
+        // أيقونات SVG الطبية لكل مادة
+        function getSubjectIconSvg(subjectName, size = 20) {
+            const key = String(subjectName || '').trim().toLowerCase();
+            const s = Number(size) || 20;
+            let inner = '';
+            if (key.includes('genet')) inner = `<path d="M8 3c0 4 8 4 8 9s-8 5-8 9"/><path d="M16 3c0 4-8 4-8 9s8 5 8 9"/><line x1="9" y1="6" x2="15" y2="6"/><line x1="9.5" y1="12" x2="14.5" y2="12"/><line x1="9" y1="18" x2="15" y2="18"/>`;
+            else if (key.includes('micro')) inner = `<circle cx="12" cy="12" r="5.2"/><circle cx="10.5" cy="10.8" r="1" fill="currentColor" stroke="none"/><circle cx="13.8" cy="13.2" r="0.9" fill="currentColor" stroke="none"/><line x1="12" y1="3" x2="12" y2="6.8"/><line x1="12" y1="17.2" x2="12" y2="21"/><line x1="3" y1="12" x2="6.8" y2="12"/><line x1="17.2" y1="12" x2="21" y2="12"/><line x1="5.6" y1="5.6" x2="8.3" y2="8.3"/><line x1="15.7" y1="15.7" x2="18.4" y2="18.4"/><line x1="18.4" y1="5.6" x2="15.7" y2="8.3"/><line x1="8.3" y1="15.7" x2="5.6" y2="18.4"/>`;
+            else if (key.includes('histo')) inner = `<path d="M12 3.5c4.9 0 8.5 3.3 8.5 8.1 0 4.9-3.9 8.9-8.8 8.9-4.7 0-8.2-3.4-8.2-8.2 0-5 3.6-8.8 8.5-8.8z"/><circle cx="11.5" cy="12" r="3.1"/><circle cx="12" cy="11.6" r="1" fill="currentColor" stroke="none"/><circle cx="16.4" cy="9.5" r="0.8" fill="currentColor" stroke="none"/><circle cx="15.8" cy="15.5" r="0.8" fill="currentColor" stroke="none"/>`;
+            else if (key.includes('pharm')) inner = `<path d="M10.5 4.5a4.24 4.24 0 0 1 6 6l-6 6a4.24 4.24 0 0 1-6-6l6-6z"/><line x1="7.5" y1="7.5" x2="13.5" y2="13.5"/><line x1="12.2" y1="6.8" x2="14.2" y2="8.8"/>`;
+            else if (key.includes('patho')) inner = `<path d="M6 19.5h12"/><path d="M10 19.5v-2.5"/><path d="M14.5 17a5.5 5.5 0 0 0-1-10.9"/><path d="M9.5 4.5l3 1.5-2.5 5-3-1.5 2.5-5z"/><line x1="7" y1="13.5" x2="13" y2="13.5"/>`;
+            else if (key.includes('bioch')) inner = `<polygon points="12,4 18,7.5 18,14.5 12,18 6,14.5 6,7.5"/><line x1="12" y1="4" x2="12" y2="1.8"/><line x1="18" y1="14.5" x2="20.5" y2="16"/><line x1="6" y1="14.5" x2="3.5" y2="16"/><circle cx="12" cy="11" r="2.2"/>`;
+            else if (key.includes('physio')) inner = `<path d="M2.5 12h4l2.2-6 3.1 12 2.4-7.5 1.8 1.5h5.5"/>`;
+            else inner = `<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/>`;
+            return `<span class="subject-svg-icon" aria-hidden="true"><svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${inner}</svg></span>`;
+        }
+
+        function hexToRgbaGlow(hex, alpha = 0.36) {
+            const m = String(hex || '').trim().match(/^#?([0-9a-fA-F]{6})$/);
+            if (!m) return hex || 'rgba(56,189,248,0.36)';
+            const n = parseInt(m[1], 16);
+            return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+        }
+
+        function mqEscapeHtml(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        // محرك تكبير السلايدات (Pinch-to-Zoom & Pan)
+        const zoomState = { scale: 1, x: 0, y: 0, dragging: false, sx: 0, sy: 0, startX: 0, startY: 0, pinchDist: 0, pinchScale: 1, lastTap: 0 };
+        function applyZoomTransform(noAnim = false) {
+            const img = document.getElementById('zoom-img'), lbl = document.getElementById('zoom-scale-label');
+            if (!img) return;
+            if (zoomState.scale <= 1) { zoomState.scale = 1; zoomState.x = 0; zoomState.y = 0; }
+            img.classList.toggle('zoom-dragging', noAnim);
+            img.style.transform = `translate3d(${zoomState.x}px, ${zoomState.y}px, 0) scale(${zoomState.scale})`;
+            if (lbl) lbl.innerText = `${Math.round(zoomState.scale * 100)}%`;
+        }
+        function adjustZoomScale(delta) { zoomState.scale = Math.max(1, Math.min(4.5, +(zoomState.scale + delta).toFixed(2))); applyZoomTransform(false); }
+        function resetZoomTransform() { zoomState.scale = 1; zoomState.x = 0; zoomState.y = 0; applyZoomTransform(false); }
+        function openZoomModal(src) {
+            if (!src) return;
+            document.getElementById('zoom-img').src = src;
+            resetZoomTransform();
+            const m = document.getElementById('zoom-modal');
+            if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+        }
+        function closeZoomModal() {
+            const m = document.getElementById('zoom-modal');
+            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+        }
+        (function bindZoomEvents() {
+            const stage = document.getElementById('zoom-stage'), zImg = document.getElementById('zoom-img');
+            if (!stage || !zImg) return;
+            const dist = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+            stage.addEventListener('wheel', (e) => { e.preventDefault(); adjustZoomScale(e.deltaY < 0 ? 0.3 : -0.3); }, { passive: false });
+            zImg.addEventListener('dblclick', (e) => { e.stopPropagation(); if (zoomState.scale > 1.2) resetZoomTransform(); else { zoomState.scale = 2.4; applyZoomTransform(false); } });
+            stage.addEventListener('mousedown', (e) => {
+                if (e.target === stage && zoomState.scale <= 1) { closeZoomModal(); return; }
+                if (zoomState.scale <= 1) return;
+                e.preventDefault(); zoomState.dragging = true; zoomState.sx = e.clientX; zoomState.sy = e.clientY; zoomState.startX = zoomState.x; zoomState.startY = zoomState.y;
+            });
+            window.addEventListener('mousemove', (e) => {
+                if (!zoomState.dragging) return;
+                zoomState.x = zoomState.startX + (e.clientX - zoomState.sx);
+                zoomState.y = zoomState.startY + (e.clientY - zoomState.sy);
+                applyZoomTransform(true);
+            });
+            window.addEventListener('mouseup', () => { if (zoomState.dragging) { zoomState.dragging = false; applyZoomTransform(false); } });
+            stage.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 2) { zoomState.dragging = false; zoomState.pinchDist = dist(e.touches[0], e.touches[1]); zoomState.pinchScale = zoomState.scale; }
+                else if (e.touches.length === 1) {
+                    const now = Date.now();
+                    if (now - zoomState.lastTap < 280) { if (zoomState.scale > 1.2) resetZoomTransform(); else { zoomState.scale = 2.4; applyZoomTransform(false); } zoomState.lastTap = 0; return; }
+                    zoomState.lastTap = now;
+                    if (zoomState.scale > 1) { zoomState.dragging = true; zoomState.sx = e.touches[0].clientX; zoomState.sy = e.touches[0].clientY; zoomState.startX = zoomState.x; zoomState.startY = zoomState.y; }
+                }
+            }, { passive: true });
+            stage.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 2 && zoomState.pinchDist > 0) {
+                    e.preventDefault(); zoomState.scale = Math.max(1, Math.min(4.5, zoomState.pinchScale * (dist(e.touches[0], e.touches[1]) / zoomState.pinchDist))); applyZoomTransform(true);
+                } else if (e.touches.length === 1 && zoomState.dragging) {
+                    e.preventDefault(); zoomState.x = zoomState.startX + (e.touches[0].clientX - zoomState.sx); zoomState.y = zoomState.startY + (e.touches[0].clientY - zoomState.sy); applyZoomTransform(true);
+                }
+            }, { passive: false });
+            stage.addEventListener('touchend', () => { zoomState.dragging = false; zoomState.pinchDist = 0; applyZoomTransform(false); }, { passive: true });
+        })();
+
+        // ================= محرك بطاقات أنكي التفاعلية (MedQuest Standalone) =================
+        let mqMasteredIds = JSON.parse(localStorage.getItem('med26_mq_mastered') || '[]');
+        let mqMistakeIds = JSON.parse(localStorage.getItem('med26_mq_mistakes') || '[]');
+        let mqBookmarkIds = JSON.parse(localStorage.getItem('med26_mq_bookmarks') || '[]');
+        let mqKindFilter = 'all';
+        let mqCurrentList = [];
+        let mqCurrentIndex = 0;
+        let mqSessionResults = {};
+        let mqFlashcardMode = false;
+        let mqMatchState = null;
+        let mqOrderState = null;
+
+        async function ensureDataReady() {
+            if (Array.isArray(window.MEDQUEST_CARDS) && window.MEDQUEST_CARDS.length) return window.MEDQUEST_CARDS;
+            if (/^https?:$/i.test(window.location.protocol) && typeof fetch === 'function') {
+                for (const url of ['medquest-data.js', './medquest-data.js', '/medquest-data.js']) {
+                    try {
+                        const res = await fetch(`${url}?v=${Date.now()}`, { cache: 'no-store' });
+                        if (!res.ok) continue;
+                        const txt = (await res.text()).trim();
+                        if (!txt || txt.startsWith('<')) continue;
+                        const cm = txt.match(/window\.MEDQUEST_SUBJECT_COLORS\s*=\s*(\{[\s\S]*?\});/);
+                        if (cm) { try { window.MEDQUEST_SUBJECT_COLORS = JSON.parse(cm[1]); } catch (e) {} }
+                        const dm = txt.match(/window\.MEDQUEST_CARDS\s*=\s*(\[[\s\S]*\])\s*;?/);
+                        if (dm) {
+                            const parsed = JSON.parse(dm[1]);
+                            if (Array.isArray(parsed) && parsed.length) { window.MEDQUEST_CARDS = parsed; return parsed; }
+                        }
+                    } catch (e) {}
+                }
+            }
+            throw new Error('تعذّر تحميل ملف medquest-data.js — تأكد من رفعه بنفس الاسم (medquest-data.js) بجانب anki.html على GitHub.');
+        }
+
+        function mqSaveProgress() {
+            localStorage.setItem('med26_mq_mastered', JSON.stringify(mqMasteredIds));
+            localStorage.setItem('med26_mq_mistakes', JSON.stringify(mqMistakeIds));
+            localStorage.setItem('med26_mq_bookmarks', JSON.stringify(mqBookmarkIds));
+            updateMedQuestStatsUI();
+        }
+
+        function resetMedQuestProgress() {
+            if (!confirm('هل تريد تصفير جميع إحصائيات ومفضلة وأخطاء بطاقات أنكي فقط؟')) return;
+            mqMasteredIds = []; mqMistakeIds = []; mqBookmarkIds = [];
+            mqSaveProgress();
+            renderMedQuestSubjectsGrid();
+        }
+
+        function updateMedQuestStatsUI() {
+            const cards = Array.isArray(window.MEDQUEST_CARDS) ? window.MEDQUEST_CARDS : [];
+            const setT = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+            setT('mq-stat-total', cards.length || 789);
+            setT('mq-stat-mastered', mqMasteredIds.length);
+            setT('mq-stat-bookmarks', mqBookmarkIds.length);
+            setT('mq-stat-mistakes', mqMistakeIds.length);
+        }
+
+        function setViewMode(mode) {
+            const isPlayer = mode === 'player';
+            document.body.classList.toggle('in-anki-player-view', isPlayer);
+            document.getElementById('view-anki').classList.toggle('hidden', isPlayer);
+            document.getElementById('view-anki-player').classList.toggle('hidden', !isPlayer);
+            document.getElementById('main-header').classList.toggle('hidden', isPlayer);
+            document.getElementById('trainer-top-progress-wrap').classList.toggle('hidden', !isPlayer);
+            document.getElementById('mq-sticky-bar').classList.toggle('hidden', !isPlayer);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function setMedQuestKindFilter(kind) {
+            mqKindFilter = kind || 'all';
+            document.querySelectorAll('#mq-kind-filter-bar button').forEach(b => {
+                b.classList.toggle('active', b.dataset.mqKind === mqKindFilter);
+            });
+            renderMedQuestSubjectsGrid();
+        }
+
+        function mqSubjectColor(sub) {
+            const map = window.MEDQUEST_SUBJECT_COLORS || {
+                Pathology: '#f43f5e', Biochemistry: '#8b5cf6', Genetics: '#f59e0b',
+                Microbiology: '#10b981', Histology: '#a855f7', Pharmacology: '#0ea5e9', Physiology: '#06b6d4'
+            };
+            return map[sub] || '#38bdf8';
+        }
+
+        function renderMedQuestSubjectsGrid() {
+            const grid = document.getElementById('anki-subjects-grid');
+            const cards = Array.isArray(window.MEDQUEST_CARDS) ? window.MEDQUEST_CARDS : [];
+            if (!grid || !cards.length) return;
+
+            const filtered = mqKindFilter === 'all' ? cards : cards.filter(c => c.k === mqKindFilter);
+            const subjOrder = ['Pathology', 'Biochemistry', 'Genetics', 'Microbiology', 'Histology', 'Pharmacology', 'Physiology'];
+            const subjects = Array.from(new Set(cards.map(c => c.s))).sort((a, b) => {
+                const ia = subjOrder.indexOf(a), ib = subjOrder.indexOf(b);
+                return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+            });
+
+            const masteredSet = new Set(mqMasteredIds);
+            grid.innerHTML = subjects.map((sub, idx) => {
+                const subAll = filtered.filter(c => c.s === sub);
+                if (!subAll.length) return '';
+                const col = mqSubjectColor(sub);
+                const iconSvg = getSubjectIconSvg(sub, 22);
+                const subMastered = subAll.filter(c => masteredSet.has(c.id)).length;
+                const pct = Math.round((subMastered / Math.max(1, subAll.length)) * 100);
+                const lectures = Array.from(new Set(subAll.map(c => c.l)));
+                const safeSub = sub.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+                const lecHtml = lectures.map(lec => {
+                    const lecCards = subAll.filter(c => c.l === lec);
+                    const lecDone = lecCards.filter(c => masteredSet.has(c.id)).length;
+                    const safeLec = lec.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                    return `<button type="button" onclick="startMedQuestSession({subject:'${safeSub}',lecture:'${safeLec}'})" class="pill-btn p-2.5 sm:p-3 rounded-xl text-right flex flex-col justify-between gap-1.5 w-full">
+                        <div class="text-xs sm:text-[13px] font-extrabold leading-snug text-left w-full" dir="ltr">${mqEscapeHtml(lec)}</div>
+                        <div class="flex items-center justify-between w-full text-[10px] font-bold opacity-85">
+                            <span>${lecCards.length} بطاقة</span>
+                            <span class="text-emerald-400">✓ ${lecDone}/${lecCards.length}</span>
+                        </div>
+                    </button>`;
+                }).join('');
+
+                return `<div class="app-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-4" style="border-top: 3px solid ${col}; --card-glow: ${hexToRgbaGlow(col, 0.36)};">
+                    <div class="space-y-3.5">
+                        <div class="flex justify-between items-start gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0" style="background:${hexToRgbaGlow(col, 0.18)}; color:${col}; border:1px solid ${hexToRgbaGlow(col, 0.45)};">${iconSvg}</div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-[11px] font-black opacity-70" dir="ltr">0${idx + 1}</span>
+                                        <h3 class="text-base sm:text-xl font-black truncate" dir="ltr">${mqEscapeHtml(sub)}</h3>
+                                    </div>
+                                    <p class="text-[11px] text-[var(--text-muted)] font-bold">${lectures.length} محاضرات • ${subAll.length} بطاقة</p>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-xl text-[11px] font-black shrink-0" style="background:${hexToRgbaGlow(col, 0.16)}; color:${col}; border:1px solid ${hexToRgbaGlow(col, 0.4)};">${pct}% متقن</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-[var(--bg-secondary)] overflow-hidden">
+                            <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%; background:${col};"></div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${lecHtml}</div>
+                    </div>
+                    <div class="pt-3 border-t border-[var(--border-color)]">
+                        <button type="button" onclick="startMedQuestSession({subject:'${safeSub}'})" class="w-full gold-btn py-2.5 px-4 rounded-xl text-xs sm:text-sm font-black shadow">🃏 بدء جميع بطاقات ${mqEscapeHtml(sub)} (${subAll.length})</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function launchMedQuestSearch() {
+            const q = (document.getElementById('mq-search-input')?.value || '').trim();
+            if (!q) { alert('اكتب كلمة للبحث داخل بطاقات أنكي.'); return; }
+            startMedQuestSession({ search: q });
+        }
+
+        function startMedQuestSession(opts = {}) {
+            const allCards = Array.isArray(window.MEDQUEST_CARDS) ? window.MEDQUEST_CARDS : [];
+            if (!allCards.length) { alert('لم يتم تحميل البطاقات بعد.'); return; }
+            let list = [...allCards];
+            if (opts.source === 'mistakes') {
+                const mSet = new Set(mqMistakeIds);
+                list = list.filter(c => mSet.has(c.id));
+                if (!list.length) { alert('🎉 لا توجد أخطاء مسجلة في بطاقات أنكي حالياً — أحسنت!'); return; }
+            } else if (opts.source === 'bookmarks') {
+                const bSet = new Set(mqBookmarkIds);
+                list = list.filter(c => bSet.has(c.id));
+                if (!list.length) { alert('⭐ قائمة مفضلة أنكي فارغة حالياً.'); return; }
+            } else {
+                if (mqKindFilter !== 'all' && !opts.ignoreKindFilter) list = list.filter(c => c.k === mqKindFilter);
+                if (opts.subject) list = list.filter(c => c.s === opts.subject);
+                if (opts.lecture) list = list.filter(c => c.l === opts.lecture);
+                if (opts.search) {
+                    const kw = opts.search.toLowerCase();
+                    list = list.filter(c =>
+                        (c.q || '').toLowerCase().includes(kw) ||
+                        (c.w || '').toLowerCase().includes(kw) ||
+                        (c.l || '').toLowerCase().includes(kw) ||
+                        (c.o || []).some(o => o.toLowerCase().includes(kw)) ||
+                        (c.p || []).some(pr => pr[0].toLowerCase().includes(kw) || pr[1].toLowerCase().includes(kw)) ||
+                        (c.st || []).some(st => st.toLowerCase().includes(kw))
+                    );
+                }
+            }
+            if (!list.length) { alert('لا توجد بطاقات مطابقة لاختيارك حالياً.'); return; }
+
+            if (opts.shuffle || document.getElementById('mq-opt-shuffle')?.checked) list = [...list].sort(() => Math.random() - 0.5);
+            mqFlashcardMode = !!(opts.flashcard || document.getElementById('mq-opt-flashcard')?.checked);
+            mqCurrentList = list;
+            mqCurrentIndex = 0;
+            mqSessionResults = {};
+
+            const titleEl = document.getElementById('mq-player-title');
+            if (titleEl) {
+                titleEl.innerText = opts.title || (opts.lecture ? `${opts.subject} • ${opts.lecture}` : opts.subject ? `🃏 ${opts.subject} (${list.length} بطاقة)` : opts.source === 'mistakes' ? `🎯 مراجعة أخطاء أنكي (${list.length})` : opts.source === 'bookmarks' ? `⭐ مفضلة أنكي (${list.length})` : opts.search ? `🔍 نتائج بحث: ${opts.search} (${list.length})` : `🃏 جميع بطاقات أنكي (${list.length})`);
+            }
+            updateMedQuestFlashcardBtnUI();
+            document.getElementById('mq-session-summary').classList.add('hidden');
+            document.getElementById('mq-card').classList.remove('hidden');
+            setViewMode('player');
+            renderMedQuestCard();
+        }
+
+        function exitMedQuestPlayer() {
+            setViewMode('dashboard');
+            updateMedQuestStatsUI();
+            renderMedQuestSubjectsGrid();
+        }
+
+        function updateMedQuestFlashcardBtnUI() {
+            const btn = document.getElementById('mq-flashcard-toggle-btn');
+            const lbl = document.getElementById('mq-fc-btn-label');
+            if (btn) btn.classList.toggle('active', mqFlashcardMode);
+            if (lbl) lbl.innerText = mqFlashcardMode ? 'وضع الفلاش كارد: مفعّل' : 'وضع الفلاش كارد';
+        }
+
+        function toggleMedQuestFlashcardMode() {
+            lockScrollDuringAnswerUpdate(() => {
+                mqFlashcardMode = !mqFlashcardMode;
+                updateMedQuestFlashcardBtnUI();
+                renderMedQuestCard();
+            });
+        }
+
+        function mqUpdateNavMap() {
+            const bar = document.getElementById('mq-nav-bar');
+            if (!bar) return;
+            bar.innerHTML = mqCurrentList.map((c, idx) => {
+                const r = mqSessionResults[c.id];
+                return `<button type="button" onclick="mqJumpTo(${idx})" class="st-nav-box ${r ? (r.correct ? 'nav-correct' : 'nav-wrong') : ''} ${idx === mqCurrentIndex ? 'nav-current' : ''}">${idx + 1}</button>`;
+            }).join('');
+            const currBtn = bar.querySelector('.nav-current');
+            if (currBtn) bar.scrollLeft = Math.max(0, currBtn.offsetLeft - (bar.clientWidth / 2) + (currBtn.offsetWidth / 2));
+
+            const prog = document.getElementById('trainer-top-progress-bar');
+            if (prog && mqCurrentList.length) {
+                prog.style.width = `${Math.min(100, Math.round(((mqCurrentIndex + 1) / mqCurrentList.length) * 100))}%`;
+            }
+        }
+
+        function mqUpdateBookmarkUI(id) {
+            const fav = mqBookmarkIds.includes(id);
+            document.getElementById('mq-bookmark-icon').innerText = fav ? '⭐' : '☆';
+            document.getElementById('mq-bookmark-btn').classList.toggle('active', fav);
+            document.getElementById('mq-sticky-fav-icon').innerText = fav ? '⭐' : '☆';
+            document.getElementById('mq-sticky-fav-btn').classList.toggle('active', fav);
+        }
+
+        function mqToggleBookmarkCurrent() {
+            const c = mqCurrentList[mqCurrentIndex]; if (!c) return;
+            mqBookmarkIds = mqBookmarkIds.includes(c.id) ? mqBookmarkIds.filter(x => x !== c.id) : [...mqBookmarkIds, c.id];
+            mqSaveProgress();
+            mqUpdateBookmarkUI(c.id);
+        }
+
+        function mqRecordResult(card, isCorrect) {
+            mqSessionResults[card.id] = { correct: isCorrect, card };
+            if (isCorrect) {
+                if (!mqMasteredIds.includes(card.id)) mqMasteredIds.push(card.id);
+                mqMistakeIds = mqMistakeIds.filter(x => x !== card.id);
+            } else {
+                if (!mqMistakeIds.includes(card.id)) mqMistakeIds.push(card.id);
+            }
+            mqSaveProgress();
+            mqUpdateNavMap();
+        }
+
+        function renderMedQuestCard() {
+            const c = mqCurrentList[mqCurrentIndex];
+            if (!c) return;
+            document.getElementById('mq-session-summary').classList.add('hidden');
+            document.getElementById('mq-card').classList.remove('hidden');
+
+            const bodyWrap = document.getElementById('mq-body-wrap');
+            if (bodyWrap) {
+                bodyWrap.classList.remove('station-swap-anim');
+                void bodyWrap.offsetWidth;
+                bodyWrap.classList.add('station-swap-anim');
+            }
+
+            document.getElementById('mq-counter').innerText = `${mqCurrentIndex + 1} / ${mqCurrentList.length}`;
+            const col = mqSubjectColor(c.s);
+            const subEl = document.getElementById('mq-badge-subject');
+            subEl.innerHTML = `${getSubjectIconSvg(c.s, 13)}<span>${mqEscapeHtml(c.s)}</span>`;
+            subEl.style.background = hexToRgbaGlow(col, 0.18);
+            subEl.style.color = col;
+            subEl.style.border = `1px solid ${hexToRgbaGlow(col, 0.45)}`;
+
+            document.getElementById('mq-badge-lecture').innerText = c.l || '';
+            document.getElementById('mq-badge-group').innerText = c.g || '';
+
+            const kindMap = {
+                mcq: ['📝 MCQ', 'bg-sky-500/20 text-sky-300 border border-sky-400/40'],
+                case: ['🩺 Clinical Case', 'bg-rose-500/20 text-rose-300 border border-rose-400/40'],
+                match: ['🔗 توصيل تفاعلي', 'bg-purple-500/20 text-purple-300 border border-purple-400/40'],
+                order: ['🔢 ترتيب خطوات', 'bg-amber-500/20 text-amber-300 border border-amber-400/40']
+            };
+            const [kLabel, kCls] = kindMap[c.k] || kindMap.mcq;
+            const kindEl = document.getElementById('mq-badge-kind');
+            kindEl.className = `px-2.5 py-1 rounded-lg text-[10px] sm:text-xs font-extrabold ${kCls}`;
+            kindEl.innerText = kLabel;
+
+            document.getElementById('mq-q-text').innerText = c.q || '';
+            mqUpdateBookmarkUI(c.id);
+
+            const mcqBox = document.getElementById('mq-mcq-box');
+            const fcBox = document.getElementById('mq-flashcard-box');
+            const matchBox = document.getElementById('mq-match-box');
+            const orderBox = document.getElementById('mq-order-box');
+            const ansBox = document.getElementById('mq-answer-box');
+            const fcGrade = document.getElementById('mq-fc-grade-controls');
+            [mcqBox, fcBox, matchBox, orderBox, ansBox, fcGrade].forEach(el => el.classList.add('hidden'));
+            mqMatchState = null; mqOrderState = null;
+
+            if (c.k === 'mcq' || c.k === 'case') {
+                if (mqFlashcardMode) {
+                    fcBox.classList.remove('hidden');
+                    document.getElementById('mq-fc-reveal-btn').classList.remove('hidden');
+                } else {
+                    mcqBox.classList.remove('hidden');
+                    mcqBox.innerHTML = '';
+                    const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+                    (c.o || []).forEach((opt, i) => {
+                        const b = document.createElement('button');
+                        b.type = 'button';
+                        b.className = 'mcq-option-btn p-3 sm:p-3.5 rounded-xl pill-btn font-bold text-sm sm:text-base md:text-lg';
+                        const badge = document.createElement('span'); badge.className = 'mcq-letter-badge'; badge.textContent = letters[i] || String(i + 1);
+                        const txt = document.createElement('span'); txt.className = 'mcq-opt-text'; txt.textContent = opt;
+                        const ic = document.createElement('span'); ic.className = 'mcq-status-icon';
+                        b.appendChild(badge); b.appendChild(txt); b.appendChild(ic);
+                        b.onclick = () => mqCheckMcq(i);
+                        mcqBox.appendChild(b);
+                    });
+                }
+            } else if (c.k === 'match') {
+                if (mqFlashcardMode) {
+                    fcBox.classList.remove('hidden');
+                    document.getElementById('mq-fc-reveal-btn').classList.remove('hidden');
+                } else {
+                    mqInitInteractiveMatch(c);
+                }
+            } else if (c.k === 'order') {
+                if (mqFlashcardMode) {
+                    fcBox.classList.remove('hidden');
+                    document.getElementById('mq-fc-reveal-btn').classList.remove('hidden');
+                } else {
+                    mqInitInteractiveOrder(c);
+                }
+            }
+
+            mqUpdateNavMap();
+        }
+
+        function mqShowAnswerBox(card, showSelfGrade = false) {
+            const ansBox = document.getElementById('mq-answer-box');
+            const ansCont = document.getElementById('mq-ans-content');
+            const whyCont = document.getElementById('mq-why-content');
+            const slBtn = document.getElementById('mq-slide-ref-btn');
+            const slLbl = document.getElementById('mq-slide-ref-label');
+            const fcGrade = document.getElementById('mq-fc-grade-controls');
+
+            if (card.k === 'mcq' || card.k === 'case') {
+                const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+                const correctOpt = (card.o || [])[card.c] || '';
+                ansCont.innerHTML = `<div><span class="kw-highlight">${letters[card.c] || ''}. ${mqEscapeHtml(correctOpt)}</span></div>`;
+            } else if (card.k === 'match') {
+                const rows = (card.p || []).map(([l, r]) => `<tr><td class="p-2 border border-emerald-500/30 font-extrabold text-[var(--gold-bright)]">${mqEscapeHtml(l)}</td><td class="p-2 border border-emerald-500/30 font-bold">${mqEscapeHtml(r)}</td></tr>`).join('');
+                ansCont.innerHTML = `<table class="w-full border-collapse text-xs sm:text-sm rounded-xl overflow-hidden">${rows}</table>`;
+            } else if (card.k === 'order') {
+                const items = (card.st || []).map((s, idx) => `<div class="flex items-center gap-2"><span class="w-6 h-6 rounded-lg bg-emerald-500/25 border border-emerald-400/50 text-emerald-300 text-xs font-black inline-flex items-center justify-center shrink-0">${idx + 1}</span><span>${mqEscapeHtml(s)}</span></div>`).join('');
+                ansCont.innerHTML = `<div class="space-y-1.5">${items}</div>`;
+            }
+
+            if (card.w) {
+                whyCont.innerHTML = `<span class="text-emerald-400 font-black">💡 Why: </span>${mqEscapeHtml(card.w)}`;
+                whyCont.classList.remove('hidden');
+            } else {
+                whyCont.classList.add('hidden');
+            }
+
+            if (card.sl) {
+                slLbl.innerText = `عرض السلايد المرجعي (${card.sll || 'Slide'})`;
+                slBtn.classList.remove('hidden');
+            } else {
+                slBtn.classList.add('hidden');
+            }
+
+            fcGrade.classList.toggle('hidden', !showSelfGrade);
+            ansBox.classList.remove('hidden', 'answer-reveal-anim');
+            void ansBox.offsetWidth;
+            ansBox.classList.add('answer-reveal-anim');
+        }
+
+        function mqCheckMcq(selectedIdx) {
+            const c = mqCurrentList[mqCurrentIndex]; if (!c) return;
+            lockScrollDuringAnswerUpdate(() => {
+                const btns = document.getElementById('mq-mcq-box').children;
+                for (let i = 0; i < btns.length; i++) {
+                    const btn = btns[i];
+                    btn.disabled = true;
+                    const iconEl = btn.querySelector('.mcq-status-icon');
+                    if (i === c.c) { btn.classList.add('mcq-opt-correct'); if (iconEl) iconEl.textContent = '✓'; }
+                    else if (i === selectedIdx) { btn.classList.add('mcq-opt-wrong'); if (iconEl) iconEl.textContent = '✕'; }
+                }
+                mqRecordResult(c, selectedIdx === c.c);
+                mqShowAnswerBox(c, false);
+            });
+        }
+
+        function mqRevealFlashcardAnswer() {
+            const c = mqCurrentList[mqCurrentIndex]; if (!c) return;
+            lockScrollDuringAnswerUpdate(() => {
+                document.getElementById('mq-fc-reveal-btn').classList.add('hidden');
+                mqShowAnswerBox(c, true);
+            });
+        }
+
+        function mqGradeFlashcard(isCorrect) {
+            const c = mqCurrentList[mqCurrentIndex]; if (!c) return;
+            mqRecordResult(c, isCorrect);
+            mqNextCard();
+        }
+
+        // التوصيل التفاعلي
+        function mqInitInteractiveMatch(card) {
+            const box = document.getElementById('mq-match-box');
+            const pairs = card.p || [];
+            mqMatchState = {
+                card,
+                left: pairs.map((pr, idx) => ({ idx, text: pr[0] })),
+                right: pairs.map((pr, idx) => ({ idx, text: pr[1] })).sort(() => Math.random() - 0.5),
+                selectedLeft: null, selectedRight: null, matched: {}, matchedCount: 0, hadMistake: false, finished: false
+            };
+            box.classList.remove('hidden');
+            mqRenderMatchUI();
+        }
+
+        function mqRenderMatchUI() {
+            const st = mqMatchState, box = document.getElementById('mq-match-box');
+            if (!st || !box) return;
+            const leftHtml = st.left.map(it => {
+                const num = st.matched[it.idx], isSel = st.selectedLeft === it.idx;
+                const cls = num ? 'mq-match-matched' : isSel ? 'mq-match-selected' : '';
+                return `<button type="button" ${num || st.finished ? 'disabled' : ''} onclick="mqPickMatch('L', ${it.idx})" data-mq-ml="${it.idx}" class="mq-match-item pill-btn w-full p-3 rounded-xl text-left text-xs sm:text-sm font-bold flex items-center justify-between gap-2 ${cls}"><span class="leading-snug">${mqEscapeHtml(it.text)}</span>${num ? `<span class="px-2 py-0.5 rounded-lg bg-white/25 text-white text-[10px] font-black shrink-0">✓ ${num}</span>` : ''}</button>`;
+            }).join('');
+            const rightHtml = st.right.map(it => {
+                const num = st.matched[it.idx], isSel = st.selectedRight === it.idx;
+                const cls = num ? 'mq-match-matched' : isSel ? 'mq-match-selected' : '';
+                return `<button type="button" ${num || st.finished ? 'disabled' : ''} onclick="mqPickMatch('R', ${it.idx})" data-mq-mr="${it.idx}" class="mq-match-item pill-btn w-full p-3 rounded-xl text-left text-xs sm:text-sm font-bold flex items-center justify-between gap-2 ${cls}"><span class="leading-snug">${mqEscapeHtml(it.text)}</span>${num ? `<span class="px-2 py-0.5 rounded-lg bg-white/25 text-white text-[10px] font-black shrink-0">✓ ${num}</span>` : ''}</button>`;
+            }).join('');
+            box.innerHTML = `<div class="flex flex-wrap justify-between items-center gap-2 text-xs font-bold text-[var(--text-muted)]" dir="rtl"><span>🔗 اضغط على عنصر من العمود الأيسر ثم ما يطابقه من العمود الأيمن (${st.matchedCount} / ${st.left.length})</span>${!st.finished ? `<button type="button" onclick="mqRevealMatchSolution()" class="pill-btn px-3 py-1 rounded-xl text-[11px] font-extrabold text-amber-300">👁️ إظهار جدول الحل</button>` : ''}</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="space-y-2">${leftHtml}</div><div class="space-y-2">${rightHtml}</div></div>`;
+        }
+
+        function mqPickMatch(side, idx) {
+            const st = mqMatchState;
+            if (!st || st.finished || st.matched[idx]) return;
+            lockScrollDuringAnswerUpdate(() => {
+                if (side === 'L') st.selectedLeft = (st.selectedLeft === idx) ? null : idx;
+                else st.selectedRight = (st.selectedRight === idx) ? null : idx;
+                if (st.selectedLeft !== null && st.selectedRight !== null) {
+                    const lIdx = st.selectedLeft, rIdx = st.selectedRight;
+                    if (lIdx === rIdx) {
+                        st.matchedCount++; st.matched[lIdx] = st.matchedCount; st.selectedLeft = null; st.selectedRight = null;
+                        if (st.matchedCount === st.left.length) { st.finished = true; mqRecordResult(st.card, !st.hadMistake); mqShowAnswerBox(st.card, false); }
+                        mqRenderMatchUI();
+                    } else {
+                        st.hadMistake = true; mqRenderMatchUI();
+                        [document.querySelector(`[data-mq-ml="${lIdx}"]`), document.querySelector(`[data-mq-mr="${rIdx}"]`)].forEach(b => b?.classList.add('mq-match-wrong'));
+                        setTimeout(() => { st.selectedLeft = null; st.selectedRight = null; mqRenderMatchUI(); }, 420);
+                    }
+                } else { mqRenderMatchUI(); }
+            });
+        }
+
+        function mqRevealMatchSolution() {
+            const st = mqMatchState; if (!st) return;
+            lockScrollDuringAnswerUpdate(() => {
+                st.finished = true;
+                st.left.forEach((it, i) => { if (!st.matched[it.idx]) st.matched[it.idx] = i + 1; });
+                st.matchedCount = st.left.length;
+                mqRecordResult(st.card, false); mqRenderMatchUI(); mqShowAnswerBox(st.card, false);
+            });
+        }
+
+        // الترتيب التفاعلي
+        function mqInitInteractiveOrder(card) {
+            const box = document.getElementById('mq-order-box');
+            const steps = card.st || [];
+            mqOrderState = { card, correctLen: steps.length, pool: steps.map((text, idx) => ({ idx, text })).sort(() => Math.random() - 0.5), picked: [], checked: false };
+            box.classList.remove('hidden');
+            mqRenderOrderUI();
+        }
+
+        function mqRenderOrderUI() {
+            const st = mqOrderState, box = document.getElementById('mq-order-box');
+            if (!st || !box) return;
+            const pickedSet = new Set(st.picked.map(x => x.idx));
+            const slotsHtml = st.picked.length ? st.picked.map((it, pos) => {
+                let cls = '', mark = '';
+                if (st.checked) { const ok = (it.idx === pos); cls = ok ? 'mq-order-correct' : 'mq-order-wrong'; mark = ok ? '✓' : '✕'; }
+                return `<button type="button" ${st.checked ? 'disabled' : ''} onclick="mqRemoveOrderStep(${pos})" class="mq-order-slot pill-btn w-full p-2.5 sm:p-3 rounded-xl text-left text-xs sm:text-sm font-bold flex items-center justify-between gap-2 ${cls}"><div class="flex items-center gap-2.5 min-w-0"><span class="w-6 h-6 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-black inline-flex items-center justify-center shrink-0">${pos + 1}</span><span class="leading-snug">${mqEscapeHtml(it.text)}</span></div><span class="text-xs font-black shrink-0">${st.checked ? mark : '↩'}</span></button>`;
+            }).join('') : `<div class="text-center py-3 text-xs text-[var(--text-muted)] font-bold" dir="rtl">اضغط على الخطوات بالأسفل بالترتيب الصحيح من 1 إلى ${st.correctLen}...</div>`;
+
+            const poolHtml = st.pool.filter(it => !pickedSet.has(it.idx)).map(it => `<button type="button" ${st.checked ? 'disabled' : ''} onclick="mqPickOrderStep(${it.idx})" class="mq-order-chip pill-btn px-3.5 py-2.5 rounded-xl text-left text-xs sm:text-sm font-bold">+ ${mqEscapeHtml(it.text)}</button>`).join('');
+            box.innerHTML = `<div class="bg-[var(--bg-secondary)]/80 border border-[var(--border-color)] rounded-2xl p-3 sm:p-4 space-y-2"><div class="flex justify-between items-center text-xs font-extrabold text-[var(--gold-bright)]" dir="rtl"><span>🔢 ترتيبك المختار (${st.picked.length} / ${st.correctLen}):</span>${!st.checked && st.picked.length ? `<button type="button" onclick="mqResetOrderSteps()" class="text-[11px] text-rose-300 font-bold hover:underline">🔄 مسح الترتيب</button>` : ''}</div><div class="space-y-1.5">${slotsHtml}</div></div>${poolHtml ? `<div class="flex flex-wrap gap-2">${poolHtml}</div>` : ''}${!st.checked ? `<div class="flex flex-wrap gap-2 pt-1" dir="rtl"><button type="button" onclick="mqCheckOrderAnswer()" ${st.picked.length < st.correctLen ? 'disabled' : ''} class="flex-1 gold-btn py-2.5 px-4 rounded-xl text-xs sm:text-sm font-black disabled:opacity-45">✔️ تحقق من الترتيب</button><button type="button" onclick="mqRevealOrderSolution()" class="pill-btn py-2.5 px-4 rounded-xl text-xs font-extrabold text-amber-300">👁️ إظهار الترتيب الصحيح</button></div>` : ''}`;
+        }
+
+        function mqPickOrderStep(origIdx) {
+            const st = mqOrderState; if (!st || st.checked) return;
+            lockScrollDuringAnswerUpdate(() => {
+                const item = st.pool.find(x => x.idx === origIdx);
+                if (item && !st.picked.some(x => x.idx === origIdx)) { st.picked.push(item); mqRenderOrderUI(); }
+            });
+        }
+        function mqRemoveOrderStep(pos) { const st = mqOrderState; if (!st || st.checked) return; lockScrollDuringAnswerUpdate(() => { st.picked.splice(pos, 1); mqRenderOrderUI(); }); }
+        function mqResetOrderSteps() { const st = mqOrderState; if (!st || st.checked) return; lockScrollDuringAnswerUpdate(() => { st.picked = []; mqRenderOrderUI(); }); }
+        function mqCheckOrderAnswer() {
+            const st = mqOrderState; if (!st || st.checked || st.picked.length < st.correctLen) return;
+            lockScrollDuringAnswerUpdate(() => {
+                st.checked = true;
+                mqRecordResult(st.card, st.picked.every((it, pos) => it.idx === pos));
+                mqRenderOrderUI(); mqShowAnswerBox(st.card, false);
+            });
+        }
+        function mqRevealOrderSolution() {
+            const st = mqOrderState; if (!st) return;
+            lockScrollDuringAnswerUpdate(() => { st.checked = true; mqRecordResult(st.card, false); mqRenderOrderUI(); mqShowAnswerBox(st.card, false); });
+        }
+
+        function mqOpenCurrentSlide() {
+            const c = mqCurrentList[mqCurrentIndex];
+            if (!c || !c.sl) return;
+            const zImg = document.getElementById('zoom-img');
+            zImg.onerror = function() {
+                this.onerror = null; closeZoomModal();
+                alert('📄 صور السلايدات المرجعية لم تُرفع بعد في مجلد medquest-slides على GitHub.');
+            };
+            openZoomModal(`medquest-slides/${c.sl}`);
+        }
+
+        function mqSpeakCurrent() {
+            const c = mqCurrentList[mqCurrentIndex]; if (!c) return;
+            let txt = c.q || '';
+            if (c.k === 'mcq' || c.k === 'case') txt = (c.o || [])[c.c] || txt;
+            else if (c.k === 'match') txt = (c.p || []).map(p => `${p[0]}: ${p[1]}`).join('. ');
+            else if (c.k === 'order') txt = (c.st || []).join('. ');
+            speakMedicalText(txt);
+        }
+
+        function mqJumpTo(idx) { if (idx >= 0 && idx < mqCurrentList.length) { mqCurrentIndex = idx; renderMedQuestCard(); } }
+        function mqNextCard() { if (mqCurrentIndex < mqCurrentList.length - 1) { mqCurrentIndex++; renderMedQuestCard(); } else { mqFinishSession(); } }
+        function mqPrevCard() { if (mqCurrentIndex > 0) { mqCurrentIndex--; renderMedQuestCard(); } }
+
+        function mqFinishSession() {
+            const entries = Object.values(mqSessionResults);
+            const total = mqCurrentList.length, answered = entries.length;
+            const ok = entries.filter(e => e.correct).length;
+            const wrongCards = entries.filter(e => !e.correct).map(e => e.card);
+            const pct = answered ? Math.round((ok / answered) * 100) : 0;
+
+            document.getElementById('mq-card').classList.add('hidden');
+            const sumEl = document.getElementById('mq-session-summary');
+            sumEl.innerHTML = `
+                <div class="text-4xl">🃏</div>
+                <h3 class="text-xl sm:text-2xl font-black text-[var(--gold-bright)]">انتهت جلسة بطاقات أنكي!</h3>
+                <div class="grid grid-cols-3 gap-3 max-w-md mx-auto">
+                    <div class="bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl p-3"><div class="text-lg sm:text-2xl font-black text-emerald-400" dir="ltr">${ok} / ${answered || total}</div><div class="text-[11px] text-[var(--text-muted)] font-bold">إجابات صحيحة</div></div>
+                    <div class="bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl p-3"><div class="text-lg sm:text-2xl font-black text-[var(--gold-bright)]" dir="ltr">${pct}%</div><div class="text-[11px] text-[var(--text-muted)] font-bold">نسبة الإتقان</div></div>
+                    <div class="bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl p-3"><div class="text-lg sm:text-2xl font-black text-rose-400">${wrongCards.length}</div><div class="text-[11px] text-[var(--text-muted)] font-bold">للمراجعة</div></div>
+                </div>
+                <div class="flex flex-wrap justify-center gap-2.5 pt-2">
+                    ${wrongCards.length ? `<button type="button" onclick="mqRetrySessionMistakes()" class="gold-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black">🔄 راجع أخطاء هذه الجلسة (${wrongCards.length})</button>` : ''}
+                    <button type="button" onclick="exitMedQuestPlayer()" class="pill-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold">🃏 العودة لقسم بطاقات أنكي</button>
+                    <button type="button" onclick="goBackToMainSite()" class="pill-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold">🏠 العودة للمنصة</button>
+                </div>`;
+            sumEl.classList.remove('hidden');
+        }
+
+        function mqRetrySessionMistakes() {
+            const wrongCards = Object.values(mqSessionResults).filter(e => !e.correct).map(e => e.card);
+            if (!wrongCards.length) return;
+            mqCurrentList = wrongCards; mqCurrentIndex = 0; mqSessionResults = {};
+            document.getElementById('mq-player-title').innerText = `🔄 مراجعة أخطاء جلسة أنكي (${wrongCards.length})`;
+            renderMedQuestCard();
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const zm = document.getElementById('zoom-modal');
+                if (zm && !zm.classList.contains('hidden')) { closeZoomModal(); return; }
+            }
+            if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+            if (!document.getElementById('view-anki-player').classList.contains('hidden')) {
+                if (e.code === 'ArrowLeft') { e.preventDefault(); mqNextCard(); }
+                else if (e.code === 'ArrowRight') { e.preventDefault(); mqPrevCard(); }
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const grid = document.getElementById('anki-subjects-grid');
+            ensureDataReady().then(() => {
+                updateMedQuestStatsUI();
+                const params = new URLSearchParams(window.location.search);
+                const kind = params.get('kind');
+                if (kind && ['all', 'mcq', 'case', 'match', 'order'].includes(kind)) {
+                    setMedQuestKindFilter(kind);
+                } else {
+                    renderMedQuestSubjectsGrid();
+                }
+                const src = params.get('source');
+                if (src === 'bookmarks' || src === 'mistakes') {
+                    startMedQuestSession({ source: src });
+                }
+            }).catch(err => {
+                grid.innerHTML = `<div class="md:col-span-2 app-card rounded-3xl p-8 text-center space-y-3 border-2 border-rose-500/50">
+                    <div class="text-3xl">⚠️</div>
+                    <h3 class="text-base sm:text-lg font-black text-rose-300">${mqEscapeHtml(err.message)}</h3>
+                    <button type="button" onclick="location.reload()" class="gold-btn px-6 py-2.5 rounded-xl text-xs font-black">🔄 إعادة المحاولة</button>
+                </div>`;
+            });
+        });
+    </script>
+</body>
+</html>
