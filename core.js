@@ -236,7 +236,9 @@ var PAGE_TITLES_MAP = {
     trainer: 'جلسة التدريب والاختبار | MED26 OSPE',
     report: 'تقرير النتيجة ونقاط الضعف | MED26 OSPE',
     'no-practice': 'قسم التدريبات العملية | MED26 OSPE',
-    checklist: 'جدول ختم اللابات Checklist | MED26 OSPE'
+    checklist: 'جدول ختم اللابات Checklist | MED26 OSPE',
+    anki: 'قسم بطاقات أنكي التفاعلية (MedQuest) | MED26',
+    'anki-player': 'جلسة بطاقات أنكي التفاعلية | MED26'
 };
 var MULTI_PAGE_FILES = { home: 'index.html', atlas: 'atlas.html', custom: 'custom.html', scoreboard: 'scoreboard.html' };
 
@@ -347,6 +349,8 @@ function updateThemeLabelsUI(mode) {
     });
     const trBtn = document.getElementById('trainer-theme-btn');
     if (trBtn) trBtn.innerText = shortIcon;
+    const mqBtn = document.getElementById('mq-theme-btn');
+    if (mqBtn) mqBtn.innerText = shortIcon;
 }
 
 applyThemeMode(localStorage.getItem('med26_theme_mode') || 'dark');
@@ -523,6 +527,7 @@ function toggleAdhkarDrawer() {
             <div id="mob-tools-dropdown-wrap" class="relative md:hidden">
                 <button type="button" onclick="document.getElementById('mob-tools-menu').classList.toggle('hidden')" class="pill-btn px-2.5 py-1.5 rounded-xl text-[11px] font-black flex items-center gap-1"><span>⚙️ أدواتي</span><span class="text-[9px]">▼</span></button>
                 <div id="mob-tools-menu" class="hidden absolute left-0 mt-2 w-64 bg-[var(--bg-card)] border-2 border-[var(--gold-primary)] rounded-2xl shadow-2xl p-2 z-50 space-y-1 text-right">
+                    <button onclick="openAnkiPage();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-extrabold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-sky-300"><span>🃏 قسم بطاقات أنكي (MedQuest)</span><span>789</span></button>
                     <button id="mob-custom" onclick="switchView('custom');document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between"><span>🎯 التدريب المخصص</span><span>⬅️</span></button>
                     <button id="mob-fav" onclick="startTraining({source:'bookmarks'});document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-amber-300"><span>⭐ المفضلة (<span id="mob-fav-count">0</span>)</span><span>⭐</span></button>
                     <button id="mob-sim" onclick="startExamSimulator();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between"><span>⏱️ المحاكي (18 محطة)</span><span>🚀</span></button>
@@ -543,6 +548,7 @@ function toggleAdhkarDrawer() {
             <div id="mobile-top-nav-row" class="md:hidden w-full pt-1">
                 <div id="mobile-top-nav" class="grid grid-cols-5 gap-1 bg-[var(--bg-main)]/85 border border-[var(--border-color)] p-1 rounded-2xl">
                     <button onclick="switchView('home')" id="mob-home" class="pill-btn ${defView === 'home' ? 'active' : ''} py-1.5 px-1 rounded-xl flex flex-col items-center justify-center text-[10px] font-extrabold leading-tight"><span class="text-xs">🏠</span><span>الرئيسية</span></button>
+                    <button onclick="openAnkiPage()" id="mob-anki" class="pill-btn py-1.5 px-1 rounded-xl flex flex-col items-center justify-center text-[10px] font-extrabold text-sky-300 leading-tight"><span class="text-xs">🃏</span><span>أنكي</span></button>
                     <button onclick="switchView('scoreboard')" id="mob-scoreboard" class="pill-btn ${defView === 'scoreboard' ? 'active' : ''} py-1.5 px-1 rounded-xl flex flex-col items-center justify-center text-[10px] font-extrabold text-orange-300 leading-tight"><span class="text-xs">🔥</span><span>المتصدرين</span></button>
                     <button onclick="openLabChecklistModal()" id="mob-top-checklist-btn" type="button" class="pill-btn py-1.5 px-1 rounded-xl flex flex-col items-center justify-center text-[10px] font-extrabold text-emerald-300 leading-tight"><span class="text-xs">✅</span><span>الختم <span id="mob-cl-badge">0/12</span></span></button>
                     <button onclick="startTraining({source:'mistakes'})" id="mob-top-mistakes-btn" type="button" class="pill-btn py-1.5 px-1 rounded-xl flex flex-col items-center justify-center text-[10px] font-extrabold text-rose-300 leading-tight"><span class="text-xs">🎯</span><span>أخطائي (<span id="mob-top-mistake-count">0</span>)</span></button>
@@ -557,10 +563,12 @@ function toggleAdhkarDrawer() {
                     <button onclick="switchView('scoreboard')" id="nav-scoreboard" class="pill-btn ${defView === 'scoreboard' ? 'active' : ''} px-3 py-2 rounded-xl text-xs lg:text-sm font-black text-orange-300 border-orange-400/40">🔥 Score Board</button>
                     <button onclick="openLabChecklistModal()" id="nav-checklist-btn" type="button" class="pill-btn px-3 py-2 rounded-xl text-xs lg:text-sm font-black inline-flex items-center">✅ Checklist <span id="nav-cl-badge" class="mr-1 px-1.5 py-0.5 text-[10px] rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">0/12</span></button>
                     <button onclick="startTraining({source:'mistakes'})" id="nav-mistakes-btn" type="button" class="pill-btn px-3 py-2 rounded-xl text-xs lg:text-sm font-black text-rose-300 border-rose-400/40 inline-flex items-center">🎯 مراجعة أخطائي <span id="nav-mistakes-badge" class="mr-1 px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500/25 text-rose-200 border border-rose-400/50">0</span></button>
+                    <button onclick="openAnkiPage()" id="nav-anki" class="pill-btn px-3 py-2 rounded-xl text-xs lg:text-sm font-black text-sky-300 border-sky-400/40 inline-flex items-center gap-1"><span>🃏 بطاقات أنكي</span><span class="px-1.5 py-0.5 text-[10px] rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/40">789</span></button>
                     <button onclick="switchView('atlas')" id="nav-atlas" class="pill-btn ${defView === 'atlas' ? 'active' : ''} px-3 py-2 rounded-xl text-xs lg:text-sm font-bold">🖼️ الأطلس البصري</button>
                     <div id="my-tools-dropdown-wrap" class="relative">
                         <button type="button" onclick="document.getElementById('my-tools-menu').classList.toggle('hidden')" class="pill-btn px-3.5 py-2 rounded-xl text-xs lg:text-sm font-black flex items-center gap-1.5"><span>⚙️ أدواتي</span><span class="text-[10px]">▼</span></button>
                         <div id="my-tools-menu" class="hidden absolute left-0 mt-2 w-64 bg-[var(--bg-card)] border-2 border-[var(--gold-primary)] rounded-2xl shadow-2xl p-2 z-50 space-y-1 text-right">
+                            <button onclick="openAnkiPage();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-extrabold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-sky-300"><span>🃏 قسم بطاقات أنكي (MedQuest)</span><span>789</span></button>
                             <button onclick="switchView('custom');document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between"><span>🎯 إعداد التدريب المخصص</span><span>⬅️</span></button>
                             <button onclick="createDirectFriendChallenge();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-emerald-300"><span>⚔️ تحدي صاحبي (1v1)</span><span>🏆</span></button>
                             <button onclick="startTraining({source:'mistakes'});document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-rose-300"><span>🔁 جلسة مراجعة أخطائي (2×)</span><span>🎯</span></button>
@@ -685,19 +693,44 @@ function toggleAdhkarDrawer() {
                     </div>
                 </div>
 
-                <div class="lg:col-span-4 app-card rounded-3xl p-5 flex flex-col justify-between space-y-3 border-2 border-[var(--gold-primary)]/60">
-                    <div class="flex justify-between items-center border-b border-[var(--border-color)] pb-2.5">
-                        <div><h3 class="text-sm sm:text-base font-black text-[var(--gold-bright)]">🔬 محطة اليوم السريعة</h3><p id="spot-day-sub" class="text-[10px] text-[var(--text-muted)] font-bold">مراجعة خاطفة في 15 ثانية</p></div>
-                        <div class="flex gap-1">
-                            <button onclick="speakMedicalText(currentSpotStation?currentSpotStation.a:'')" class="pill-btn px-2 py-1 rounded-lg text-xs" title="استمع للنطق">🔊</button>
-                            <button onclick="pickRandomSpotOfTheDay(true)" class="pill-btn px-2.5 py-1 rounded-lg text-[11px] font-bold">🎲 أخرى</button>
+                <div id="home-anki-card" data-custom-site-text="1" class="lg:col-span-4 app-card rounded-3xl p-5 flex flex-col justify-between space-y-3.5 border-2 border-sky-400/55">
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-start gap-2 border-b border-[var(--border-color)] pb-3">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-10 h-10 rounded-2xl bg-sky-500/20 border border-sky-400/50 flex items-center justify-center text-xl shrink-0">🃏</div>
+                                <div class="min-w-0">
+                                    <h3 class="text-sm sm:text-base font-black text-[var(--gold-bright)] truncate">بطاقات أنكي التفاعلية</h3>
+                                    <p class="text-[10px] sm:text-[11px] text-[var(--text-muted)] font-bold">MedQuest • 7 مواد و20 محاضرة (منفصل)</p>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-xl text-[10px] font-black bg-sky-500/20 text-sky-300 border border-sky-400/40 shrink-0">789 بطاقة</span>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2">
+                            <div class="bg-[var(--bg-secondary)] border border-emerald-500/35 rounded-xl p-2 text-center">
+                                <div id="home-mq-mastered" class="text-sm sm:text-base font-black text-emerald-400">0</div>
+                                <div class="text-[9px] text-emerald-300 font-bold">أتقنتها</div>
+                            </div>
+                            <div onclick="openAnkiPage({source:'bookmarks'})" class="bg-[var(--bg-secondary)] border border-amber-400/40 rounded-xl p-2 text-center cursor-pointer hover:bg-amber-500/10 transition">
+                                <div id="home-mq-bookmarks" class="text-sm sm:text-base font-black text-amber-300">0</div>
+                                <div class="text-[9px] text-amber-200 font-bold">⭐ المفضلة</div>
+                            </div>
+                            <div onclick="openAnkiPage({source:'mistakes'})" class="bg-[var(--bg-secondary)] border border-rose-400/40 rounded-xl p-2 text-center cursor-pointer hover:bg-rose-500/10 transition">
+                                <div id="home-mq-mistakes" class="text-sm sm:text-base font-black text-rose-400">0</div>
+                                <div class="text-[9px] text-rose-300 font-bold">🎯 أخطائي</div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button type="button" onclick="openAnkiPage({kind:'mcq'})" class="pill-btn px-2.5 py-2 rounded-xl text-[11px] font-extrabold flex items-center justify-between gap-1"><span>📝 اختيارات</span><span class="text-sky-300 font-black">655</span></button>
+                            <button type="button" onclick="openAnkiPage({kind:'case'})" class="pill-btn px-2.5 py-2 rounded-xl text-[11px] font-extrabold flex items-center justify-between gap-1"><span>🩺 حالات</span><span class="text-rose-300 font-black">43</span></button>
+                            <button type="button" onclick="openAnkiPage({kind:'match'})" class="pill-btn px-2.5 py-2 rounded-xl text-[11px] font-extrabold flex items-center justify-between gap-1"><span>🔗 توصيل</span><span class="text-purple-300 font-black">58</span></button>
+                            <button type="button" onclick="openAnkiPage({kind:'order'})" class="pill-btn px-2.5 py-2 rounded-xl text-[11px] font-extrabold flex items-center justify-between gap-1"><span>🔢 ترتيب</span><span class="text-amber-300 font-black">33</span></button>
                         </div>
                     </div>
-                    <div class="bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl p-2 flex items-center justify-center"><img id="spot-day-img" src="" alt="Spot" loading="lazy" onclick="openZoomModal(this.src)" class="h-36 w-full object-contain rounded-xl cursor-zoom-in"></div>
-                    <div id="spot-day-q" class="text-xs font-bold text-left bg-[var(--bg-secondary)]/80 p-2.5 rounded-xl border border-[var(--border-color)] line-clamp-2" dir="ltr"></div>
-                    <div>
-                        <button id="spot-day-reveal-btn" onclick="document.getElementById('spot-day-ans').classList.remove('hidden');this.classList.add('hidden');" class="w-full gold-btn py-2.5 rounded-xl text-xs font-black shadow">👁️ اكشف الإجابة الفورية</button>
-                        <div id="spot-day-ans" class="hidden bg-emerald-950/40 border border-emerald-500/50 rounded-xl p-2.5 text-xs font-bold text-left leading-relaxed" dir="ltr"></div>
+
+                    <div class="space-y-2 pt-1">
+                        <button type="button" onclick="openAnkiPage()" class="w-full gold-btn py-2.5 px-4 rounded-xl text-xs sm:text-sm font-black shadow-lg flex items-center justify-center gap-2"><span>🃏</span><span>تصفّح بطاقات أنكي والمحاضرات</span><span>⬅️</span></button>
                     </div>
                 </div>
             </div>
@@ -977,6 +1010,7 @@ function toggleAdhkarDrawer() {
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full" id="scoreboard-four-lists"></div>
             </div>
         </section>
+
     </main>
 
     <!-- شريط تنقّل سفلي ثابت داخل شاشة الأسئلة للجوال والآيباد (طولي وعرضي) -->
@@ -1436,6 +1470,7 @@ function switchView(view, skipHistoryPush = false) {
         const target = MULTI_PAGE_FILES[view], cur = getCurrentFileName();
         if (cur !== target && !(cur === '' && target === 'index.html')) { window.location.href = target; return; }
     }
+    if (view === 'anki' || view === 'anki-player') { openAnkiPage(); return; }
     const isTrainer = view === 'trainer';
     if (!isTrainer) toggleZenFocusMode(false);
     document.body.classList.toggle('in-trainer-view', isTrainer);
@@ -2387,22 +2422,43 @@ async function pollLiveCohortActivity() {
 }
 setTimeout(pollLiveCohortActivity, 4500);
 
+// ================= 12. بوابة بطاقات أنكي المستقلة (لا تحمّل أي بيانات إلا عند دخول anki.html) =================
+function openAnkiPage(opts = {}) {
+    const params = new URLSearchParams();
+    if (document.body.dataset.track === 'theory') params.set('track', 'theory');
+    if (opts.kind && opts.kind !== 'all') params.set('kind', opts.kind);
+    if (opts.source) params.set('source', opts.source);
+    const qs = params.toString();
+    window.location.href = qs ? `anki.html?${qs}` : 'anki.html';
+}
+
+function updateMedQuestStatsUI() {
+    try {
+        const getLen = (k) => { const a = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(a) ? a.length : 0; };
+        const setT = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+        setT('home-mq-mastered', getLen('med26_mq_mastered'));
+        setT('home-mq-bookmarks', getLen('med26_mq_bookmarks'));
+        setT('home-mq-mistakes', getLen('med26_mq_mistakes'));
+    } catch (e) {}
+}
+
 window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
         const zm = document.getElementById('zoom-modal');
         if (zm && !zm.classList.contains('hidden')) { closeZoomModal(); return; }
         if (document.body.classList.contains('med26-zen-mode')) { toggleZenFocusMode(false); return; }
     }
-    if (document.getElementById('view-trainer')?.classList.contains('hidden')) return;
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+    if (document.getElementById('view-trainer')?.classList.contains('hidden')) return;
     if (e.code === 'ArrowLeft') { e.preventDefault(); nextQuestion(); }
     else if (e.code === 'ArrowRight') { e.preventDefault(); prevQuestion(); }
 });
 
 window.addEventListener('DOMContentLoaded', () => {
-    updateStatsUI(); updateContinueSessionBtnUI(); pickRandomSpotOfTheDay(false); updateMistakeToastMenuLabel(); fixTheorySubjectCardTopBorders();
+    updateStatsUI(); updateMedQuestStatsUI(); updateContinueSessionBtnUI(); pickRandomSpotOfTheDay(false); updateMistakeToastMenuLabel(); fixTheorySubjectCardTopBorders();
     const params = new URLSearchParams(window.location.search);
     if ((params.get('challenge') || params.get('station')) && sessionStorage.getItem('med26_session_agreed') === '1') { acceptDisclaimer(); return; }
+    if (window.location.hash === '#/anki') { openAnkiPage(); return; }
     const def = document.body.dataset.defaultView || 'home';
     if (def === 'atlas') renderAtlasGrid();
     if (def === 'scoreboard') renderScoreboardLists();
