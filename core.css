@@ -1203,3 +1203,133 @@ html body.no-bg-motion #bg-Stage::after {
         opacity: 0.28;
     }
 }
+/* ================= قسم بطاقات أنكي التفاعلية (MedQuest — منفصل عن التدريبات) ================= */
+#mobile-top-nav {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+}
+#mobile-top-nav button {
+    font-size: 9.5px !important;
+    padding-left: 2px !important;
+    padding-right: 2px !important;
+}
+
+#view-anki-player, #view-anki-player * {
+    overflow-anchor: none !important;
+}
+
+#mq-sticky-bar {
+    display: none;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+    backdrop-filter: blur(12px) saturate(135%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(135%) !important;
+}
+
+html body:not(.light-mode):not(.amoled-mode):not([data-track="theory"]) #mq-sticky-bar {
+    background-color: rgba(30, 27, 23, 0.78) !important;
+}
+html body[data-track="theory"]:not(.light-mode):not(.amoled-mode) #mq-sticky-bar {
+    background-color: rgba(36, 11, 16, 0.76) !important;
+}
+html body.light-mode #mq-sticky-bar {
+    background-color: rgba(245, 241, 232, 0.80) !important;
+}
+html body[data-track="theory"].light-mode #mq-sticky-bar {
+    background-color: rgba(253, 232, 235, 0.80) !important;
+}
+html body.amoled-mode #mq-sticky-bar,
+html body[data-track="theory"].amoled-mode #mq-sticky-bar {
+    background-color: rgba(5, 5, 7, 0.84) !important;
+    border-top-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+@media (max-width: 1279px) {
+    body.in-anki-player-view #mq-sticky-bar:not(.hidden) {
+        display: flex !important;
+    }
+    body.in-anki-player-view {
+        padding-bottom: 92px !important;
+    }
+    body.in-anki-player-view #ai-floating-btn,
+    body.in-anki-player-view #med26-pomo-widget {
+        bottom: 76px !important;
+    }
+    #mq-card-nav-btns {
+        display: none !important;
+    }
+}
+
+html.is-ipad-or-touch body.in-anki-player-view #mq-sticky-bar:not(.hidden) {
+    display: flex !important;
+}
+html.is-ipad-or-touch body.in-anki-player-view {
+    padding-bottom: 92px !important;
+}
+html.is-ipad-or-touch body.in-anki-player-view #ai-floating-btn,
+html.is-ipad-or-touch body.in-anki-player-view #med26-pomo-widget {
+    bottom: 76px !important;
+}
+html.is-ipad-or-touch #mq-card-nav-btns {
+    display: none !important;
+}
+
+/* أنماط التوصيل والترتيب التفاعلي داخل بطاقات أنكي */
+.mq-match-selected {
+    border-color: #38bdf8 !important;
+    background: rgba(56, 189, 248, 0.22) !important;
+    color: #e0f2fe !important;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.42) !important;
+}
+body.light-mode .mq-match-selected {
+    color: #0c4a6e !important;
+}
+.mq-match-matched,
+.mq-match-matched:hover,
+.mq-order-correct,
+.mq-order-correct:hover {
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important;
+    border-color: #6ee7b7 !important;
+    color: #ffffff !important;
+}
+.mq-match-matched *,
+.mq-order-correct * {
+    color: #ffffff !important;
+}
+.mq-match-wrong,
+.mq-match-wrong:hover,
+.mq-order-wrong,
+.mq-order-wrong:hover {
+    background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%) !important;
+    border-color: #fca5a5 !important;
+    color: #ffffff !important;
+    animation: mqWrongShake 0.35s ease;
+}
+.mq-match-wrong *,
+.mq-order-wrong * {
+    color: #ffffff !important;
+}
+@keyframes mqWrongShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    50% { transform: translateX(6px); }
+    75% { transform: translateX(-4px); }
+}
+
+#mq-nav-bar { scrollbar-width: thin; scrollbar-color: var(--gold-primary) transparent; }
+#mq-nav-bar::-webkit-scrollbar { height: 5px; }
+#mq-nav-bar::-webkit-scrollbar-thumb { background: var(--gold-primary); border-radius: 999px; }
+
+body.light-mode #mq-answer-box { background-color: rgba(16, 185, 129, 0.1) !important; }
+body.light-mode #mq-why-content { background-color: rgba(0, 0, 0, 0.04) !important; }
+
+/* ضمان عدم تحول لون أزرار خيارات MCQ في أنكي عند التعطيل */
+#mq-mcq-box .mcq-option-btn:disabled:not(.mcq-opt-correct):not(.mcq-opt-wrong):hover,
+#mq-mcq-box .mcq-option-btn:disabled:not(.mcq-opt-correct):not(.mcq-opt-wrong):active {
+    background: var(--bg-secondary) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-main) !important;
+}
+#mq-mcq-box .mcq-option-btn:disabled:not(.mcq-opt-correct):not(.mcq-opt-wrong):hover .mcq-letter-badge {
+    background: rgba(207, 169, 107, 0.14) !important;
+    border-color: var(--border-color) !important;
+    color: var(--gold-bright) !important;
+}
