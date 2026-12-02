@@ -378,6 +378,58 @@ function toggleBgMotion() {
 }
 applyBgMotionPref(getBgMotionEnabled());
 
+// ================= أدوات راحة القراءة (حجم الخط A-/A+ + تبديل تخطيط العرض للآيباد والبيسي) =================
+var READER_FONT_STEPS = [0.85, 0.92, 1.0, 1.12, 1.24, 1.36];
+function getReaderFontScale() {
+    const v = parseFloat(localStorage.getItem('med26_reader_font_scale') || '1');
+    return isNaN(v) ? 1.0 : Math.max(0.85, Math.min(1.36, v));
+}
+function applyReaderFontScale(scale) {
+    const s = Math.max(0.85, Math.min(1.36, +(Number(scale) || 1).toFixed(2)));
+    document.documentElement.style.setProperty('--reader-font-scale', String(s));
+    localStorage.setItem('med26_reader_font_scale', String(s));
+    const badge = document.getElementById('reader-font-scale-badge');
+    if (badge) badge.innerText = `${Math.round(s * 100)}%`;
+}
+function changeReaderFontScale(dir) {
+    const cur = getReaderFontScale();
+    let bestIdx = 0, minDiff = 99;
+    READER_FONT_STEPS.forEach((v, i) => { const d = Math.abs(v - cur); if (d < minDiff) { minDiff = d; bestIdx = i; } });
+    const nextIdx = Math.max(0, Math.min(READER_FONT_STEPS.length - 1, bestIdx + (dir > 0 ? 1 : -1)));
+    applyReaderFontScale(READER_FONT_STEPS[nextIdx]);
+}
+function resetReaderFontScale() { applyReaderFontScale(1.0); }
+applyReaderFontScale(getReaderFontScale());
+
+function getTrainerLayoutMode() {
+    const saved = localStorage.getItem('med26_trainer_layout');
+    return (saved === 'stacked' || saved === 'side') ? saved : 'side';
+}
+function applyTrainerLayout(mode) {
+    const m = mode === 'stacked' ? 'stacked' : 'side';
+    document.body.classList.toggle('trainer-layout-stacked', m === 'stacked');
+    document.body.classList.toggle('trainer-layout-side', m === 'side');
+    localStorage.setItem('med26_trainer_layout', m);
+    const lbl = document.getElementById('trainer-layout-label');
+    const ic = document.getElementById('trainer-layout-icon');
+    const btn = document.getElementById('trainer-layout-btn');
+    if (ic) ic.innerText = m === 'stacked' ? '⬓' : '◫';
+    if (lbl) lbl.innerText = m === 'stacked' ? 'الصورة فوق' : 'الصورة بجانب';
+    if (btn) btn.classList.toggle('active', m === 'stacked');
+}
+function toggleTrainerLayout() {
+    applyTrainerLayout(getTrainerLayoutMode() === 'stacked' ? 'side' : 'stacked');
+}
+
+function toggleHomeExtrasDrawer() {
+    const body = document.getElementById('home-extras-body');
+    const lbl = document.getElementById('home-extras-toggle-label');
+    if (!body) return;
+    const isNowHidden = body.classList.toggle('hidden');
+    localStorage.setItem('med26_home_extras_open', isNowHidden ? '0' : '1');
+    if (lbl) lbl.innerText = isNowHidden ? 'أدوات وإحصائيات ▾' : 'طي الأدوات ▴';
+}
+
 // ================= اكتشاف الآيباد والأجهزة اللمسية + تثبيت موضع الصفحة عند اختيار الإجابة =================
 (function detectIPadOrTouchDevice() {
     try {
@@ -451,6 +503,7 @@ function toggleAdhkarDrawer() {
     const t4 = localStorage.getItem('med26_tasbeeh_4') || '0';
     const pomoHidden = localStorage.getItem('med26_hide_pomo') === '1' ? 'hidden' : '';
     const adhkarOpen = localStorage.getItem('med26_adhkar_open') === '1';
+    const homeExtrasOpen = localStorage.getItem('med26_home_extras_open') === '1';
     const initDhikr = MED26_ADHKAR_LIST[currentDhikrIdx % MED26_ADHKAR_LIST.length];
 
     const marqueeHtml = [
@@ -560,10 +613,10 @@ function toggleAdhkarDrawer() {
             <div id="desktop-nav-row" class="hidden md:flex w-full justify-center pt-0.5">
                 <div id="desktop-main-nav" class="flex flex-wrap items-center justify-center gap-1.5 bg-[var(--bg-main)]/80 border border-[var(--border-color)] px-2.5 py-1.5 rounded-2xl shadow-inner">
                     <button onclick="switchView('home')" id="nav-home" class="pill-btn ${defView === 'home' ? 'active' : ''} px-3 py-2 rounded-xl text-xs lg:text-sm font-bold">🏠 الرئيسية</button>
-                    <button onclick="switchView('scoreboard')" id="nav-scoreboard" class="pill-btn ${defView === 'scoreboard' ? 'active' : ''} px-3 py-2 rounded-xl text-xs lg:text-sm font-black text-orange-300 border-orange-400/40">🔥 Score Board</button>
-                    <button onclick="openLabChecklistModal()" id="nav-checklist-btn" type="button" class="pill-btn px-3 py-2 rounded-xl text-xs lg:text-sm font-black inline-flex items-center">✅ Checklist <span id="nav-cl-badge" class="mr-1 px-1.5 py-0.5 text-[10px] rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">0/12</span></button>
-                    <button onclick="startTraining({source:'mistakes'})" id="nav-mistakes-btn" type="button" class="pill-btn px-3 py-2 rounded-xl text-xs lg:text-sm font-black text-rose-300 border-rose-400/40 inline-flex items-center">🎯 مراجعة أخطائي <span id="nav-mistakes-badge" class="mr-1 px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500/25 text-rose-200 border border-rose-400/50">0</span></button>
-                    <button onclick="openAnkiPage()" id="nav-anki" class="pill-btn px-3 py-2 rounded-xl text-xs lg:text-sm font-black text-sky-300 border-sky-400/40 inline-flex items-center gap-1"><span>🃏 بطاقات أنكي</span><span class="px-1.5 py-0.5 text-[10px] rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/40">789</span></button>
+                    <button onclick="openAnkiPage()" id="nav-anki" class="pill-btn px-3 py-2 rounded-xl text-xs lg:text-sm font-extrabold inline-flex items-center gap-1.5"><span>🃏 بطاقات أنكي</span><span class="px-1.5 py-0.5 text-[10px] rounded-full bg-[var(--bg-card)] text-[var(--gold-bright)] border border-[var(--border-color)]">789</span></button>
+                    <button onclick="switchView('scoreboard')" id="nav-scoreboard" class="pill-btn ${defView === 'scoreboard' ? 'active' : ''} px-3 py-2 rounded-xl text-xs lg:text-sm font-bold">🔥 Score Board</button>
+                    <button onclick="openLabChecklistModal()" id="nav-checklist-btn" type="button" class="pill-btn px-3 py-2 rounded-xl text-xs lg:text-sm font-bold inline-flex items-center">✅ Checklist <span id="nav-cl-badge" class="mr-1 px-1.5 py-0.5 text-[10px] rounded-full bg-[var(--bg-card)] text-[var(--gold-bright)] border border-[var(--border-color)]">0/12</span></button>
+                    <button onclick="startTraining({source:'mistakes'})" id="nav-mistakes-btn" type="button" class="pill-btn px-3 py-2 rounded-xl text-xs lg:text-sm font-bold inline-flex items-center">🎯 أخطائي <span id="nav-mistakes-badge" class="mr-1 px-1.5 py-0.5 text-[10px] rounded-full bg-[var(--bg-card)] text-[var(--gold-bright)] border border-[var(--border-color)]">0</span></button>
                     <button onclick="switchView('atlas')" id="nav-atlas" class="pill-btn ${defView === 'atlas' ? 'active' : ''} px-3 py-2 rounded-xl text-xs lg:text-sm font-bold">🖼️ الأطلس البصري</button>
                     <div id="my-tools-dropdown-wrap" class="relative">
                         <button type="button" onclick="document.getElementById('my-tools-menu').classList.toggle('hidden')" class="pill-btn px-3.5 py-2 rounded-xl text-xs lg:text-sm font-black flex items-center gap-1.5"><span>⚙️ أدواتي</span><span class="text-[10px]">▼</span></button>
@@ -588,154 +641,183 @@ function toggleAdhkarDrawer() {
 
     <main class="flex-grow max-w-[1440px] w-[95%] mx-auto py-3.5 sm:py-6 space-y-4 sm:space-y-6 relative z-10">
 
-        <!-- 1. الرئيسية (نظام Bento متوازن بـ 3 أعمدة على البيسي بدون فراغ في المنتصف) -->
-        <section id="view-home" class="${defView === 'home' ? '' : 'hidden'} space-y-4 sm:space-y-6">
+        <!-- 1. الرئيسية المبسّطة والهادئة (3 عناصر رئيسية: أكمل من حيث توقفت + بطاقة أنكي + بطاقات المواد) -->
+        <section id="view-home" class="${defView === 'home' ? '' : 'hidden'} space-y-5 sm:space-y-6">
 
-            <div id="bento-hero-upgraded" class="app-card rounded-3xl p-4 sm:p-6">
-                <img data-logo alt="" class="card-watermark">
-                <div class="relative z-10 grid grid-cols-1 xl:grid-cols-12 gap-4 items-center">
+            <!-- الصف الرئيسي: بطاقة الاستكمال والانطلاق السريع + بطاقة أنكي (Due Today) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
 
-                    <!-- العمود الأيمن: الترحيب والعنوان والأزرار السريعة -->
-                    <div class="xl:col-span-5 space-y-3 text-center xl:text-right">
-                        <div class="flex flex-wrap items-center justify-center xl:justify-start gap-2">
-                            <span class="text-xs sm:text-sm font-extrabold text-[var(--text-muted)]">مرحباً بك يا دكتور،</span>
-                            <span id="bento-welcome-name" class="text-sm sm:text-lg font-black text-[var(--gold-bright)]">${savedUser}</span>
-                            <span id="bento-welcome-rank" class="px-2.5 py-0.5 rounded-full text-[11px] font-black border text-sky-300 border-sky-400/40 bg-sky-500/15">🌱 مبتدئ</span>
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[10px] sm:text-[11px] font-bold text-[var(--gold-bright)]">تجميعات 2018 – 2025</span>
-                        </div>
-                        <h2 class="text-lg sm:text-2xl font-black leading-snug">بنك التجميعات والتدريبات التفاعلي لـ Foundation 2</h2>
-                        <div class="flex flex-wrap justify-center xl:justify-start gap-2 pt-0.5">
-                            <button onclick="resumeLastSession()" class="w-full sm:w-auto gold-btn px-4 py-2.5 rounded-2xl text-right flex items-center justify-between sm:justify-start gap-2.5 shadow-lg">
-                                <span class="text-base">▶️</span>
-                                <div><div class="text-xs sm:text-sm font-black leading-tight">أكمل من حيث توقفت</div><div id="continue-session-subtext" class="text-[10px] font-bold opacity-85">ابدأ بالمحطات الأكثر تكراراً</div></div>
-                            </button>
-                            <button onclick="switchView('atlas')" class="pill-btn px-3 py-2 rounded-xl text-xs font-black">🖼️ الأطلس</button>
-                            <button onclick="startBlitzMode()" class="pill-btn px-3 py-2 rounded-xl text-xs font-extrabold text-amber-300">⚡ 60ث</button>
-                            <button onclick="printCustomPDF('both')" class="pill-btn px-3 py-2 rounded-xl text-xs font-bold">🖨️ PDF</button>
-                        </div>
-                    </div>
-
-                    <!-- العمود الأوسط: العدّاد التنازلي + شريط الإحصائيات الثلاثية (يملى الفراغ بتوازن) -->
-                    <div class="xl:col-span-4 space-y-2.5">
-                        <div class="bg-[var(--bg-secondary)]/90 border border-amber-500/40 rounded-2xl px-3.5 py-2.5 flex flex-wrap justify-between items-center gap-2">
-                            <div class="flex items-center gap-1.5"><span class="text-sm sm:text-base">⏳</span><span class="text-[11px] sm:text-xs font-extrabold text-[var(--gold-bright)]">اختبار F2 OSPE:</span></div>
-                            <div class="flex items-center gap-1.5 text-center" dir="ltr">
-                                <div class="bg-[var(--bg-card)] px-2 py-0.5 rounded-lg border border-[var(--border-color)] min-w-[44px]"><span id="cd-days" class="text-xs sm:text-sm font-black text-[var(--gold-bright)]">00</span><span class="block text-[8px] text-[var(--text-muted)]">DAYS</span></div>
-                                <div class="bg-[var(--bg-card)] px-2 py-0.5 rounded-lg border border-[var(--border-color)] min-w-[44px]"><span id="cd-hours" class="text-xs sm:text-sm font-black text-[var(--text-main)]">00</span><span class="block text-[8px] text-[var(--text-muted)]">HRS</span></div>
-                                <div class="bg-[var(--bg-card)] px-2 py-0.5 rounded-lg border border-[var(--border-color)] min-w-[44px]"><span id="cd-mins" class="text-xs sm:text-sm font-black text-[var(--text-main)]">00</span><span class="block text-[8px] text-[var(--text-muted)]">MIN</span></div>
-                                <div class="bg-[var(--bg-card)] px-2 py-0.5 rounded-lg border border-[var(--border-color)] min-w-[44px]"><span id="cd-secs" class="text-xs sm:text-sm font-black text-amber-400">00</span><span class="block text-[8px] text-[var(--text-muted)]">SEC</span></div>
+                <!-- العنصر 1: بطاقة الانطلاق الهادئة وزر «أكمل من حيث توقفت» -->
+                <div id="bento-hero-upgraded" class="lg:col-span-7 app-card calm-focus-card rounded-3xl p-5 sm:p-7 flex flex-col justify-between space-y-5">
+                    <img data-logo alt="" class="card-watermark">
+                    <div class="relative z-10 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-xs sm:text-sm font-bold text-[var(--text-muted)]">مرحباً بك،</span>
+                                <span id="bento-welcome-name" class="text-sm sm:text-base font-black text-[var(--gold-bright)]">${savedUser}</span>
+                                <span id="bento-welcome-rank" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-muted)]">🌱 مبتدئ</span>
                             </div>
+                            <span class="inline-flex items-center px-3 py-1 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[10px] sm:text-[11px] font-bold text-[var(--gold-bright)]">تجميعات 2018 – 2025</span>
                         </div>
-                        <div class="grid grid-cols-3 gap-2">
-                            <div class="bg-[var(--bg-secondary)]/85 border border-[var(--border-color)] rounded-xl px-2.5 py-2 text-center"><div class="text-[9px] text-[var(--text-muted)] font-bold">سلسلة الإجابات</div><div id="hero-quick-streak" class="text-[11px] sm:text-xs font-black text-amber-300 mt-0.5">🔥 0 متتالية</div></div>
-                            <div onclick="openLabChecklistModal()" class="bg-[var(--bg-secondary)]/85 border border-[var(--border-color)] rounded-xl px-2.5 py-2 text-center cursor-pointer hover:border-emerald-400"><div class="text-[9px] text-[var(--text-muted)] font-bold">ختم اللابات</div><div id="hero-quick-labs" class="text-[11px] sm:text-xs font-black text-emerald-400 mt-0.5">✅ 0/12 لاب</div></div>
-                            <div onclick="switchView('scoreboard')" class="bg-[var(--bg-secondary)]/85 border border-[var(--border-color)] rounded-xl px-2.5 py-2 text-center cursor-pointer hover:border-amber-400"><div class="text-[9px] text-[var(--text-muted)] font-bold">ترتيبك بالدفعة</div><div id="hero-quick-rank" class="text-[11px] sm:text-xs font-black text-[var(--gold-bright)] mt-0.5">🏆 #--</div></div>
+
+                        <div class="space-y-1.5">
+                            <h2 class="text-xl sm:text-2xl md:text-[26px] font-black leading-snug text-[var(--text-main)]">بنك التجميعات والتدريبات التفاعلي لـ Foundation 2</h2>
+                            <p class="text-xs sm:text-sm text-[var(--text-muted)] font-semibold leading-relaxed">اختر مادتك بالأسفل أو استأنف جلستك مباشرة من حيث توقفت بهدوء وتركيز.</p>
+                        </div>
+
+                        <div class="pt-1">
+                            <button onclick="resumeLastSession()" class="w-full gold-btn px-5 py-3.5 sm:py-4 rounded-2xl text-right flex items-center justify-between gap-3 shadow-lg">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <span class="w-10 h-10 rounded-xl bg-black/15 flex items-center justify-center text-lg shrink-0">▶️</span>
+                                    <div class="min-w-0">
+                                        <div class="text-sm sm:text-base font-black leading-tight">أكمل من حيث توقفت</div>
+                                        <div id="continue-session-subtext" class="text-[11px] font-bold opacity-85 truncate mt-0.5">ابدأ بالمحطات الأكثر تكراراً</div>
+                                    </div>
+                                </div>
+                                <span class="text-base font-black shrink-0">⬅️</span>
+                            </button>
                         </div>
                     </div>
 
-                    <!-- العمود الأيسر: مربعات الأرقام الأربعة (2×2 على البيسي و 4×1 على الجوال والآيباد) -->
-                    <div class="xl:col-span-3 grid grid-cols-4 xl:grid-cols-2 gap-2">
-                        <div class="bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl p-2.5 text-center"><div class="text-base sm:text-xl font-black text-[var(--gold-bright)]" id="stat-total">0</div><div class="text-[10px] text-[var(--text-muted)] font-bold">المحطات</div></div>
-                        <div class="bg-[var(--bg-secondary)] border border-emerald-500/40 rounded-xl p-2.5 text-center"><div class="text-base sm:text-xl font-black text-emerald-400" id="stat-mastered">0</div><div class="text-[10px] text-emerald-300 font-bold">أتقنتها</div></div>
-                        <div onclick="startTraining({source:'bookmarks'})" class="bg-[var(--bg-secondary)] border border-amber-400/50 rounded-xl p-2.5 text-center cursor-pointer hover:bg-amber-500/10"><div class="text-base sm:text-xl font-black text-amber-300" id="stat-bookmarks">0</div><div class="text-[10px] text-amber-200 font-bold">⭐ المفضلة</div></div>
-                        <div onclick="startTraining({source:'mistakes'})" class="bg-[var(--bg-secondary)] border border-red-400/40 rounded-xl p-2.5 text-center cursor-pointer hover:bg-red-500/10"><div class="text-base sm:text-xl font-black text-red-400" id="stat-mistakes">0</div><div class="text-[10px] text-red-300 font-bold">🎯 أخطائي</div></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- واحة الأذكار المدمجة القابلة للطي -->
-            <div id="home-adhkar-oasis" class="app-card rounded-2xl px-3.5 py-2.5 sm:px-5 border border-emerald-500/40 space-y-2.5">
-                <div class="flex justify-between items-center gap-2">
-                    <div onclick="rotateGlobalAdhkar()" class="cursor-pointer flex items-center gap-2 min-w-0 flex-1">
-                        <span class="text-base shrink-0">📿</span>
-                        <span class="text-xs font-black text-emerald-300 shrink-0 hidden sm:inline">واحة الأذكار:</span>
-                        <span class="live-dhikr-text text-xs sm:text-sm font-bold text-[var(--gold-bright)] truncate">${initDhikr}</span>
-                    </div>
-                    <button type="button" onclick="toggleAdhkarDrawer()" class="pill-btn px-2.5 py-1 rounded-xl text-[10px] font-black text-emerald-300 shrink-0"><span id="adhkar-toggle-arrow">${adhkarOpen ? 'طي ▴' : 'تسبيح ▾'}</span></button>
-                </div>
-                <div id="adhkar-collapsible-body" class="${adhkarOpen ? '' : 'hidden'} flex flex-wrap justify-center sm:justify-start items-center gap-1.5 pt-2 border-t border-[var(--border-color)]">
-                    <button onclick="incrementTasbeehCounter(this,'1')" class="pill-btn px-2.5 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1.5"><span>سبحان الله وبحمده</span><span class="tasbeeh-count px-1.5 rounded-full bg-emerald-500/25 text-emerald-300 font-black">${t1}</span></button>
-                    <button onclick="incrementTasbeehCounter(this,'2')" class="pill-btn px-2.5 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1.5"><span>أستغفر الله</span><span class="tasbeeh-count px-1.5 rounded-full bg-amber-500/25 text-amber-300 font-black">${t2}</span></button>
-                    <button onclick="incrementTasbeehCounter(this,'3')" class="pill-btn px-2.5 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1.5"><span>اللهم صلِّ على محمد</span><span class="tasbeeh-count px-1.5 rounded-full bg-sky-500/25 text-sky-300 font-black">${t3}</span></button>
-                    <button onclick="incrementTasbeehCounter(this,'4')" class="pill-btn px-2.5 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1.5"><span>لا حول ولا قوة إلا بالله</span><span class="tasbeeh-count px-1.5 rounded-full bg-purple-500/25 text-purple-300 font-black">${t4}</span></button>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <div class="lg:col-span-8 app-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-4">
-                    <div class="flex flex-wrap justify-between items-center gap-2 border-b border-[var(--border-color)] pb-3">
-                        <div>
-                            <h3 class="text-base sm:text-xl font-black text-[var(--gold-bright)]">🎮 أطوار الاختبار والمنافسة (Game Modes)</h3>
-                            <p class="text-xs text-[var(--text-muted)] font-bold">اختر نمط التدريب المناسب لوقتك أو نافس زملاءك وجهاً لوجه في تحدي 1v1</p>
-                        </div>
-                        <div class="flex gap-1.5">
-                            <button onclick="startTraining({source:'bookmarks'})" class="pill-btn px-3 py-1.5 rounded-xl text-xs font-bold text-amber-300">⭐ المفضلة (<span id="fav-count-btn">0</span>)</button>
-                            <button onclick="startTraining({source:'mistakes'})" class="pill-btn px-3 py-1.5 rounded-xl text-xs font-bold text-red-400">🎯 مراجعة أخطائي (<span id="mistake-count-btn">0</span>)</button>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                        <div onclick="switchView('custom')" class="gamemode-card rounded-2xl p-4 cursor-pointer flex flex-col justify-between space-y-3">
-                            <div class="space-y-1.5"><div class="flex justify-between items-center"><span class="text-2xl">🎯</span><span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">فلترة اللابات</span></div><h4 class="font-black text-sm sm:text-base text-white">تدريب مخصص</h4><p class="text-[11px] text-[var(--text-muted)] leading-relaxed">اختر المواد واللابات الفرعية والسنوات لتوليد اختبارك الخاص.</p></div>
-                            <div class="text-xs font-black text-[var(--gold-bright)] flex items-center justify-between pt-2 border-t border-[var(--border-color)]"><span>إعداد الاختبار</span><span>⬅️</span></div>
-                        </div>
-                        <div onclick="startExamSimulator()" class="gamemode-card rounded-2xl p-4 cursor-pointer flex flex-col justify-between space-y-3 border-amber-500/50">
-                            <div class="space-y-1.5"><div class="flex justify-between items-center"><span class="text-2xl">⏱️</span><span class="text-[10px] font-black px-2 py-0.5 rounded-full gold-btn">الدرجة من 20</span></div><h4 class="font-black text-sm sm:text-base text-white">محاكي (18 محطة)</h4><p class="text-[11px] text-[var(--text-muted)] leading-relaxed">محاكاة كاملة للاختبار الفعلي مع إخفاء اسم اللاب ومؤقت 90 ثانية.</p></div>
-                            <div id="gamemode-fastest-time" class="text-[11px] font-black text-emerald-400 pt-2 border-t border-[var(--border-color)]">⚡ أسرع وقت مسجل في الدفعة: --:--</div>
-                        </div>
-                        <div onclick="startBlitzMode()" class="gamemode-card rounded-2xl p-4 cursor-pointer flex flex-col justify-between space-y-3">
-                            <div class="space-y-1.5"><div class="flex justify-between items-center"><span class="text-2xl">⚡</span><span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">25 سؤال MCQ</span></div><h4 class="font-black text-sm sm:text-base text-amber-300">تحدي 60 ثانية</h4><p class="text-[11px] text-[var(--text-muted)] leading-relaxed">تحدي السرعة القصوى لحل أكبر عدد من المحطات خلال دقيقة واحدة!</p></div>
-                            <div class="text-xs font-black text-amber-300 flex items-center justify-between pt-2 border-t border-[var(--border-color)]"><span>ابدأ التحدي السريع</span><span>🚀</span></div>
-                        </div>
-                    </div>
-                    <div class="flex flex-wrap gap-2 pt-1">
-                        <button onclick="createDirectFriendChallenge()" class="flex-1 pill-btn py-2.5 px-4 rounded-xl text-xs font-black text-emerald-300">⚔️ تحدي صاحبي 1v1 (العب ونافسه بنتيجتك ووقتك)</button>
-                        <button onclick="startTraining({highYield:true})" class="flex-1 pill-btn py-2.5 px-4 rounded-xl text-xs font-black text-amber-300">🔥 مراجعة المحطات الأكثر تكراراً (High-Yield)</button>
+                    <div class="relative z-10 pt-3.5 border-t border-[var(--border-color)]/70 flex flex-wrap items-center gap-2">
+                        <button onclick="switchView('custom')" class="pill-btn px-3.5 py-2 rounded-xl text-xs font-extrabold">🎯 تدريب مخصص</button>
+                        <button onclick="startExamSimulator()" class="pill-btn px-3.5 py-2 rounded-xl text-xs font-extrabold">⏱️ المحاكي (18)</button>
+                        <button onclick="startBlitzMode()" class="pill-btn px-3.5 py-2 rounded-xl text-xs font-extrabold">⚡ تحدي 60ث</button>
+                        <button onclick="createDirectFriendChallenge()" class="pill-btn px-3.5 py-2 rounded-xl text-xs font-extrabold">⚔️ تحدي 1v1</button>
+                        <button onclick="switchView('atlas')" class="pill-btn px-3.5 py-2 rounded-xl text-xs font-bold">🖼️ الأطلس</button>
                     </div>
                 </div>
 
-                <div id="home-anki-card" data-custom-site-text="1" class="lg:col-span-4 app-card rounded-3xl p-5 flex flex-col justify-between space-y-3.5 border-2 border-sky-400/55">
-                    <div class="space-y-3">
-                        <div class="flex justify-between items-start gap-2 border-b border-[var(--border-color)] pb-3">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                <div class="w-10 h-10 rounded-2xl bg-sky-500/20 border border-sky-400/50 flex items-center justify-center text-xl shrink-0">🃏</div>
+                <!-- العنصر 2: بطاقة بطاقات أنكي التفاعلية مع عداد «مستحق للمراجعة اليوم (Due Today)» -->
+                <div id="home-anki-card" data-custom-site-text="1" class="lg:col-span-5 app-card calm-focus-card rounded-3xl p-5 sm:p-7 flex flex-col justify-between space-y-4">
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-start gap-2 border-b border-[var(--border-color)]/70 pb-3.5">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-11 h-11 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-color)] flex items-center justify-center text-xl shrink-0">🃏</div>
                                 <div class="min-w-0">
-                                    <h3 class="text-sm sm:text-base font-black text-[var(--gold-bright)] truncate">بطاقات أنكي التفاعلية</h3>
-                                    <p class="text-[10px] sm:text-[11px] text-[var(--text-muted)] font-bold">MedQuest • 7 مواد و20 محاضرة (منفصل)</p>
+                                    <h3 class="text-base sm:text-lg font-black text-[var(--gold-bright)] truncate">بطاقات أنكي التفاعلية</h3>
+                                    <p class="text-[11px] text-[var(--text-muted)] font-semibold">MedQuest • تكرار متباعد SM-2 • 7 مواد</p>
                                 </div>
                             </div>
-                            <span class="px-2.5 py-1 rounded-xl text-[10px] font-black bg-sky-500/20 text-sky-300 border border-sky-400/40 shrink-0">789 بطاقة</span>
+                            <span class="px-2.5 py-1 rounded-xl text-[10px] font-black bg-[var(--bg-secondary)] text-[var(--gold-bright)] border border-[var(--border-color)] shrink-0">789 بطاقة</span>
                         </div>
 
-                        <div class="grid grid-cols-3 gap-2">
-                            <div class="bg-[var(--bg-secondary)] border border-emerald-500/35 rounded-xl p-2 text-center">
-                                <div id="home-mq-mastered" class="text-sm sm:text-base font-black text-emerald-400">0</div>
-                                <div class="text-[9px] text-emerald-300 font-bold">أتقنتها</div>
+                        <!-- شريط مستحق للمراجعة اليوم (Due Today) -->
+                        <button id="home-mq-due-banner" type="button" onclick="openAnkiPage({source:'due'})" class="w-full bg-[var(--bg-secondary)] hover:border-[var(--gold-primary)] border border-[var(--border-color)] rounded-2xl px-4 py-3 flex items-center justify-between gap-2 transition text-right">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="text-lg shrink-0">⏰</span>
+                                <div class="min-w-0">
+                                    <div class="text-xs sm:text-sm font-black text-[var(--text-main)]">مستحق للمراجعة اليوم (Due Today)</div>
+                                    <div class="text-[10px] text-[var(--text-muted)] font-semibold">مجدولة تلقائياً بخوارزمية SM-2</div>
+                                </div>
                             </div>
-                            <div onclick="openAnkiPage({source:'bookmarks'})" class="bg-[var(--bg-secondary)] border border-amber-400/40 rounded-xl p-2 text-center cursor-pointer hover:bg-amber-500/10 transition">
-                                <div id="home-mq-bookmarks" class="text-sm sm:text-base font-black text-amber-300">0</div>
-                                <div class="text-[9px] text-amber-200 font-bold">⭐ المفضلة</div>
-                            </div>
-                            <div onclick="openAnkiPage({source:'mistakes'})" class="bg-[var(--bg-secondary)] border border-rose-400/40 rounded-xl p-2 text-center cursor-pointer hover:bg-rose-500/10 transition">
-                                <div id="home-mq-mistakes" class="text-sm sm:text-base font-black text-rose-400">0</div>
-                                <div class="text-[9px] text-rose-300 font-bold">🎯 أخطائي</div>
-                            </div>
-                        </div>
+                            <span id="home-mq-due" class="px-3 py-1 rounded-xl text-xs sm:text-sm font-black bg-[var(--bg-card)] text-[var(--gold-bright)] border border-[var(--border-color)] shrink-0">0</span>
+                        </button>
 
-                        <div class="grid grid-cols-2 gap-1.5">
-                            <button type="button" onclick="openAnkiPage({kind:'mcq'})" class="pill-btn px-2.5 py-2 rounded-xl text-[11px] font-extrabold flex items-center justify-between gap-1"><span>📝 اختيارات</span><span class="text-sky-300 font-black">655</span></button>
-                            <button type="button" onclick="openAnkiPage({kind:'case'})" class="pill-btn px-2.5 py-2 rounded-xl text-[11px] font-extrabold flex items-center justify-between gap-1"><span>🩺 حالات</span><span class="text-rose-300 font-black">43</span></button>
-                            <button type="button" onclick="openAnkiPage({kind:'match'})" class="pill-btn px-2.5 py-2 rounded-xl text-[11px] font-extrabold flex items-center justify-between gap-1"><span>🔗 توصيل</span><span class="text-purple-300 font-black">58</span></button>
-                            <button type="button" onclick="openAnkiPage({kind:'order'})" class="pill-btn px-2.5 py-2 rounded-xl text-[11px] font-extrabold flex items-center justify-between gap-1"><span>🔢 ترتيب</span><span class="text-amber-300 font-black">33</span></button>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <div class="bg-[var(--bg-secondary)]/85 border border-[var(--border-color)]/70 rounded-xl p-2.5 text-center">
+                                <div id="home-mq-mastered" class="text-sm sm:text-base font-black text-[var(--text-main)]">0</div>
+                                <div class="text-[10px] text-[var(--text-muted)] font-bold">أتقنتها</div>
+                            </div>
+                            <div onclick="openAnkiPage({source:'bookmarks'})" class="bg-[var(--bg-secondary)]/85 border border-[var(--border-color)]/70 rounded-xl p-2.5 text-center cursor-pointer hover:border-[var(--gold-primary)] transition">
+                                <div id="home-mq-bookmarks" class="text-sm sm:text-base font-black text-[var(--gold-bright)]">0</div>
+                                <div class="text-[10px] text-[var(--text-muted)] font-bold">⭐ المفضلة</div>
+                            </div>
+                            <div onclick="openAnkiPage({source:'mistakes'})" class="bg-[var(--bg-secondary)]/85 border border-[var(--border-color)]/70 rounded-xl p-2.5 text-center cursor-pointer hover:border-[var(--gold-primary)] transition">
+                                <div id="home-mq-mistakes" class="text-sm sm:text-base font-black text-[var(--text-main)]">0</div>
+                                <div class="text-[10px] text-[var(--text-muted)] font-bold">🎯 أخطائي</div>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="space-y-2 pt-1">
-                        <button type="button" onclick="openAnkiPage()" class="w-full gold-btn py-2.5 px-4 rounded-xl text-xs sm:text-sm font-black shadow-lg flex items-center justify-center gap-2"><span>🃏</span><span>تصفّح بطاقات أنكي والمحاضرات</span><span>⬅️</span></button>
+                    <div class="space-y-2.5 pt-1">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <button type="button" onclick="openAnkiPage()" class="gold-btn py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-black shadow flex items-center justify-center gap-1.5"><span>🃏</span><span>تصفّح بطاقات أنكي</span></button>
+                            <button type="button" onclick="openAnkiPage({custom:1})" class="pill-btn py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5"><span>🧩</span><span>جلسة مخصصة</span></button>
+                        </div>
+                        <div class="grid grid-cols-4 gap-1.5">
+                            <button type="button" onclick="openAnkiPage({kind:'mcq'})" class="pill-btn px-2 py-1.5 rounded-lg text-[10px] font-bold text-center">MCQ 655</button>
+                            <button type="button" onclick="openAnkiPage({kind:'case'})" class="pill-btn px-2 py-1.5 rounded-lg text-[10px] font-bold text-center">حالات 43</button>
+                            <button type="button" onclick="openAnkiPage({kind:'match'})" class="pill-btn px-2 py-1.5 rounded-lg text-[10px] font-bold text-center">توصيل 58</button>
+                            <button type="button" onclick="openAnkiPage({kind:'order'})" class="pill-btn px-2 py-1.5 rounded-lg text-[10px] font-bold text-center">ترتيب 33</button>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- شبكة المواد الديناميكية (تُملأ تلقائياً من sync-bridge.js) -->
+            <!-- شريط مضغوط أنيق يطوي الأدوات الثانوية (الأذكار، التسبيح، العد التنازلي، والإحصائيات الثانوية) -->
+            <div id="home-extras-bar" class="app-card rounded-2xl px-4 py-3 space-y-3.5">
+                <div class="flex flex-wrap justify-between items-center gap-2.5">
+                    <div onclick="rotateGlobalAdhkar()" class="cursor-pointer flex items-center gap-2 min-w-0 flex-1">
+                        <span class="text-sm shrink-0">📿</span>
+                        <span class="live-dhikr-text text-xs sm:text-sm font-bold text-[var(--gold-bright)] truncate">${initDhikr}</span>
+                    </div>
+                    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                        <div class="hidden sm:flex items-center gap-2 text-[11px] font-bold text-[var(--text-muted)] bg-[var(--bg-secondary)] px-3 py-1 rounded-xl border border-[var(--border-color)]/60">
+                            <span>✓ <strong id="home-mini-mastered" class="text-[var(--text-main)]">0</strong>/<span id="home-mini-total">0</span></span>
+                            <span class="opacity-40">•</span>
+                            <button type="button" onclick="startTraining({source:'mistakes'})" class="hover:underline">🎯 أخطائي: <strong id="home-mini-mistakes" class="text-[var(--gold-bright)]">0</strong></button>
+                        </div>
+                        <button type="button" onclick="toggleHomeExtrasDrawer()" class="pill-btn px-3 py-1.5 rounded-xl text-[11px] font-extrabold shrink-0"><span id="home-extras-toggle-label">${homeExtrasOpen ? 'طي الأدوات ▴' : 'أدوات وإحصائيات ▾'}</span></button>
+                    </div>
+                </div>
+
+                <div id="home-extras-body" class="${homeExtrasOpen ? '' : 'hidden'} pt-3.5 border-t border-[var(--border-color)]/70 space-y-4">
+                    <!-- الصف الأول: العد التنازلي + الإحصائيات التفصيلية -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+                        <!-- بطاقة العد التنازلي المستقلة (متوافقة مع خيار إخفاء العد التنازلي من الأدمن) -->
+                        <div class="lg:col-span-5 app-card rounded-2xl px-4 py-3 flex flex-wrap justify-between items-center gap-2 bg-[var(--bg-secondary)]/70">
+                            <div class="flex items-center gap-1.5"><span class="text-sm">⏳</span><span class="text-xs font-extrabold text-[var(--gold-bright)]">اختبار F2 OSPE:</span></div>
+                            <div class="flex items-center gap-1.5 text-center" dir="ltr">
+                                <div class="bg-[var(--bg-card)] px-2 py-1 rounded-lg border border-[var(--border-color)] min-w-[44px]"><span id="cd-days" class="text-xs sm:text-sm font-black text-[var(--gold-bright)]">00</span><span class="block text-[8px] text-[var(--text-muted)]">DAYS</span></div>
+                                <div class="bg-[var(--bg-card)] px-2 py-1 rounded-lg border border-[var(--border-color)] min-w-[44px]"><span id="cd-hours" class="text-xs sm:text-sm font-black text-[var(--text-main)]">00</span><span class="block text-[8px] text-[var(--text-muted)]">HRS</span></div>
+                                <div class="bg-[var(--bg-card)] px-2 py-1 rounded-lg border border-[var(--border-color)] min-w-[44px]"><span id="cd-mins" class="text-xs sm:text-sm font-black text-[var(--text-main)]">00</span><span class="block text-[8px] text-[var(--text-muted)]">MIN</span></div>
+                                <div class="bg-[var(--bg-card)] px-2 py-1 rounded-lg border border-[var(--border-color)] min-w-[44px]"><span id="cd-secs" class="text-xs sm:text-sm font-black text-[var(--gold-bright)]">00</span><span class="block text-[8px] text-[var(--text-muted)]">SEC</span></div>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            <div class="bg-[var(--bg-secondary)] border border-[var(--border-color)]/70 rounded-xl p-2.5 text-center"><div class="text-base sm:text-lg font-black text-[var(--gold-bright)]" id="stat-total">0</div><div class="text-[10px] text-[var(--text-muted)] font-bold">المحطات</div></div>
+                            <div class="bg-[var(--bg-secondary)] border border-[var(--border-color)]/70 rounded-xl p-2.5 text-center"><div class="text-base sm:text-lg font-black text-emerald-400" id="stat-mastered">0</div><div class="text-[10px] text-[var(--text-muted)] font-bold">أتقنتها</div></div>
+                            <div onclick="startTraining({source:'bookmarks'})" class="bg-[var(--bg-secondary)] border border-[var(--border-color)]/70 rounded-xl p-2.5 text-center cursor-pointer hover:border-[var(--gold-primary)]"><div class="text-base sm:text-lg font-black text-[var(--gold-bright)]" id="stat-bookmarks">0</div><div class="text-[10px] text-[var(--text-muted)] font-bold">⭐ المفضلة</div></div>
+                            <div onclick="startTraining({source:'mistakes'})" class="bg-[var(--bg-secondary)] border border-[var(--border-color)]/70 rounded-xl p-2.5 text-center cursor-pointer hover:border-[var(--gold-primary)]"><div class="text-base sm:text-lg font-black text-rose-400" id="stat-mistakes">0</div><div class="text-[10px] text-[var(--text-muted)] font-bold">🎯 أخطائي</div></div>
+                        </div>
+                    </div>
+
+                    <!-- الصف الثاني: الإنجاز السريع + روابط إضافية -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                        <div class="bg-[var(--bg-secondary)]/85 border border-[var(--border-color)]/60 rounded-xl px-3 py-2 flex items-center justify-between text-xs"><span class="text-[var(--text-muted)] font-bold">سلسلة الإجابات</span><span id="hero-quick-streak" class="font-black text-[var(--gold-bright)]">🔥 0 متتالية</span></div>
+                        <div onclick="openLabChecklistModal()" class="bg-[var(--bg-secondary)]/85 border border-[var(--border-color)]/60 rounded-xl px-3 py-2 flex items-center justify-between text-xs cursor-pointer hover:border-[var(--gold-primary)]"><span class="text-[var(--text-muted)] font-bold">ختم اللابات</span><span id="hero-quick-labs" class="font-black text-[var(--text-main)]">✅ 0/12 لاب</span></div>
+                        <div onclick="switchView('scoreboard')" class="bg-[var(--bg-secondary)]/85 border border-[var(--border-color)]/60 rounded-xl px-3 py-2 flex items-center justify-between text-xs cursor-pointer hover:border-[var(--gold-primary)]"><span class="text-[var(--text-muted)] font-bold">ترتيبك بالدفعة</span><span id="hero-quick-rank" class="font-black text-[var(--gold-bright)]">🏆 #--</span></div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="startTraining({highYield:true})" class="pill-btn px-3 py-1.5 rounded-xl text-xs font-bold">🔥 الأكثر تكراراً (High-Yield)</button>
+                            <button onclick="startTraining({source:'bookmarks'})" class="pill-btn px-3 py-1.5 rounded-xl text-xs font-bold">⭐ المفضلة (<span id="fav-count-btn">0</span>)</button>
+                            <button onclick="startTraining({source:'mistakes'})" class="pill-btn px-3 py-1.5 rounded-xl text-xs font-bold">🎯 مراجعة أخطائي (<span id="mistake-count-btn">0</span>)</button>
+                            <button onclick="printCustomPDF('both')" class="pill-btn px-3 py-1.5 rounded-xl text-xs font-bold">🖨️ طباعة PDF</button>
+                        </div>
+                        <div id="gamemode-fastest-time" class="text-[11px] font-bold text-[var(--text-muted)]">⚡ أسرع وقت في المحاكي: --:--</div>
+                    </div>
+
+                    <!-- واحة التسبيح المدمجة -->
+                    <div id="home-adhkar-oasis" class="bg-[var(--bg-secondary)]/70 border border-[var(--border-color)]/60 rounded-2xl p-3 space-y-2">
+                        <div class="flex justify-between items-center gap-2">
+                            <span class="text-xs font-extrabold text-[var(--gold-bright)]">🌿 عدّاد التسبيح والأذكار</span>
+                            <button type="button" onclick="toggleAdhkarDrawer()" class="text-[11px] font-bold text-[var(--text-muted)] hover:text-[var(--gold-bright)]"><span id="adhkar-toggle-arrow">${adhkarOpen ? 'طي ▴' : 'إظهار التسبيح ▾'}</span></button>
+                        </div>
+                        <div id="adhkar-collapsible-body" class="${adhkarOpen ? '' : 'hidden'} flex flex-wrap items-center gap-1.5 pt-1">
+                            <button onclick="incrementTasbeehCounter(this,'1')" class="pill-btn px-2.5 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1.5"><span>سبحان الله وبحمده</span><span class="tasbeeh-count px-1.5 rounded-full bg-[var(--bg-card)] text-[var(--gold-bright)] font-black">${t1}</span></button>
+                            <button onclick="incrementTasbeehCounter(this,'2')" class="pill-btn px-2.5 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1.5"><span>أستغفر الله</span><span class="tasbeeh-count px-1.5 rounded-full bg-[var(--bg-card)] text-[var(--gold-bright)] font-black">${t2}</span></button>
+                            <button onclick="incrementTasbeehCounter(this,'3')" class="pill-btn px-2.5 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1.5"><span>اللهم صلِّ على محمد</span><span class="tasbeeh-count px-1.5 rounded-full bg-[var(--bg-card)] text-[var(--gold-bright)] font-black">${t3}</span></button>
+                            <button onclick="incrementTasbeehCounter(this,'4')" class="pill-btn px-2.5 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1.5"><span>لا حول ولا قوة إلا بالله</span><span class="tasbeeh-count px-1.5 rounded-full bg-[var(--bg-card)] text-[var(--gold-bright)] font-black">${t4}</span></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- العنصر 3: شبكة المواد الديناميكية (تُملأ تلقائياً من sync-bridge.js) -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6"></div>
 
             <div class="app-card rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-right">
@@ -875,10 +957,17 @@ function toggleAdhkarDrawer() {
                     <span id="trainer-title" class="text-xs sm:text-base md:text-lg font-black text-[var(--gold-bright)] truncate">تدريب</span>
                 </div>
                 <div id="streak-badge" class="hidden items-center gap-1.5 bg-gradient-to-r from-orange-600/30 to-amber-500/30 border border-amber-400 px-3 py-1 rounded-xl text-xs font-black text-amber-200"><span id="streak-text">🔥 سلسلة 3 صح!</span></div>
-                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
                     <div id="exam-timer-box" class="hidden items-center gap-1.5 bg-amber-500/20 border border-amber-400 px-3 py-1 rounded-xl"><span id="exam-timer" class="text-sm sm:text-lg font-black text-amber-300">01:30</span></div>
-                    <button onclick="shareCurrentChallengeLink(false)" class="pill-btn px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-emerald-300">⚔️ تحدي 1v1</button>
-                    <button id="zen-mode-toggle-btn" type="button" onclick="toggleZenFocusMode()" class="pill-btn px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-amber-200 flex items-center gap-1"><span>🧘</span><span id="zen-btn-label" class="hidden sm:inline">وضع التركيز</span></button>
+                    <!-- أدوات راحة القراءة: تكبير/تصغير الخط (A-/A+) + تبديل تخطيط العرض للآيباد والبيسي -->
+                    <div class="inline-flex items-center bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl p-0.5 gap-0.5" dir="ltr" title="حجم خط السؤال">
+                        <button type="button" onclick="changeReaderFontScale(-1)" class="px-2 py-1 rounded-lg text-[11px] font-black hover:bg-[var(--bg-card)] text-[var(--text-main)]">A-</button>
+                        <button type="button" id="reader-font-scale-badge" onclick="resetReaderFontScale()" class="px-1.5 py-1 rounded-lg text-[10px] font-bold text-[var(--gold-bright)] hover:bg-[var(--bg-card)] min-w-[36px] text-center" title="إعادة الحجم الافتراضي">100%</button>
+                        <button type="button" onclick="changeReaderFontScale(1)" class="px-2 py-1 rounded-lg text-[11px] font-black hover:bg-[var(--bg-card)] text-[var(--text-main)]">A+</button>
+                    </div>
+                    <button id="trainer-layout-btn" type="button" onclick="toggleTrainerLayout()" title="تبديل موضع الصورة (بجانب السؤال أو فوقه)" class="hidden md:inline-flex pill-btn px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold items-center gap-1"><span id="trainer-layout-icon">◫</span><span id="trainer-layout-label">الصورة بجانب</span></button>
+                    <button onclick="shareCurrentChallengeLink(false)" class="pill-btn px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold">⚔️ 1v1</button>
+                    <button id="zen-mode-toggle-btn" type="button" onclick="toggleZenFocusMode()" class="pill-btn px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold flex items-center gap-1"><span>🧘</span><span id="zen-btn-label" class="hidden sm:inline">التركيز</span></button>
                     <span id="question-counter" class="text-xs sm:text-sm font-extrabold bg-[var(--bg-secondary)] px-3 py-1.5 rounded-xl border border-[var(--border-color)]">1 / 18</span>
                     <button id="trainer-theme-btn" onclick="toggleTheme()" title="تبديل المظهر (داكن / AMOLED / فاتح)" class="pill-btn px-2.5 py-1.5 rounded-xl text-xs font-bold">🌙</button>
                 </div>
@@ -1379,6 +1468,8 @@ function updateStatsUI() {
     const trackMistakeCnt = getTrackMistakeQuestions().length;
     setT('stat-total', questionsDB.length); setT('stat-mastered', masteredIds.length);
     setT('stat-mistakes', trackMistakeCnt); setT('stat-bookmarks', bookmarkIds.length);
+    setT('home-mini-total', questionsDB.length); setT('home-mini-mastered', masteredIds.length);
+    setT('home-mini-mistakes', trackMistakeCnt);
     setT('mistake-count-btn', trackMistakeCnt); setT('fav-count-btn', bookmarkIds.length); setT('mob-fav-count', bookmarkIds.length);
     setT('nav-mistakes-badge', trackMistakeCnt); setT('mob-top-mistake-count', trackMistakeCnt);
 
@@ -2428,17 +2519,31 @@ function openAnkiPage(opts = {}) {
     if (document.body.dataset.track === 'theory') params.set('track', 'theory');
     if (opts.kind && opts.kind !== 'all') params.set('kind', opts.kind);
     if (opts.source) params.set('source', opts.source);
+    if (opts.custom) params.set('custom', '1');
     const qs = params.toString();
     window.location.href = qs ? `anki.html?${qs}` : 'anki.html';
+}
+
+function getMedQuestDueCount() {
+    try {
+        const srs = JSON.parse(localStorage.getItem('med26_mq_srs_v1') || '{}');
+        if (!srs || typeof srs !== 'object') return 0;
+        const now = Date.now();
+        return Object.values(srs).filter(r => r && (r.interval === 0 || (typeof r.dueDate === 'number' && r.dueDate > 0 && r.dueDate <= now))).length;
+    } catch (e) { return 0; }
 }
 
 function updateMedQuestStatsUI() {
     try {
         const getLen = (k) => { const a = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(a) ? a.length : 0; };
         const setT = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+        const dueCnt = getMedQuestDueCount();
+        setT('home-mq-due', dueCnt);
         setT('home-mq-mastered', getLen('med26_mq_mastered'));
         setT('home-mq-bookmarks', getLen('med26_mq_bookmarks'));
         setT('home-mq-mistakes', getLen('med26_mq_mistakes'));
+        const dueBanner = document.getElementById('home-mq-due-banner');
+        if (dueBanner) dueBanner.classList.toggle('due-active-highlight', dueCnt > 0);
     } catch (e) {}
 }
 
@@ -2455,7 +2560,7 @@ window.addEventListener('keydown', (e) => {
 });
 
 window.addEventListener('DOMContentLoaded', () => {
-    updateStatsUI(); updateMedQuestStatsUI(); updateContinueSessionBtnUI(); pickRandomSpotOfTheDay(false); updateMistakeToastMenuLabel(); fixTheorySubjectCardTopBorders();
+    updateStatsUI(); updateMedQuestStatsUI(); updateContinueSessionBtnUI(); pickRandomSpotOfTheDay(false); updateMistakeToastMenuLabel(); fixTheorySubjectCardTopBorders(); applyReaderFontScale(getReaderFontScale()); applyTrainerLayout(getTrainerLayoutMode());
     const params = new URLSearchParams(window.location.search);
     if ((params.get('challenge') || params.get('station')) && sessionStorage.getItem('med26_session_agreed') === '1') { acceptDisclaimer(); return; }
     if (window.location.hash === '#/anki') { openAnkiPage(); return; }
