@@ -11,6 +11,7 @@
     const IS_THEORY = (CURRENT_TRACK === 'theory');
     window.MED26_CURRENT_TRACK = CURRENT_TRACK;
 
+    document.documentElement.dataset.track = CURRENT_TRACK;
     if (IS_THEORY) {
         document.body.dataset.track = 'theory';
         window.MED26_MULTIPAGE_MODE = false;
@@ -42,6 +43,9 @@
             : { name: String(l?.name || '').trim(), hidden: !!l?.hidden };
     }
 
+    // تصفية أسئلة ومواد الميد القديمة لقسم النظري تلقائياً بدون الحاجة للمس قاعدة البيانات (العملي لا يتأثر أبداً)
+    const THEORY_ACTIVE_ERA = 'final';
+
     function normalizeSubjectsList(list) {
         if (!Array.isArray(list) || !list.length) return [];
         return list.map(s => ({
@@ -49,6 +53,7 @@
             name: String(s.name || '').trim(),
             color: s.color || (s.track === 'theory' ? '#e11d38' : '#10b981'),
             track: s.track || 'practical',
+            era: s.era || '',
             hidden: !!s.hidden,
             labs: (Array.isArray(s.labs) ? s.labs : []).map(normalizeLabObj).filter(l => l.name)
         })).filter(s => s.name);
@@ -109,6 +114,7 @@
         if (!q) return false;
         const qTrack = q.track || 'practical';
         if (qTrack !== CURRENT_TRACK) return false;
+        if (qTrack === 'theory' && q.era !== THEORY_ACTIVE_ERA) return false;
         const subCfg = window.MED26_ALL_SUBJECTS.find(s => (s.track || 'practical') === CURRENT_TRACK && s.name.toLowerCase() === String(q.subject || '').toLowerCase());
         if (subCfg) {
             if (subCfg.hidden) return false;
@@ -126,29 +132,1078 @@
         const style = document.createElement('style');
         style.id = 'med26-sync-v8-styles';
         style.textContent = `
-            #disclaimer-modal { background-color: #f8fafc !important; background-image: none !important; z-index: 99999 !important; }
-            #disclaimer-modal > .neutral-disc-card { background-color: #ffffff !important; border: 1.5px solid #e2e8f0 !important; color: #0f172a !important; box-shadow: 0 20px 50px -15px rgba(15, 23, 42, 0.14) !important; }
-            #portal-choice-modal { position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 99998; background-color: #ffffff; display: none; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
+            /* إخفاء نافذة الإقرار المنفصلة لأن الإقرار أصبح مدمجاً بفخامة داخل البوابة الافتتاحية بعد ستارة MED26F2 */
+            #disclaimer-modal { display: none !important; opacity: 0 !important; pointer-events: none !important; }
+
+            /* ================= البوابة الافتتاحية الفاخرة (Luxury Editorial Portal × MED26 Obsidian & Champagne Gold) ================= */
+            #portal-choice-modal {
+                position: fixed;
+                inset: 0;
+                width: 100vw;
+                height: 100dvh;
+                z-index: 99998;
+                background-color: #090807 !important;
+                color: #f7f4ef !important;
+                display: none;
+                flex-direction: column;
+                overflow-x: hidden;
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+            }
             #portal-choice-modal.open { display: flex !important; }
-            .choice-practical-card {
-                background:
-                    repeating-linear-gradient(-30deg, rgba(235, 210, 164, 0.08) 0px, rgba(235, 210, 164, 0.08) 3px, transparent 3px, transparent 22px),
-                    linear-gradient(145deg, #24201b 0%, #141210 100%) !important;
-                border: 2px solid #cfa96b !important; color: #f7f4ef !important;
-                box-shadow: 0 20px 50px -12px rgba(20, 18, 16, 0.55) !important;
-               cursor: pointer; transition: transform 0.2s ease;
+            #portal-choice-modal * { box-sizing: border-box; }
+
+            /* الشريط العلوي الفاخر (أسود أوبسيدياني مع خط ذهبي مصقول 1px) */
+            .med26-intro-topstrip {
+                width: 100%;
+                background: linear-gradient(90deg, #0b0a08 0%, #17130e 50%, #0b0a08 100%) !important;
+                color: #e7ca94 !important;
+                font-size: 10.5px;
+                font-weight: 800;
+                letter-spacing: 1.4px;
+                text-align: center;
+                padding: 6.5px 12px;
+                position: relative;
+                z-index: 45;
+                flex-shrink: 0;
+                border-bottom: 1px solid rgba(207, 169, 107, 0.28);
             }
-            .choice-practical-card:hover { transform: translateY(-4px); }
-            .choice-practical-card:hover { transform: translateY(-4px); }
-            .choice-theory-red-card {
-                background:
-                    repeating-linear-gradient(-30deg, rgba(255, 255, 255, 0.065) 0px, rgba(255, 255, 255, 0.065) 3px, transparent 3px, transparent 22px),
-                    linear-gradient(145deg, #be1b29 0%, #680d16 100%) !important;
-                border: 2px solid #fb7185 !important; color: #ffffff !important;
-                box-shadow: 0 20px 50px -12px rgba(153, 27, 27, 0.52) !important;
-                cursor: pointer; transition: transform 0.2s ease;
+            .med26-intro-topstrip::after {
+                content: "";
+                position: absolute;
+                bottom: -1px;
+                left: 18%;
+                right: 18%;
+                height: 1px;
+                background: linear-gradient(90deg, transparent, rgba(247, 228, 188, 0.85), transparent);
+                pointer-events: none;
             }
-            .choice-theory-red-card:hover { transform: translateY(-4px); }
+            .med26-intro-topstrip * { color: #e7ca94 !important; }
+
+            /* ================= 1. ستارة الافتتاح المتبادلة (M E D 2 6 F 2 — مدة ثانيتين) ================= */
+            .med26-curtain-overlay {
+                position: fixed;
+                inset: 0;
+                z-index: 70;
+                display: grid;
+                grid-template-columns: repeat(7, 1fr);
+                direction: ltr;
+                pointer-events: auto;
+                cursor: pointer;
+                overflow: hidden;
+                background: transparent;
+            }
+            .med26-curtain-overlay.is-done {
+                pointer-events: none;
+                visibility: hidden;
+            }
+            .med26-shutter-col {
+                position: relative;
+                height: 100%;
+                background: linear-gradient(180deg, #0d0b09 0%, #090807 52%, #110e0b 100%);
+                border-right: 1px solid rgba(207, 169, 107, 0.12);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                will-change: transform;
+                transition: transform 1.05s cubic-bezier(0.76, 0, 0.24, 1);
+            }
+            .med26-shutter-col:last-child { border-right: none; }
+            .med26-shutter-col::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: radial-gradient(circle at 50% 50%, rgba(207, 169, 107, 0.08) 0%, transparent 65%);
+                pointer-events: none;
+            }
+            .med26-shutter-letter {
+                display: inline-block;
+                font-family: 'Oswald', 'Cairo', Impact, sans-serif !important;
+                font-size: clamp(3.5rem, 15.5vw, 15.5rem);
+                font-weight: 700;
+                line-height: 1.32;
+                padding: 0.08em 0.05em 0.26em;
+                letter-spacing: -0.02em;
+                user-select: none;
+                background: linear-gradient(180deg, #ffffff 0%, #f1e9dc 55%, #b5aa98 100%);
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent !important;
+                filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.65));
+                animation: med26LetterReveal 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+            }
+            /* ألوان متناغمة فاخرة: MED عاجي لؤلؤي • 26 ذهبي ملكي • F2 برونز-شامبين متناسق */
+            .med26-shutter-col.is-gold .med26-shutter-letter {
+                background: linear-gradient(180deg, #fff5dc 0%, #e5be78 48%, #9b7230 100%);
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent !important;
+                filter: drop-shadow(0 0 28px rgba(207, 169, 107, 0.38));
+            }
+            .med26-shutter-col.is-champagne .med26-shutter-letter {
+                background: linear-gradient(180deg, #f7ead2 0%, #cfa96b 52%, #7d5e2d 100%);
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent !important;
+                filter: drop-shadow(0 0 20px rgba(207, 169, 107, 0.24));
+            }
+            @keyframes med26LetterReveal {
+                from { opacity: 0; transform: translateY(22px) scale(0.95); }
+                to   { opacity: 1; transform: translateY(0) scale(1); }
+            }
+
+            /* شعار MED26 العائم أعلى الستارة + شريط التقدم الذهبي خلال الثانيتين */
+            .med26-curtain-crest {
+                position: absolute;
+                top: clamp(26px, 6vh, 56px);
+                left: 50%;
+                transform: translateX(-50%);
+                z-index: 75;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 8px;
+                pointer-events: none;
+                transition: opacity 0.35s ease, transform 0.45s ease;
+            }
+            .med26-curtain-crest-logo {
+                height: clamp(46px, 7.5vh, 72px);
+                width: auto;
+                object-fit: contain;
+                filter: drop-shadow(0 0 24px rgba(235, 210, 164, 0.42));
+            }
+            .med26-curtain-crest-sub {
+                font-size: 10.5px;
+                font-weight: 800;
+                letter-spacing: 2.8px;
+                color: #cfa96b !important;
+                text-transform: uppercase;
+                white-space: nowrap;
+            }
+            .med26-curtain-bottom {
+                position: absolute;
+                bottom: clamp(24px, 5vh, 44px);
+                left: 50%;
+                transform: translateX(-50%);
+                z-index: 75;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+                pointer-events: none;
+                transition: opacity 0.3s ease;
+            }
+            .med26-curtain-bar-track {
+                width: min(260px, 68vw);
+                height: 2.5px;
+                border-radius: 999px;
+                background: rgba(255, 255, 255, 0.12);
+                overflow: hidden;
+            }
+            .med26-curtain-bar-fill {
+                height: 100%;
+                width: 0%;
+                background: linear-gradient(90deg, #9a7133 0%, #f5dfb2 60%, #ffffff 100%);
+                box-shadow: 0 0 12px rgba(235, 210, 164, 0.8);
+            }
+            .med26-curtain-overlay.is-counting .med26-curtain-bar-fill {
+                animation: med26CurtainProgress 2.05s cubic-bezier(0.25, 0.85, 0.45, 1) forwards;
+            }
+            @keyframes med26CurtainProgress {
+                from { width: 0%; }
+                to   { width: 100%; }
+            }
+            .med26-curtain-hint {
+                font-size: 11px;
+                font-weight: 800;
+                color: #c4baa8 !important;
+                letter-spacing: 0.4px;
+                padding: 5px 14px;
+                border-radius: 999px;
+                background: rgba(20, 18, 16, 0.78);
+                border: 1px solid rgba(207, 169, 107, 0.28);
+                white-space: nowrap;
+            }
+            .med26-curtain-overlay.is-splitting .med26-curtain-crest {
+                opacity: 0;
+                transform: translate(-50%, -24px);
+            }
+            .med26-curtain-overlay.is-splitting .med26-curtain-bottom { opacity: 0; }
+            .med26-curtain-overlay.is-splitting .med26-shutter-col:nth-child(odd) {
+                transform: translate3d(0, -114%, 0);
+            }
+            .med26-curtain-overlay.is-splitting .med26-shutter-col:nth-child(even) {
+                transform: translate3d(0, 114%, 0);
+            }
+            .med26-curtain-overlay.is-splitting .med26-shutter-col:nth-child(2) { transition-delay: 0.04s; }
+            .med26-curtain-overlay.is-splitting .med26-shutter-col:nth-child(3) { transition-delay: 0.08s; }
+            .med26-curtain-overlay.is-splitting .med26-shutter-col:nth-child(4) { transition-delay: 0.02s; }
+            .med26-curtain-overlay.is-splitting .med26-shutter-col:nth-child(5) { transition-delay: 0.09s; }
+            .med26-curtain-overlay.is-splitting .med26-shutter-col:nth-child(6) { transition-delay: 0.05s; }
+            .med26-curtain-overlay.is-splitting .med26-shutter-col:nth-child(7) { transition-delay: 0.11s; }
+
+            /* ================= 2. الخلفية المتحركة بوضوح وفخامة (Dynamic Kinetic Silk + Flowing Orbs + Beams) ================= */
+            .med26-portal-stage {
+                position: relative;
+                flex: 1;
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                background: radial-gradient(ellipse at 50% 0%, #1c1712 0%, #0b0a09 55%, #070605 100%);
+                overflow: hidden;
+            }
+            .med26-portal-gridlines {
+                position: absolute;
+                inset: 0;
+                pointer-events: none;
+                background-image: linear-gradient(to right, rgba(207, 169, 107, 0.075) 1px, transparent 1px);
+                background-size: calc(100% / 7) 100%;
+                z-index: 1;
+            }
+            /* خطوط ضوئية ذهبية منزلقة على الأعمدة المعمارية */
+            .med26-beam-line {
+                position: absolute;
+                top: -35%;
+                width: 1.5px;
+                height: 36%;
+                background: linear-gradient(180deg, transparent 0%, rgba(235, 210, 164, 0.72) 55%, transparent 100%);
+                pointer-events: none;
+                z-index: 2;
+                will-change: transform;
+                animation: med26BeamDrop 6.5s linear infinite;
+            }
+            .med26-beam-1 { left: calc(100% / 7 * 2); animation-delay: 0s; }
+            .med26-beam-2 { left: calc(100% / 7 * 5); animation-delay: -3.2s; animation-duration: 7.8s; }
+            @keyframes med26BeamDrop {
+                0%   { transform: translate3d(0, 0, 0); opacity: 0; }
+                15%  { opacity: 0.9; }
+                85%  { opacity: 0.9; }
+                100% { transform: translate3d(0, 420%, 0); opacity: 0; }
+            }
+
+            /* هالات ضوئية كبيرة تتحرك بوضوح ونعومة */
+            .med26-portal-orb {
+                position: absolute;
+                border-radius: 50%;
+                pointer-events: none;
+                z-index: 2;
+                filter: blur(72px);
+                will-change: transform, opacity;
+            }
+            .med26-orb-gold {
+                top: -12%;
+                right: -8%;
+                width: 58vw;
+                height: 58vw;
+                max-width: 760px;
+                max-height: 760px;
+                background: radial-gradient(circle, rgba(235, 210, 164, 0.30) 0%, rgba(207, 169, 107, 0.14) 45%, transparent 72%);
+                animation: med26OrbGoldFlow 9.5s ease-in-out infinite alternate;
+            }
+            .med26-orb-crimson {
+                bottom: -16%;
+                left: -10%;
+                width: 56vw;
+                height: 56vw;
+                max-width: 720px;
+                max-height: 720px;
+                background: radial-gradient(circle, rgba(225, 29, 56, 0.24) 0%, rgba(184, 143, 77, 0.12) 48%, transparent 74%);
+                animation: med26OrbCrimsonFlow 11.5s ease-in-out infinite alternate;
+            }
+            @keyframes med26OrbGoldFlow {
+                0%   { transform: translate3d(4vw, -3vh, 0) scale(0.92); opacity: 0.65; }
+                50%  { transform: translate3d(-16vw, 12vh, 0) scale(1.18); opacity: 1; }
+                100% { transform: translate3d(-8vw, 24vh, 0) scale(1.02); opacity: 0.78; }
+            }
+            @keyframes med26OrbCrimsonFlow {
+                0%   { transform: translate3d(-4vw, 4vh, 0) scale(0.94); opacity: 0.60; }
+                50%  { transform: translate3d(18vw, -14vh, 0) scale(1.20); opacity: 0.96; }
+                100% { transform: translate3d(8vw, -22vh, 0) scale(1.04); opacity: 0.72; }
+            }
+
+            /* ================= المقطع الطبي السينمائي في الجهة اليسرى (حركة خطية مستمرة 60fps بدون توقف أو قفز) ================= */
+            .med26-left-reel {
+                position: absolute;
+                top: 0;
+                left: 0;
+                bottom: 0;
+                width: 62%;
+                z-index: 2;
+                overflow: hidden;
+                pointer-events: none;
+                opacity: 0;
+                transition: opacity 1.1s ease;
+                -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.98) 0%, rgba(0, 0, 0, 0.88) 46%, rgba(0, 0, 0, 0.36) 76%, rgba(0, 0, 0, 0) 100%);
+                mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.98) 0%, rgba(0, 0, 0, 0.88) 46%, rgba(0, 0, 0, 0.36) 76%, rgba(0, 0, 0, 0) 100%);
+            }
+            .med26-left-reel.has-media {
+                opacity: 1;
+            }
+            .med26-left-reel::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                z-index: 6;
+                pointer-events: none;
+                background:
+                    linear-gradient(180deg, rgba(9, 8, 7, 0.76) 0%, rgba(9, 8, 7, 0.14) 24%, rgba(9, 8, 7, 0.16) 74%, rgba(9, 8, 7, 0.92) 100%),
+                    radial-gradient(ellipse at 28% 48%, rgba(207, 169, 107, 0.08) 0%, rgba(9, 8, 7, 0.38) 78%);
+            }
+            .med26-reel-slide {
+                position: absolute;
+                inset: -6%;
+                width: 112%;
+                height: 112%;
+                background-size: cover;
+                background-position: center;
+                opacity: 0;
+                z-index: 1;
+                filter: contrast(1.06) saturate(0.94) brightness(0.78);
+                transform: scale(1.03) translate3d(0, 0, 0);
+                transition: opacity 1.85s cubic-bezier(0.37, 0, 0.63, 1);
+                will-change: opacity, transform;
+                backface-visibility: hidden;
+            }
+            /* فصل طبقة الظهور (is-active / is-leaving) عن طبقة الحركة المستمرة (is-moving) لمنع أي توقف أو قفزة أثناء التلاشي */
+            .med26-reel-slide.is-leaving {
+                opacity: 0;
+                z-index: 3;
+            }
+            .med26-reel-slide.is-active {
+                opacity: 1;
+                z-index: 4;
+            }
+            .med26-reel-slide.is-instant { transition: none !important; }
+            .med26-reel-slide.is-moving[data-kb="1"] { animation: med26Kb1 12s linear forwards; }
+            .med26-reel-slide.is-moving[data-kb="2"] { animation: med26Kb2 12s linear forwards; }
+            .med26-reel-slide.is-moving[data-kb="3"] { animation: med26Kb3 12s linear forwards; }
+            .med26-reel-slide.is-moving[data-kb="4"] { animation: med26Kb4 12s linear forwards; }
+            .med26-reel-slide.is-moving[data-kb="5"] { animation: med26Kb5 12s linear forwards; }
+
+            @keyframes med26Kb1 {
+                0%   { transform: scale(1.02) translate3d(-1.6%, 0.9%, 0); }
+                100% { transform: scale(1.13) translate3d(1.6%, -1.0%, 0); }
+            }
+            @keyframes med26Kb2 {
+                0%   { transform: scale(1.12) translate3d(1.5%, -0.8%, 0); }
+                100% { transform: scale(1.02) translate3d(-1.5%, 0.9%, 0); }
+            }
+            @keyframes med26Kb3 {
+                0%   { transform: scale(1.03) translate3d(0.4%, 1.7%, 0); }
+                100% { transform: scale(1.13) translate3d(-1.2%, -1.4%, 0); }
+            }
+            @keyframes med26Kb4 {
+                0%   { transform: scale(1.11) translate3d(-1.7%, -0.6%, 0); }
+                100% { transform: scale(1.02) translate3d(1.5%, 0.7%, 0); }
+            }
+            @keyframes med26Kb5 {
+                0%   { transform: scale(1.02) translate3d(1.2%, -1.3%, 0); }
+                100% { transform: scale(1.13) translate3d(-1.1%, 1.1%, 0); }
+            }
+
+            .med26-reel-video {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                z-index: 5;
+                opacity: 0;
+                filter: contrast(1.06) saturate(0.94) brightness(0.78);
+                transition: opacity 0.9s ease;
+            }
+            .med26-left-reel.has-video .med26-reel-video { opacity: 1; }
+            .med26-left-reel.has-video .med26-reel-slide { opacity: 0 !important; animation: none !important; }
+
+            /* إيقاف حركة المقطع والخلفية داخل البوابة */
+            #portal-choice-modal.reel-paused .med26-reel-slide,
+            #portal-choice-modal.reel-paused .med26-silk-svg-a,
+            #portal-choice-modal.reel-paused .med26-silk-svg-b,
+            #portal-choice-modal.reel-paused .med26-portal-orb,
+            #portal-choice-modal.reel-paused .med26-beam-line,
+            #portal-choice-modal.reel-paused .med26-gold-mote,
+            body.no-bg-motion .med26-reel-slide {
+                animation-play-state: paused !important;
+            }
+
+            /* هالة إضاءة ذهبية فائقة النعومة تتبع مؤشر الفأرة على سطح المكتب */
+            .med26-cursor-glow {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 520px;
+                height: 520px;
+                border-radius: 50%;
+                background: radial-gradient(circle, rgba(235, 210, 164, 0.11) 0%, rgba(207, 169, 107, 0.04) 38%, transparent 70%);
+                pointer-events: none;
+                z-index: 5;
+                opacity: 0;
+                transform: translate3d(-999px, -999px, 0);
+                transition: opacity 0.45s ease;
+                will-change: transform;
+            }
+            @media (hover: none), (pointer: coarse) {
+                .med26-cursor-glow { display: none !important; }
+            }
+
+            /* تهدئة خفيفة للأمواج عندما يكون المقطع الطبي ظاهراً لإبراز اللقطات بوضوح */
+            .med26-portal-stage.has-reel-media .med26-silk-bg {
+                opacity: 0.36;
+                transition: opacity 0.8s ease;
+            }
+
+            /* شريط اللقطة السينمائية المصغّر مع نقاط التبديل اليدوي أسفل اليسار */
+            .med26-reel-hud {
+                position: absolute;
+                left: 22px;
+                bottom: 18px;
+                z-index: 22;
+                display: inline-flex;
+                align-items: center;
+                gap: 10px;
+                padding: 6px 14px;
+                border-radius: 999px;
+                background: rgba(12, 10, 9, 0.72);
+                border: 1px solid rgba(235, 210, 164, 0.26);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.7);
+                font-size: 10px;
+                font-weight: 800;
+                letter-spacing: 0.9px;
+                color: #ebd2a4 !important;
+            }
+            .med26-reel-dot-live {
+                width: 6px;
+                height: 6px;
+                border-radius: 999px;
+                background: #e5c68e;
+                box-shadow: 0 0 10px rgba(235, 210, 164, 0.9);
+                animation: med26ReelPulse 2.2s ease-in-out infinite;
+                flex-shrink: 0;
+            }
+            .med26-reel-dots {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                padding-right: 4px;
+                border-right: 1px solid rgba(235, 210, 164, 0.22);
+            }
+            .med26-reel-pip {
+                width: 6px;
+                height: 6px;
+                border-radius: 999px;
+                background: rgba(235, 210, 164, 0.28);
+                border: none;
+                padding: 0;
+                cursor: pointer;
+                transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+            }
+            .med26-reel-pip:hover { background: rgba(235, 210, 164, 0.65); }
+            .med26-reel-pip.is-active {
+                position: relative;
+                width: 24px;
+                background: rgba(235, 210, 164, 0.22);
+                overflow: hidden;
+            }
+            .med26-reel-pip.is-active::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                width: 0%;
+                border-radius: 999px;
+                background: linear-gradient(90deg, #cfa96b 0%, #fff1d0 100%);
+                animation: med26PipFill 5.4s linear forwards;
+            }
+            #portal-choice-modal.reel-paused .med26-reel-pip.is-active::after {
+                animation-play-state: paused !important;
+            }
+            @keyframes med26PipFill {
+                from { width: 0%; }
+                to   { width: 100%; }
+            }
+            #portal-choice-modal.reel-paused .med26-reel-dot-live {
+                animation: none;
+                opacity: 0.4;
+            }
+            @keyframes med26ReelPulse {
+                0%, 100% { opacity: 1; transform: scale(1); }
+                50%      { opacity: 0.35; transform: scale(0.75); }
+            }
+
+            @media (max-width: 1024px) {
+                .med26-left-reel {
+                    width: 100%;
+                    height: 58%;
+                    bottom: auto;
+                    opacity: 0;
+                    -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.42) 60%, rgba(0, 0, 0, 0) 100%);
+                    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.42) 60%, rgba(0, 0, 0, 0) 100%);
+                }
+                .med26-left-reel.has-media { opacity: 0.52; }
+                .med26-reel-hud { display: none !important; }
+            }
+
+            /* طبقتا الأمواج الحريرية المتعاكسة (حركة واضحة ومرنة بـ 60 إطار) */
+            .med26-silk-bg {
+                position: absolute;
+                inset: 0;
+                pointer-events: none;
+                z-index: 3;
+                overflow: hidden;
+            }
+            .med26-silk-svg-a,
+            .med26-silk-svg-b {
+                position: absolute;
+                top: -12%;
+                left: -12%;
+                width: 124%;
+                height: 124%;
+                will-change: transform;
+            }
+            .med26-silk-svg-a {
+                animation: med26SilkDriftA 8.5s ease-in-out infinite alternate;
+            }
+            .med26-silk-svg-b {
+                animation: med26SilkDriftB 11s ease-in-out infinite alternate;
+            }
+            @keyframes med26SilkDriftA {
+                0%   { transform: translate3d(-4%, -3%, 0) rotate(-1.5deg) scale(1.00); }
+                50%  { transform: translate3d(4.5%, 4.5%, 0) rotate(1.8deg) scale(1.08); }
+                100% { transform: translate3d(-2%, 6.5%, 0) rotate(-0.8deg) scale(1.04); }
+            }
+            @keyframes med26SilkDriftB {
+                0%   { transform: translate3d(4.5%, 4%, 0) rotate(1.6deg) scale(1.05); }
+                50%  { transform: translate3d(-5%, -4%, 0) rotate(-1.6deg) scale(1.10); }
+                100% { transform: translate3d(2%, -6%, 0) rotate(1deg) scale(1.02); }
+            }
+
+            /* علامة مائية فاخرة للشعار تتنفّس في العمق */
+            .med26-portal-watermark {
+                position: absolute;
+                left: 50%;
+                top: 52%;
+                width: min(440px, 68vw);
+                transform: translate(-50%, -50%);
+                opacity: 0.045;
+                pointer-events: none;
+                z-index: 2;
+                animation: med26WmBreath 10s ease-in-out infinite alternate;
+            }
+            @keyframes med26WmBreath {
+                0%   { transform: translate(-50%, -50%) scale(0.96); opacity: 0.035; }
+                100% { transform: translate(-50%, -50%) scale(1.05); opacity: 0.06; }
+            }
+
+            /* ================= 3. شريط التنقل الزجاجي العلوي ================= */
+            .med26-portal-nav {
+                position: relative;
+                z-index: 20;
+                width: 100%;
+                max-width: 1320px;
+                margin: 0 auto;
+                padding: 14px 20px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                border-bottom: 1px solid rgba(207, 169, 107, 0.16);
+                background: rgba(12, 10, 9, 0.42);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+            }
+            .med26-portal-nav-btn {
+                background: rgba(255, 255, 255, 0.04);
+                border: 1px solid rgba(207, 169, 107, 0.30);
+                color: #ebd2a4 !important;
+                border-radius: 999px;
+                padding: 6px 14px;
+                font-size: 11px;
+                font-weight: 800;
+                cursor: pointer;
+                transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+            }
+            .med26-portal-nav-btn:hover {
+                background: rgba(207, 169, 107, 0.18);
+                border-color: #f3dcaf;
+                transform: translateY(-1px);
+            }
+
+            /* ================= 4. محتوى البوابة: الهيرو + الشعار + الإحصائيات + الإقرار المدمج + قائمة الأقسام ================= */
+            .med26-portal-body {
+                position: relative;
+                z-index: 15;
+                flex: 1;
+                width: 100%;
+                max-width: 1280px;
+                margin: 0 auto;
+                padding: 24px 20px 36px;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                gap: 22px;
+                opacity: 0;
+                transform: translateY(20px);
+                transition: opacity 0.72s ease 0.25s, transform 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+            }
+            #portal-choice-modal.portal-revealed .med26-portal-body {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            /* نسيج مخملي ناعم فائق الدقة (Luxury Matte Grain) فوق البوابة */
+            .med26-portal-stage::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                pointer-events: none;
+                z-index: 4;
+                opacity: 0.035;
+                background-image: radial-gradient(rgba(235, 210, 164, 0.85) 0.55px, transparent 0.55px);
+                background-size: 22px 22px;
+            }
+
+            /* ذرّات ضوئية ذهبية ناعمة في العمق */
+            .med26-gold-mote {
+                position: absolute;
+                border-radius: 999px;
+                pointer-events: none;
+                z-index: 3;
+                background: radial-gradient(circle, rgba(247, 228, 188, 0.95) 0%, rgba(207, 169, 107, 0.35) 45%, transparent 72%);
+                will-change: transform, opacity;
+                animation: med26MoteFloat 9s ease-in-out infinite alternate;
+            }
+            .med26-mote-1 { width: 7px; height: 7px; top: 22%; right: 16%; animation-duration: 8.5s; }
+            .med26-mote-2 { width: 5px; height: 5px; top: 64%; right: 38%; animation-duration: 10.5s; animation-delay: -3s; }
+            .med26-mote-3 { width: 8px; height: 8px; top: 34%; left: 22%; animation-duration: 11.5s; animation-delay: -5s; }
+            .med26-mote-4 { width: 5px; height: 5px; bottom: 20%; left: 42%; animation-duration: 9.2s; animation-delay: -2s; }
+            @keyframes med26MoteFloat {
+                0%   { transform: translate3d(0, 0, 0) scale(0.8); opacity: 0.25; }
+                50%  { transform: translate3d(14px, -22px, 0) scale(1.25); opacity: 0.85; }
+                100% { transform: translate3d(-10px, -36px, 0) scale(0.9); opacity: 0.35; }
+            }
+
+            /* بطاقة الشعار والعنوان الملكي الفاخر */
+            .med26-luxury-badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 7px;
+                padding: 5.5px 15px;
+                border-radius: 999px;
+                background: linear-gradient(135deg, rgba(235, 210, 164, 0.18) 0%, rgba(207, 169, 107, 0.05) 100%);
+                border: 1px solid rgba(235, 210, 164, 0.44);
+                box-shadow: 0 4px 18px -6px rgba(207, 169, 107, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+                color: #f3dcaf !important;
+                font-size: 11px;
+                font-weight: 900;
+                letter-spacing: 0.7px;
+            }
+            .med26-hero-logo-box {
+                position: relative;
+                width: 84px;
+                height: 84px;
+                border-radius: 24px;
+                background: radial-gradient(circle at 30% 20%, rgba(247, 228, 188, 0.22) 0%, rgba(22, 19, 16, 0.92) 72%);
+                border: 1.5px solid rgba(235, 210, 164, 0.52);
+                box-shadow:
+                    0 16px 40px -10px rgba(207, 169, 107, 0.42),
+                    0 0 0 4px rgba(207, 169, 107, 0.08),
+                    inset 0 1px 1px rgba(255, 255, 255, 0.26);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 11px;
+                flex-shrink: 0;
+            }
+            /* .med26-gold-foil-text unified in core.css */
+
+            /* ================= لوحة «منارة MED26» الشعرية الملكية (نظيفة بدون مربعات حواف + خط Amiri) ================= */
+            .med26-royal-poem-plaque {
+                position: relative;
+                overflow: hidden;
+                border-radius: 22px;
+                padding: 18px 26px 20px;
+                background:
+                    radial-gradient(ellipse at 50% 0%, rgba(235, 210, 164, 0.13) 0%, transparent 64%),
+                    linear-gradient(155deg, rgba(20, 17, 14, 0.72) 0%, rgba(10, 9, 8, 0.82) 58%, rgba(18, 15, 12, 0.76) 100%);
+                border: 1px solid rgba(235, 210, 164, 0.30);
+                box-shadow:
+                    0 24px 54px -20px rgba(0, 0, 0, 0.86),
+                    0 0 40px -18px rgba(207, 169, 107, 0.24),
+                    inset 0 1px 0 rgba(255, 245, 220, 0.20);
+                backdrop-filter: blur(20px) saturate(140%);
+                -webkit-backdrop-filter: blur(20px) saturate(140%);
+            }
+            .med26-royal-poem-plaque::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 16%;
+                right: 16%;
+                height: 1px;
+                background: linear-gradient(90deg, transparent, rgba(247, 228, 188, 0.88), transparent);
+                pointer-events: none;
+            }
+            .med26-royal-poem-plaque::after {
+                content: "";
+                position: absolute;
+                top: -40%;
+                left: -60%;
+                width: 42%;
+                height: 180%;
+                background: linear-gradient(105deg, transparent 20%, rgba(255, 245, 220, 0.07) 50%, transparent 80%);
+                transform: rotate(12deg);
+                pointer-events: none;
+                animation: med26PlaqueSheen 8.5s ease-in-out infinite;
+            }
+            @keyframes med26PlaqueSheen {
+                0%, 62% { transform: translateX(0) rotate(12deg); opacity: 0; }
+                76%     { opacity: 1; }
+                100%    { transform: translateX(460%) rotate(12deg); opacity: 0; }
+            }
+            .med26-manara-title {
+                display: inline-flex;
+                align-items: center;
+                gap: 7px;
+                padding: 3.5px 14px;
+                border-radius: 999px;
+                background: linear-gradient(135deg, rgba(235, 210, 164, 0.16) 0%, rgba(207, 169, 107, 0.05) 100%);
+                border: 1px solid rgba(235, 210, 164, 0.36);
+                font-size: 11.5px;
+                font-weight: 900;
+                letter-spacing: 0.6px;
+                color: #f5dfb2 !important;
+                box-shadow: 0 4px 16px -6px rgba(207, 169, 107, 0.35);
+            }
+            .med26-poem-line {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: center;
+                gap: 6px 14px;
+            }
+            .med26-poem-hemistich {
+                font-family: 'Amiri', 'Cairo', serif !important;
+                font-size: clamp(1.22rem, 2.02vw, 1.56rem);
+                font-weight: 700;
+                line-height: 2.02;
+                letter-spacing: 0.2px;
+                background: linear-gradient(180deg, #fffdf7 0%, #f5dfb2 52%, #cfa96b 100%);
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent !important;
+                filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.55));
+                white-space: nowrap;
+            }
+            .med26-poem-ornament {
+                color: #cfa96b !important;
+                font-size: 11px;
+                opacity: 0.85;
+            }
+
+            /* ================= لمسات الفخامة والاحترافية العامة على كامل الموقع ================= */
+            body {
+                -webkit-font-smoothing: antialiased;
+                -moz-osx-font-smoothing: grayscale;
+                text-rendering: optimizeLegibility;
+            }
+            body:not(.light-mode):not(.amoled-mode) .app-card {
+                box-shadow: 0 20px 46px -20px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(235, 210, 164, 0.14) !important;
+            }
+            body:not(.light-mode):not(.amoled-mode):not([data-track="theory"]) .app-card::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 12%;
+                right: 12%;
+                height: 1px;
+                background: linear-gradient(90deg, transparent, rgba(235, 210, 164, 0.46), transparent);
+                pointer-events: none;
+                z-index: 2;
+            }
+            body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .app-card::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 12%;
+                right: 12%;
+                height: 1px;
+                background: linear-gradient(90deg, transparent, rgba(251, 113, 133, 0.46), transparent);
+                pointer-events: none;
+                z-index: 2;
+            }
+            .gold-btn, .med26-pledge-btn, .med26-preview-cta {
+                position: relative;
+                overflow: hidden;
+            }
+            .gold-btn::after, .med26-pledge-btn::after, .med26-preview-cta::after {
+                content: "";
+                position: absolute;
+                top: -20%;
+                left: -65%;
+                width: 42%;
+                height: 140%;
+                background: linear-gradient(105deg, transparent 15%, rgba(255, 255, 255, 0.38) 50%, transparent 85%);
+                transform: skewX(-18deg);
+                pointer-events: none;
+                transition: left 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+            @media (hover: hover) and (pointer: fine) {
+                .gold-btn:hover::after, .med26-pledge-btn:hover::after, .med26-preview-cta:hover::after {
+                    left: 125%;
+                }
+            }
+            #main-header {
+                box-shadow: 0 12px 34px -18px rgba(0, 0, 0, 0.72);
+            }
+            /* scrollbar unified in core.css */
+            body.no-bg-motion .med26-gold-mote,
+            body.no-bg-motion .med26-royal-poem-plaque::after,
+            body.no-bg-motion .med26-gold-foil-text {
+                animation: none !important;
+            }
+
+            /* بطاقة إقرار الاستخدام الداخلي (زجاج أوبسيدياني مدخّن فاخر) */
+            .med26-pledge-card {
+                position: relative;
+                border-radius: 20px;
+                padding: 16px 20px;
+                background: linear-gradient(135deg, rgba(18, 15, 13, 0.70) 0%, rgba(10, 9, 8, 0.82) 100%);
+                border: 1px solid rgba(235, 210, 164, 0.30);
+                box-shadow: 0 20px 48px -22px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 245, 220, 0.16);
+                backdrop-filter: blur(22px) saturate(145%);
+                -webkit-backdrop-filter: blur(22px) saturate(145%);
+                transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+            }
+            .med26-pledge-card.is-agreed {
+                border-color: rgba(16, 185, 129, 0.48) !important;
+                background: linear-gradient(135deg, rgba(6, 40, 28, 0.50) 0%, rgba(12, 16, 14, 0.82) 100%);
+                padding: 11px 18px;
+            }
+            .med26-pledge-card.needs-attention {
+                border-color: #f43f5e !important;
+                box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.28), 0 18px 42px -14px rgba(244, 63, 94, 0.35) !important;
+                animation: med26PledgeShake 0.42s ease;
+            }
+            @keyframes med26PledgeShake {
+                0%, 100% { transform: translateX(0); }
+                20% { transform: translateX(-6px); }
+                40% { transform: translateX(6px); }
+                60% { transform: translateX(-4px); }
+                80% { transform: translateX(4px); }
+            }
+            .med26-pledge-btn {
+                background: linear-gradient(135deg, #ebd2a4 0%, #b88f4d 100%);
+                color: #141210 !important;
+                font-weight: 900;
+                border-radius: 13px;
+                padding: 10px 22px;
+                font-size: 13px;
+                cursor: pointer;
+                transition: filter 0.16s ease, transform 0.14s ease, box-shadow 0.18s ease;
+                box-shadow: 0 10px 26px -8px rgba(207, 169, 107, 0.56);
+                white-space: nowrap;
+            }
+            .med26-pledge-btn:hover { filter: brightness(1.07); transform: translateY(-1px); box-shadow: 0 12px 28px -6px rgba(235, 210, 164, 0.65); }
+
+            /* الصفوف التحريرية المرقّمة مع المؤشر المنزلق والهالة اللونية الناعمة */
+            .med26-editorial-list {
+                position: relative;
+                padding-right: 22px;
+            }
+            .med26-editorial-track {
+                position: absolute;
+                top: 0;
+                bottom: 0;
+                right: 0;
+                width: 2.5px;
+                border-radius: 99px;
+                background: rgba(255, 255, 255, 0.08);
+            }
+            .med26-editorial-indicator {
+                position: absolute;
+                right: 0;
+                top: 0;
+                width: 2.5px;
+                height: 76px;
+                border-radius: 99px;
+                background: #cfa96b;
+                box-shadow: 0 0 22px rgba(207, 169, 107, 0.85);
+                transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), height 0.34s ease, background-color 0.28s ease, box-shadow 0.28s ease;
+            }
+            .med26-editorial-row {
+                position: relative;
+                width: 100%;
+                text-align: right;
+                padding: 18px 14px;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 14px;
+                background: transparent;
+                cursor: pointer;
+                transition: opacity 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.28s ease, border-color 0.24s ease;
+                opacity: 0.56;
+                border-radius: 16px;
+            }
+            .med26-editorial-row:first-of-type { border-top: 1px solid rgba(255, 255, 255, 0.08); }
+            .med26-editorial-row:hover,
+            .med26-editorial-row.is-active {
+                opacity: 1;
+                transform: translateX(-5px);
+                background: linear-gradient(270deg, rgba(235, 210, 164, 0.075) 0%, rgba(255, 255, 255, 0.015) 65%, transparent 100%);
+            }
+            .med26-editorial-num {
+                font-family: 'Oswald', 'Cairo', sans-serif !important;
+                font-size: 13px;
+                font-weight: 700;
+                letter-spacing: 1.4px;
+                color: #9e9484 !important;
+                min-width: 26px;
+            }
+            .med26-editorial-row.is-active .med26-editorial-num { color: var(--row-accent, #ebd2a4) !important; }
+            .med26-editorial-title {
+                font-size: clamp(1.32rem, 2.7vw, 2.25rem);
+                font-weight: 900;
+                line-height: 1.15;
+                color: #f7f4ef !important;
+                transition: color 0.22s ease;
+            }
+            .med26-editorial-row.is-active .med26-editorial-title {
+                color: var(--row-accent, #ebd2a4) !important;
+            }
+            .med26-editorial-pill {
+                display: inline-flex;
+                align-items: center;
+                padding: 2px 9px;
+                border-radius: 999px;
+                font-size: 9.5px;
+                font-weight: 900;
+                letter-spacing: 0.9px;
+                text-transform: uppercase;
+                background: rgba(255, 255, 255, 0.05);
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                color: #c4baa8 !important;
+                vertical-align: middle;
+            }
+            .med26-editorial-row.is-active .med26-editorial-pill {
+                border-color: var(--row-accent, #cfa96b);
+                color: var(--row-accent, #ebd2a4) !important;
+                background: rgba(0, 0, 0, 0.28);
+            }
+            .med26-editorial-sub {
+                font-size: 12px;
+                font-weight: 700;
+                color: #b5ab9a !important;
+                margin-top: 4px;
+            }
+            .med26-editorial-arrow {
+                width: 40px;
+                height: 40px;
+                border-radius: 999px;
+                border: 1px solid rgba(255, 255, 255, 0.16);
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 14px;
+                color: #f7f4ef !important;
+                flex-shrink: 0;
+                transition: background 0.24s ease, color 0.24s ease, border-color 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+            }
+            .med26-editorial-row.is-active .med26-editorial-arrow {
+                background: var(--row-accent, #cfa96b);
+                border-color: var(--row-accent, #cfa96b);
+                color: var(--row-ink, #141210) !important;
+                transform: scale(1.07);
+                box-shadow: 0 6px 20px -4px rgba(0, 0, 0, 0.55);
+            }
+
+            /* بطاقة المعاينة الزجاجية الفاخرة (زجاج أوبسيدياني مدخّن يسمح ببروز المقطع الطبي خلفها بنعومة) */
+            .med26-preview-frame {
+                position: relative;
+                border-radius: 24px;
+                overflow: hidden;
+                border: 1px solid rgba(235, 210, 164, 0.32);
+                background: linear-gradient(155deg, rgba(20, 17, 14, 0.72) 0%, rgba(10, 9, 8, 0.84) 100%);
+                box-shadow: 0 30px 70px -22px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+                backdrop-filter: blur(22px) saturate(145%);
+                -webkit-backdrop-filter: blur(22px) saturate(145%);
+                transition: border-color 0.32s ease, box-shadow 0.32s ease, transform 0.28s ease;
+            }
+            .med26-preview-frame::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 14%;
+                right: 14%;
+                height: 1px;
+                background: linear-gradient(90deg, transparent, rgba(247, 228, 188, 0.85), transparent);
+                z-index: 15;
+                pointer-events: none;
+            }
+            .med26-preview-visual {
+                position: relative;
+                height: 192px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                padding: 20px;
+                overflow: hidden;
+                transition: background 0.38s ease;
+            }
+            .med26-preview-visual::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background-image: repeating-linear-gradient(-28deg, rgba(255, 255, 255, 0.045) 0px, rgba(255, 255, 255, 0.045) 3px, transparent 3px, transparent 22px);
+                pointer-events: none;
+            }
+            .med26-preview-tag {
+                display: inline-flex;
+                align-items: center;
+                padding: 4px 11px;
+                border-radius: 999px;
+                font-size: 11px;
+                font-weight: 800;
+                background: rgba(255, 255, 255, 0.055);
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                color: #e2e8f0 !important;
+            }
+            .med26-preview-cta {
+                width: 100%;
+                padding: 13px 18px;
+                border-radius: 15px;
+                font-size: 14px;
+                font-weight: 900;
+                display: inline-flex;
+                align-items: center;
+                justify-content: space-between;
+                cursor: pointer;
+                transition: filter 0.18s ease, transform 0.16s ease, box-shadow 0.2s ease;
+                box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.58);
+            }
+            .med26-preview-cta:hover { filter: brightness(1.07); transform: translateY(-1.5px); }
+
+            /* حماية ألوان البوابة الداكنة حتى لو كان المستخدم في الوضع الفاتح */
+            body.light-mode #portal-choice-modal,
+            body.light-mode #portal-choice-modal .med26-portal-stage { background-color: #090807 !important; color: #f7f4ef !important; }
+            body.light-mode #portal-choice-modal .text-white { color: #ffffff !important; }
+            body.light-mode #portal-choice-modal .med26-muted-txt { color: #c4baa8 !important; }
+            body.light-mode #portal-choice-modal .text-emerald-300 { color: #6ee7b7 !important; }
+            body.light-mode #portal-choice-modal .text-rose-300 { color: #fda4af !important; }
+            body.light-mode #portal-choice-modal .text-amber-300 { color: #fcd34d !important; }
+
+            @media (max-width: 767px) {
+                .med26-portal-nav { padding: 11px 14px; }
+                .med26-portal-body { padding: 16px 14px 28px; gap: 16px; justify-content: flex-start; }
+                .med26-hero-logo-box { width: 60px; height: 60px; border-radius: 18px; padding: 7px; }
+                .med26-royal-poem-plaque { padding: 15px 14px; border-radius: 18px; }
+                .med26-poem-hemistich { font-size: 1.15rem; line-height: 1.85; white-space: normal; }
+                .med26-editorial-row { padding: 14px 6px; }
+                .med26-preview-visual { height: 158px; }
+            }
             .stealth-admin-link { position: absolute; bottom: 10px; right: 14px; font-size: 10px; font-weight: 800; color: #94a3b8; opacity: 0.28; text-decoration: none; padding: 2px 6px; border-radius: 6px; z-index: 50; }
             .stealth-admin-link:hover { opacity: 0.95; color: #0f172a; }
             footer .stealth-admin-link:hover { color: var(--gold-bright); }
@@ -210,7 +1265,7 @@
             body[data-track="theory"].light-mode .pill-btn:hover * { color: #ffffff !important; }
 
             body:not([data-track="theory"]).light-mode .gold-btn,
-            body:not([data-track="theory"]).light-mode .gold-btn *,
+            body:not([data-track="theory"]).light-mode .gold-btn * { color: #ffffff !important; }
             body:not([data-track="theory"]).light-mode .pill-btn.active,
             body:not([data-track="theory"]).light-mode .pill-btn.active *,
             body:not([data-track="theory"]).light-mode .pill-btn:hover,
@@ -218,10 +1273,8 @@
 
             body.light-mode #luxury-score-card [class*="bg-black/"] { background-color: rgba(0, 0, 0, 0.35) !important; }
             body.light-mode #luxury-score-card .text-white,
-            body.light-mode #f2-checklist-modal .text-white,
             body.light-mode #med26-pomo-widget .text-white,
-            body.light-mode #portal-choice-modal .choice-theory-red-card .text-white,
-            body.light-mode #portal-choice-modal .choice-practical-card .text-white { color: #ffffff !important; }
+            body.light-mode #portal-choice-modal .text-white { color: #ffffff !important; }
             body.light-mode #luxury-score-card .text-emerald-400,
             body.light-mode #f2-checklist-modal .text-emerald-300,
             body.light-mode #med26-pomo-widget .text-emerald-300 { color: #34d399 !important; }
@@ -249,25 +1302,15 @@
             }
         `;
         document.head.appendChild(style);
-
-        if (!IS_THEORY) {
-            const bgStage = document.getElementById('bg-Stage');
-            if (bgStage && bgStage.dataset.practicalArt !== '1') {
-                bgStage.dataset.practicalArt = '1';
-                bgStage.innerHTML = `
-                    <svg class="bg-streaks-svg" xmlns="http://www.w3.org/2000/svg">
-                        <defs>
-                            <pattern id="practical-streaks" width="90" height="90" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
-                                <line x1="15" y1="0" x2="15" y2="55" stroke="#ebd2a4" stroke-width="4" stroke-linecap="round" opacity="0.45"/>
-                                <line x1="45" y1="25" x2="45" y2="85" stroke="#fff8eb" stroke-width="2.5" stroke-linecap="round" opacity="0.28"/>
-                                <line x1="75" y1="5" x2="75" y2="65" stroke="#cfa96b" stroke-width="5" stroke-linecap="round" opacity="0.5"/>
-                            </pattern>
-                        </defs>
-                        <rect width="100%" height="100%" fill="url(#practical-streaks)"/>
-                    </svg>
-                `;
-            }
+        if (!document.getElementById('med26-luxury-fonts')) {
+            const fl = document.createElement('link');
+            fl.id = 'med26-luxury-fonts';
+            fl.rel = 'stylesheet';
+            fl.href = 'https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,700;1,700&family=Oswald:wght@700&display=swap';
+            document.head.appendChild(fl);
         }
+
+        // المسرح المعماري الفخم مدمج مباشرة في #bg-Stage داخل core.js (بدون خطوط مائلة أو صور)
     }
 
     // ================= 2. محرك تحويل الهوية والمسميات الكاملة لصفحة النظري (theory.html) =================
@@ -311,7 +1354,6 @@
         ['F2 OSPE', 'تجميعات النظري'],
         ['OSPE', 'النظري'],
         ['STATION QUESTION:', 'THEORY QUESTION:'],
-        ['ملاحظتي وربطتي الخاصة على هذه الشريحة:', 'ملاحظتي وربطتي الخاصة على هذا السؤال:'],
         ['المصحح التلقائي للكتاب', 'المصحح التلقائي للإجابة'],
         ['إخفاء اسم اللاب', 'إخفاء اسم المحاضرة'],
         ['إخفاء المادة واللاب', 'إخفاء المادة والمحاضرة'],
@@ -325,6 +1367,7 @@
         ['شرح المحطة المعروضة أمامك فوراً:', 'شرح السؤال المعروض أمامك فوراً:'],
         ['كيف أفرقها عن المتشابهات؟', 'كيف أفرقها عن المتشابهات؟'],
         ['Lab Title', 'Lecture Title'],
+        ['المحاضرات واللابات', 'المحاضرات'],
         ['اللابات', 'المحاضرات'],
         ['لابات', 'محاضرات'],
         ['المحطات', 'الأسئلة'],
@@ -348,23 +1391,7 @@
     function applyTheoryVisualAndTerminologyPass() {
         if (!IS_THEORY) return;
 
-        // 1. استبدال الخلفية المتموجة بخطوط مائلة حمراء/بيضاء مطابقة لهوية شعار النظري
-        const bgStage = document.getElementById('bg-Stage');
-        if (bgStage && bgStage.dataset.theoryArt !== '1') {
-            bgStage.dataset.theoryArt = '1';
-            bgStage.innerHTML = `
-                <svg class="bg-streaks-svg" xmlns="http://www.w3.org/2000/svg">
-                    <defs>
-                        <pattern id="theory-streaks" width="90" height="90" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
-                            <line x1="15" y1="0" x2="15" y2="55" stroke="#fb7185" stroke-width="4" stroke-linecap="round" opacity="0.45"/>
-                            <line x1="45" y1="25" x2="45" y2="85" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.28"/>
-                            <line x1="75" y1="5" x2="75" y2="65" stroke="#e11d38" stroke-width="5" stroke-linecap="round" opacity="0.5"/>
-                        </pattern>
-                    </defs>
-                    <rect width="100%" height="100%" fill="url(#theory-streaks)"/>
-                </svg>
-            `;
-        }
+        // 1. الحفاظ على المسرح المعماري الأوبسيدياني الفخم المطابق 100% للبوابة الرئيسية
 
         // 2. إجبار استخدام شعار النظري الأحمر logo-theory.png (مع fallback لـ logo.png)
         window.loadTransparentLogo = function() {
@@ -411,7 +1438,6 @@
             const ph = el.getAttribute('placeholder');
             if (ph) {
                 const nextPh = translateStringToTheory(ph)
-                    .replace('اكتب علامتك الخاصة لربط هذه العينة وتذكرها فوراً في الاختبار (تُحفظ تلقائياً في جهازك)...', 'اكتب ملاحظتك أو ربطك الخاص لهذا السؤال وتذكره فوراً في الاختبار (تُحفظ تلقائياً في جهازك)...')
                     .replace('اسأل المناضل أي سؤال عن هذه العينة...', 'اسأل المناضل أي سؤال عن هذا السؤال النظري...');
                 if (nextPh !== ph) el.setAttribute('placeholder', nextPh);
             }
@@ -493,133 +1519,37 @@
                 method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
             });
             document.getElementById('student-report-modal').classList.remove('open');
-            alert('✅ تم إرسال البلاغ بنجاح إلى صندوق البلاغات في لوحة الأدمن، شكراً لمساهمتك!');
+            med26Toast('✅ تم إرسال البلاغ بنجاح إلى صندوق البلاغات في لوحة الأدمن، شكراً لمساهمتك!');
         } catch (e) {
-            alert('⚠️ تعذر إرسال البلاغ، تأكد من اتصالك بالإنترنت.');
+            med26Toast('⚠️ تعذر إرسال البلاغ، تأكد من اتصالك بالإنترنت.');
         } finally {
             btn.disabled = false; btn.innerText = `إرسال البلاغ لفريق ${IS_THEORY ? 'التجميعات' : 'العملي'} 🚩`;
         }
     };
 
-    // ================= 4. الشاشة التحذيرية المحايدة + بوابة الاختيار (عملي ذهبي / نظري أحمر) =================
+    // ================= 4. فصل البوابة في index.html المستقلة + تذكّر الإقرار مدى الحياة (مرة واحدة فقط) =================
+    let _med26PortalInitialized = false;
     function setupNeutralDisclaimerAndPortal() {
-        if (document.body.dataset.defaultView !== 'home') return;
+        if (_med26PortalInitialized) return;
+        _med26PortalInitialized = true;
 
-        if (!document.getElementById('portal-choice-modal')) {
-            const portalDiv = document.createElement('div');
-            portalDiv.id = 'portal-choice-modal';
-            portalDiv.dir = 'rtl';
-            portalDiv.innerHTML = `
-                <div class="max-w-4xl w-full mx-auto space-y-6 text-center py-6">
-                    <div class="space-y-2">
-                        <h2 class="text-2xl sm:text-3xl font-black text-slate-900">اختر قسم التجميعات | MED26</h2>
-                        <p class="text-xs sm:text-sm font-bold text-slate-500">اختر المسار الذي ترغب بالتدرب عليه الآن</p>
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 px-2">
-                        <button type="button" onclick="enterPracticalPortal()" class="choice-practical-card rounded-3xl p-7 sm:p-9 text-center flex flex-col justify-between items-center space-y-5">
-                            <div class="space-y-3">
-                                <div class="w-20 h-20 mx-auto rounded-2xl bg-amber-500/15 border border-amber-400/50 flex items-center justify-center p-2 shadow-lg">
-                                    <img src="logo.png" onerror="this.outerHTML='<span class=text-3xl>🔬</span>'" class="w-full h-full object-contain">
-                                </div>
-                                <div class="inline-block px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-[#ebd2a4] text-xs font-extrabold">F2 OSPE • 2020 – 2025</div>
-                                <h3 class="text-2xl sm:text-3xl font-black text-[#ebd2a4]">تجميعات العملي</h3>
-                                <p class="text-xs sm:text-sm text-[#c4baa8] font-bold leading-relaxed">بنك محطات الـ OSPE التفاعلي، الأطلس البصري، محاكي الـ 18 محطة، وتحدي الـ 60 ثانية</p>
-                            </div>
-                            <span class="w-full bg-gradient-to-r from-[#e5c68e] to-[#b88f4d] text-[#181512] py-3.5 rounded-2xl text-sm sm:text-base font-black shadow-lg">دخول تجميعات العملي ⬅️</span>
-                        </button>
-
-                        <button type="button" onclick="enterTheoryPortal()" class="choice-theory-red-card rounded-3xl p-7 sm:p-9 text-center flex flex-col justify-between items-center space-y-5">
-                            <div class="space-y-3">
-                                <div class="w-20 h-20 mx-auto rounded-2xl bg-white/15 border border-white/40 flex items-center justify-center p-2 shadow-lg">
-                                    <img src="logo-theory.png" onerror="this.outerHTML='<span class=text-3xl>📖</span>'" class="w-full h-full object-contain">
-                                </div>
-                                <div class="inline-block px-3 py-1 rounded-full bg-white/15 border border-white/35 text-white text-xs font-extrabold">Theory Question Bank • MED26</div>
-                                <h3 class="text-2xl sm:text-3xl font-black text-white">تجميعات النظري</h3>
-                                <p class="text-xs sm:text-sm text-rose-100 font-bold leading-relaxed">بنك أسئلة المحاضرات النظرية، جدول ختم المحاضرات، محاكي الاختبارات، وتحدي الـ 60 ثانية</p>
-                            </div>
-                            <span class="w-full bg-white text-[#881320] py-3.5 rounded-2xl text-sm sm:text-base font-black shadow-lg">دخول تجميعات النظري ⬅️</span>
-                        </button>
-                    </div>
-                </div>
-            `;
-            document.body.appendChild(portalDiv);
+        // إخفاء أي نافذة تحذير قديمة لأن الإقرار أصبح مدمجاً مرة واحدة فقط في البوابة المستقلة index.html
+        const oldDisc = document.getElementById('disclaimer-modal');
+        if (oldDisc) { oldDisc.style.display = 'none'; oldDisc.innerHTML = ''; }
+        document.body.classList.remove('modal-open');
+        document.documentElement.classList.add('session-agreed');
+        sessionStorage.setItem('med26_session_agreed', '1');
+        if (localStorage.getItem('med26_pledge_agreed_forever') === '1') {
+            sessionStorage.setItem('med26_session_agreed', '1');
         }
 
-        const modal = document.getElementById('disclaimer-modal');
-        if (modal && modal.dataset.neutralBuilt !== '1') {
-            modal.dataset.neutralBuilt = '1';
-            const savedUser = (localStorage.getItem('med26_username') || '').trim();
-            const usernameFieldHtml = !savedUser ? `
-                <div class="max-w-md mx-auto space-y-1.5 text-right pt-1">
-                    <label class="block text-xs sm:text-sm font-extrabold text-slate-800">اسم المستخدم (اختياري):</label>
-                    <input type="text" id="initial-username-input" placeholder="اكتب اسمك أو لقبك هنا..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:border-slate-900 text-center">
-                    <p class="text-[11px] text-slate-500 text-center font-semibold">يُستخدم هذا الاسم لحفظ تقدمك وترتيبك داخل البوابة</p>
-                </div>
-            ` : '';
-
-            modal.innerHTML = `
-                <div class="neutral-disc-card max-w-2xl w-full rounded-3xl px-5 py-7 sm:px-10 sm:py-10 text-center space-y-5 mx-auto relative">
-                    <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-2xl text-slate-800">🛡️</div>
-                    <div class="inline-block px-3.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold">تنويه هام وإقرار استخدام داخلي</div>
-                    <div class="bg-slate-50 border border-slate-200 rounded-2xl px-5 py-6 sm:px-7 sm:py-7 text-base sm:text-xl font-bold text-slate-800 leading-[2.25]">
-                        <p>
-                            أُعِدَّت هذه المنصة التدريبية من قِبَل <span class="font-black text-slate-950 underline decoration-slate-400 underline-offset-4">طلاب دفعة 26</span> ومُخصَّصةٌ <span class="font-black text-slate-950">حصراً للاستخدام الداخلي</span>،
-                            <br class="hidden md:inline">
-                            و<span class="inline-block font-black text-red-700 bg-red-50 px-2.5 py-0.5 mx-1 my-1 rounded-lg border border-red-200 leading-normal">يُحظر تماماً نشرها أو تداولها</span> مع <span class="font-black text-red-700">الدفعات الأخرى أو أي جهات خارجية</span>.
-                        </p>
-                    </div>
-                    ${usernameFieldHtml}
-                    <div class="pt-1">
-                        <button type="button" onclick="acceptDisclaimer()" style="color:#ffffff !important;" class="w-full sm:w-80 bg-slate-900 hover:bg-slate-800 text-white py-3.5 rounded-2xl text-base sm:text-lg font-black shadow-lg transition cursor-pointer">موافق</button>
-                    </div>
-                    <a id="stealth-disc-link" href="admin.html" class="stealth-admin-link">🔒 Admin</a>
-                </div>
-            `;
+        // دعم الروابط المباشرة لتحدي 1v1 أو لمحطة محددة مباشرة
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('challenge') || params.get('station')) {
+            window.addEventListener('DOMContentLoaded', () => {
+                setTimeout(() => { if (typeof window.acceptDisclaimer === 'function') window.acceptDisclaimer(); }, 350);
+            });
         }
-
-        window.enterPracticalPortal = function() {
-            sessionStorage.setItem('med26_session_agreed', '1');
-            document.documentElement.classList.add('session-agreed');
-            if (IS_THEORY) { window.location.href = 'index.html'; return; }
-            document.getElementById('portal-choice-modal')?.classList.remove('open');
-            document.body.classList.remove('modal-open');
-        };
-
-        window.enterTheoryPortal = function() {
-            sessionStorage.setItem('med26_session_agreed', '1');
-            document.documentElement.classList.add('session-agreed');
-            if (!IS_THEORY) { window.location.href = 'theory.html'; return; }
-            document.getElementById('portal-choice-modal')?.classList.remove('open');
-            document.body.classList.remove('modal-open');
-        };
-
-        const prevAccept = window.acceptDisclaimer;
-        window.acceptDisclaimer = function() {
-            const inp = document.getElementById('initial-username-input');
-            if (inp && inp.value.trim()) {
-                localStorage.setItem('med26_username', inp.value.trim());
-                const topTxt = document.getElementById('top-username-text');
-                if (topTxt) topTxt.innerText = inp.value.trim();
-            } else if (!localStorage.getItem('med26_username')) {
-                const randName = 'Dr_MED26_' + Math.floor(100 + Math.random() * 899);
-                localStorage.setItem('med26_username', randName);
-                const topTxt = document.getElementById('top-username-text');
-                if (topTxt) topTxt.innerText = randName;
-            }
-            const params = new URLSearchParams(window.location.search);
-            if (params.get('challenge') || params.get('station') || IS_THEORY) {
-                sessionStorage.setItem('med26_session_agreed', '1');
-                document.documentElement.classList.add('session-agreed');
-                if (typeof prevAccept === 'function') prevAccept();
-                return;
-            }
-            const disc = document.getElementById('disclaimer-modal');
-            if (disc) disc.style.display = 'none';
-            sessionStorage.removeItem('med26_session_agreed');
-            document.documentElement.classList.remove('session-agreed');
-            document.body.classList.add('modal-open');
-            document.getElementById('portal-choice-modal')?.classList.add('open');
-        };
     }
 
     // ================= 5. مزامنة الـ Checklist (لابات للعملي / محاضرات للنظري) =================
@@ -750,21 +1680,31 @@
             customSubjectsEl.innerHTML = visibleSubjects.map(sub => {
                 const subName = sub.name;
                 const subColor = sub.color || accentColor;
+                const rgb = hexToRgbTuple(subColor);
                 const subLabs = labsArr.filter(l => l.subject.toLowerCase() === subName.toLowerCase());
 
                 return `
-                    <label class="flex flex-wrap items-center gap-2 cursor-pointer font-bold text-xs sm:text-sm bg-[var(--bg-card)] p-3 rounded-xl border border-[var(--border-color)]" style="border-top: 3px solid ${subColor};">
-                        <input type="checkbox" class="custom-sub-main-cb w-4 h-4" style="accent-color:${accentColor}" value="${subName.replace(/"/g, '&quot;')}" checked>
-                        <span class="font-black inline-flex items-center gap-1.5" style="color:${subColor}">${window.getMed26SubjectIconSvg(subName, 16)}<span>${subName}</span></span>
-                        <div class="sublabs-container-box w-full mt-2 pt-2 border-t border-slate-700/70 space-y-1 text-right" dir="rtl" onclick="event.stopPropagation()">
-                            <div class="text-[11px] font-black text-[var(--gold-bright)] mb-1 flex justify-between items-center">
-                                <span>${IS_THEORY ? '📖' : '🔬'} ${subGroupWord} ${subName} (${subLabs.length}):</span>
-                                <button type="button" onclick="event.preventDefault();event.stopPropagation();this.closest('.sublabs-container-box').querySelectorAll('.sublab-cb').forEach(c=>c.checked=true);if(typeof updateCustomCount==='function')updateCustomCount();" class="text-[10px] underline text-emerald-400">تحديد الكل</button>
+                    <label class="med26-custom-subcard flex flex-col gap-2 cursor-pointer" style="border-top: 2px solid ${subColor};">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <input type="checkbox" class="custom-sub-main-cb med26-cl-cb shrink-0" style="accent-color:${accentColor}" value="${subName.replace(/"/g, '&quot;')}" checked>
+                                <span class="w-7 h-7 rounded-lg inline-flex items-center justify-center shrink-0" style="background:rgba(${rgb},0.16); color:${subColor}; border:1px solid rgba(${rgb},0.38);">${window.getMed26SubjectIconSvg(subName, 15)}</span>
+                                <span class="font-black text-xs sm:text-sm truncate" style="color:${subColor}">${subName}</span>
+                            </div>
+                            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-black/40 border border-white/10 text-[var(--text-muted)] shrink-0">${subLabs.length} ${subGroupWord}</span>
+                        </div>
+                        <div class="sublabs-container-box w-full mt-1 pt-2 border-t border-white/10 space-y-1 text-right" dir="rtl" onclick="event.stopPropagation()">
+                            <div class="text-[10.5px] font-black text-[var(--gold-bright)] mb-1 flex justify-between items-center px-1">
+                                <span>${IS_THEORY ? '📖' : '🔬'} ${subGroupWord} ${subName}:</span>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="event.preventDefault();event.stopPropagation();this.closest('.sublabs-container-box').querySelectorAll('.sublab-cb').forEach(c=>c.checked=true);if(typeof updateCustomCount==='function')updateCustomCount();" class="text-[10px] text-emerald-400 hover:underline font-extrabold">الكل</button>
+                                    <button type="button" onclick="event.preventDefault();event.stopPropagation();this.closest('.sublabs-container-box').querySelectorAll('.sublab-cb').forEach(c=>c.checked=false);if(typeof updateCustomCount==='function')updateCustomCount();" class="text-[10px] text-rose-300 hover:underline font-extrabold">مسح</button>
+                                </div>
                             </div>
                             ${subLabs.map(lab => `
-                                <label onclick="event.stopPropagation()" class="flex items-center justify-between gap-2 text-[11px] text-slate-200 cursor-pointer hover:text-white py-0.5 px-1.5 rounded-lg hover:bg-black/25">
+                                <label onclick="event.stopPropagation()" class="med26-custom-lab-row text-[11px] text-[var(--text-main)]">
                                     <input type="checkbox" class="sublab-cb w-3.5 h-3.5 rounded shrink-0" style="accent-color:${accentColor}" data-subject="${subName.replace(/"/g, '&quot;')}" data-lab-title="${lab.title.replace(/"/g, '&quot;')}" value="${lab.id}" checked>
-                                    <span class="flex-1 font-semibold" dir="ltr" style="text-align:left">${lab.num}. ${lab.title}</span>
+                                    <span class="flex-1 font-bold truncate" dir="ltr" style="text-align:left">${String(lab.num).padStart(2, '0')}. ${lab.title}</span>
                                 </label>
                             `).join('')}
                         </div>
@@ -822,120 +1762,317 @@
     }
 
     // ================= 7. مزامنة شبكة المواد في الرئيسية + حالة النظري الفارغ + المراجعة السريعة =================
-    function syncHomeSubjectsGrid(visibleSubjects) {
-        const grid = document.querySelector('#view-home > .grid.grid-cols-1.md\\:grid-cols-2');
-        if (!grid || !Array.isArray(visibleSubjects)) return;
+    let selectedCompSubjectName = null;
+    let selectedCompCatFilter = 'all';
+    let selectedCompLecSearch = '';
+    let expandedCompLabKey = null;
+    let compHoverIntentTimer = null;
 
+    function matchQuestionToLab(q, labName) {
+        const qLabLow = String(q?.lab || '').trim().toLowerCase();
+        const labLow = String(labName || '').trim().toLowerCase();
+        if (!labLow) return false;
+        return qLabLow === labLow || qLabLow.includes(labLow) || (qLabLow.length > 3 && labLow.includes(qLabLow));
+    }
+
+    function updateCompIndicatorPos() {
+        const ind = document.getElementById('comp-editorial-indicator');
+        const activeRow = document.querySelector('#comp-subject-rows .comp-editorial-row.is-active');
+        if (!ind || !activeRow) return;
+        const accent = activeRow.dataset.accent || '#cfa96b';
+        ind.style.transform = `translate3d(0, ${activeRow.offsetTop}px, 0)`;
+        ind.style.height = `${activeRow.offsetHeight}px`;
+        ind.style.backgroundColor = accent;
+        ind.style.boxShadow = `0 0 22px ${accent}`;
+    }
+
+    window.setCompSubjectCatFilter = function(cat) {
+        selectedCompCatFilter = ['all', 'compilation', 'practice'].includes(cat) ? cat : 'all';
+        renderCompSubjectPreview(window.MED26_DYNAMIC_SUBJECTS || [], selectedCompSubjectName, false);
+    };
+
+    window.setCompLecSearchQuery = function(val) {
+        selectedCompLecSearch = String(val || '');
+        renderCompSubjectPreview(window.MED26_DYNAMIC_SUBJECTS || [], selectedCompSubjectName, false);
+    };
+
+    window.toggleCompLectureAccordion = function(labKey) {
+        expandedCompLabKey = (expandedCompLabKey === labKey) ? null : labKey;
+        document.querySelectorAll('#comp-lec-pathway .comp-lec-item').forEach(item => {
+            item.classList.toggle('is-open', item.dataset.labKey === expandedCompLabKey);
+        });
+    };
+
+    function renderCompSubjectPreview(visibleSubjects, subName, animatePanel = true) {
+        const panel = document.getElementById('comp-preview-panel');
+        if (!panel) return;
+        const sub = (visibleSubjects || []).find(s => s.name === subName) || (visibleSubjects || [])[0];
+        if (!sub) { panel.innerHTML = ''; return; }
+
+        selectedCompSubjectName = sub.name;
         const qArr = getQuestionsArray().filter(window.isQuestionVisibleInTrack);
         const labsArr = getLabsArray();
         const checklistData = typeof getChecklistData === 'function' ? getChecklistData() : {};
         const itemUnit = IS_THEORY ? 'سؤال' : 'محطة';
-        const subTagWord = IS_THEORY ? 'Lectures' : 'Labs';
+        const subTagWord = IS_THEORY ? 'محاضرات' : 'معامل';
+        const subColor = sub.color || '#cfa96b';
+        const rgb = hexToRgbTuple(subColor);
+        const visibleLabs = (sub.labs || []).filter(l => !l.hidden);
+        const subNameLow = sub.name.trim().toLowerCase();
+        const subQs = qArr.filter(q => String(q.subject || '').trim().toLowerCase() === subNameLow);
+        const subCompQs = subQs.filter(q => String(q.category || 'compilation').trim().toLowerCase() === 'compilation');
+        const subPracQs = subQs.filter(q => String(q.category || 'compilation').trim().toLowerCase() === 'practice');
+        const doneSub = subQs.filter(q => (typeof masteredIds !== 'undefined') && masteredIds.includes(q.id)).length;
+        const subPct = subQs.length ? Math.round((doneSub / subQs.length) * 100) : 0;
+        const safeSubAttr = sub.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const searchLow = selectedCompLecSearch.trim().toLowerCase();
+
+        // بناء قائمة المحاضرات/اللابات مع حساب التجميعات والتدريبات لكل محاضرة بدقة
+        const labEntries = visibleLabs.map((labObj, lIdx) => {
+            const labName = labObj.name;
+            const labQs = subQs.filter(q => matchQuestionToLab(q, labName));
+            const compQs = labQs.filter(q => String(q.category || 'compilation').trim().toLowerCase() === 'compilation');
+            const pracQs = labQs.filter(q => String(q.category || 'compilation').trim().toLowerCase() === 'practice');
+            const doneLab = labQs.filter(q => (typeof masteredIds !== 'undefined') && masteredIds.includes(q.id)).length;
+            const labPct = labQs.length ? Math.round((doneLab / labQs.length) * 100) : 0;
+            const clObj = labsArr.find(l => l.subject.trim().toLowerCase() === subNameLow && l.title.trim().toLowerCase() === labName.trim().toLowerCase());
+            const isCheckedInCl = !!(clObj && checklistData[clObj.id] && checklistData[clObj.id].study1);
+            const isDone = (labQs.length > 0 && labPct === 100) || isCheckedInCl;
+            return {
+                idx: lIdx,
+                numStr: String(lIdx + 1).padStart(2, '0'),
+                key: `${sub.name}::${labName}`,
+                name: labName,
+                allCount: labQs.length,
+                compCount: compQs.length,
+                pracCount: pracQs.length,
+                doneLab,
+                labPct,
+                isDone
+            };
+        });
+
+        const filteredEntries = labEntries.filter(en => {
+            if (searchLow && !en.name.toLowerCase().includes(searchLow)) return false;
+            if (selectedCompCatFilter === 'compilation' && en.compCount === 0 && subCompQs.length > 0) return false;
+            if (selectedCompCatFilter === 'practice' && en.pracCount === 0 && subPracQs.length > 0) return false;
+            return true;
+        });
+
+        if (!expandedCompLabKey || !filteredEntries.some(e => e.key === expandedCompLabKey)) {
+            expandedCompLabKey = filteredEntries.length ? filteredEntries[0].key : null;
+        }
+
+        const lecturesPathwayHtml = filteredEntries.length
+            ? filteredEntries.map((en, i) => {
+                const safeLab = en.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                const safeKey = en.key.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                const isOpen = en.key === expandedCompLabKey;
+                return `
+                    <div data-lab-key="${en.key.replace(/"/g, '&quot;')}"
+                        class="comp-lec-item ${isOpen ? 'is-open' : ''} ${en.isDone ? 'is-done' : ''}"
+                        style="--lec-i:${Math.min(i, 12)}; --lec-accent:${subColor};">
+                        <span class="comp-lec-node">${en.isDone ? '✓' : en.numStr}</span>
+                        <button type="button" onclick="window.toggleCompLectureAccordion('${safeKey}')" class="comp-lec-head">
+                            <div class="min-w-0 flex-1 space-y-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-xs sm:text-sm font-black text-[var(--text-main)] truncate" dir="auto">${en.name}</span>
+                                    <span class="text-[10px] font-black shrink-0" style="color:${en.isDone ? '#34d399' : subColor}">${en.doneLab}/${en.allCount} ${itemUnit}</span>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold text-[var(--text-muted)]">
+                                    <span class="px-2 py-0.5 rounded-full bg-black/35 border border-[#cfa96b]/30 text-[#ebd2a4]">📌 تجميعات: ${en.compCount}</span>
+                                    <span class="px-2 py-0.5 rounded-full bg-black/35 border border-sky-400/25 text-sky-200">🧪 تدريبات: ${en.pracCount}</span>
+                                    ${en.isDone ? `<span class="text-emerald-400 font-extrabold">• ✓ مكتمل</span>` : ''}
+                                </div>
+                                <div class="w-full h-1 bg-black/35 rounded-full overflow-hidden mt-1">
+                                    <div class="h-full transition-all duration-500" style="width:${en.labPct}%; background:${en.isDone ? '#10b981' : subColor};"></div>
+                                </div>
+                            </div>
+                            <span class="comp-lec-chevron">▾</span>
+                        </button>
+                        <div class="comp-lec-drawer">
+                            <div class="comp-lec-drawer-inner">
+                                <div class="px-3.5 pb-3 pt-1 border-t border-white/10 grid grid-cols-3 gap-2">
+                                    <button type="button" onclick="startTraining({subject:'${safeSubAttr}', lab:'${safeLab}', category:'all'})" class="comp-lec-action-btn is-primary">
+                                        <span>▶ الكل (${en.allCount})</span>
+                                    </button>
+                                    <button type="button" onclick="startTraining({subject:'${safeSubAttr}', lab:'${safeLab}', category:'compilation'})" class="comp-lec-action-btn is-comp">
+                                        <span>📌 التجميعات (${en.compCount})</span>
+                                    </button>
+                                    <button type="button" onclick="startTraining({subject:'${safeSubAttr}', lab:'${safeLab}', category:'practice'})" class="comp-lec-action-btn is-prac">
+                                        <span>🧪 التدريبات (${en.pracCount})</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('')
+            : `<div class="text-xs text-[var(--text-muted)] font-bold py-8 text-center bg-black/25 rounded-2xl border border-dashed border-white/10">لا توجد ${subTagWord} مطابقة لهذا الفلتر حالياً</div>`;
+
+        if (animatePanel) {
+            panel.classList.remove('comp-panel-animate');
+            void panel.offsetWidth;
+            panel.classList.add('comp-panel-animate');
+        }
+
+        panel.innerHTML = `
+            <!-- رأس المادة الفخم (ثابت في الأعلى) -->
+            <div class="shrink-0 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3.5">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0" style="background:rgba(${rgb},0.16); color:${subColor}; border:1px solid rgba(${rgb},0.42);">
+                        ${window.getMed26SubjectIconSvg(sub.name, 22)}
+                    </span>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h3 class="text-base sm:text-xl font-black text-white truncate">${sub.name}</h3>
+                            <span class="med26-luxury-badge !py-0.5 !px-2.5 !text-[10px]">${visibleLabs.length} ${subTagWord}</span>
+                        </div>
+                        <p class="text-[11px] text-[var(--text-muted)] font-semibold">${subQs.length} ${itemUnit} • ${subCompQs.length} تجميعات • ${subPracQs.length} تدريبات</p>
+                    </div>
+                </div>
+                <span class="text-xs sm:text-sm font-black px-3 py-1 rounded-full bg-black/45 border border-[#cfa96b]/35" style="color:${subColor}">${subPct}%</span>
+            </div>
+
+            <!-- شريط تقدّم المادة (ثابت) -->
+            <div class="shrink-0 w-full h-1.5 bg-black/45 rounded-full overflow-hidden">
+                <div class="h-full transition-all duration-500" style="width:${subPct}%; background:linear-gradient(90deg, ${subColor}, var(--gold-primary));"></div>
+            </div>
+
+            <!-- شريط الفلترة والبحث الموحّد (ثابت دائماً حتى لا يتغير ارتفاع اللوحة أبداً) -->
+            <div class="shrink-0 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" onclick="window.setCompSubjectCatFilter('all')" class="comp-filter-tab ${selectedCompCatFilter === 'all' ? 'is-active' : ''}">الكل (${visibleLabs.length})</button>
+                    <button type="button" onclick="window.setCompSubjectCatFilter('compilation')" class="comp-filter-tab ${selectedCompCatFilter === 'compilation' ? 'is-active' : ''}">📌 التجميعات (${subCompQs.length})</button>
+                    <button type="button" onclick="window.setCompSubjectCatFilter('practice')" class="comp-filter-tab ${selectedCompCatFilter === 'practice' ? 'is-active' : ''}">🧪 التدريبات (${subPracQs.length})</button>
+                </div>
+                <input type="text" value="${selectedCompLecSearch.replace(/"/g, '&quot;')}" oninput="window.setCompLecSearchQuery(this.value)" placeholder="🔍 ابحث في ${subTagWord}..." class="w-full sm:w-48 bg-black/40 border border-white/10 rounded-full px-3 py-1 text-[11px] font-bold text-white placeholder:text-[#9e9484] focus:outline-none focus:border-[#ebd2a4]/60">
+            </div>
+
+            <!-- قائمة المحاضرات/اللابات داخل مساحة ثابتة قابلة للتمرير بنعومة -->
+            <div id="comp-lec-pathway" class="comp-lec-pathway space-y-2.5">
+                <div class="comp-lec-rail"></div>
+                ${lecturesPathwayHtml}
+            </div>
+
+            <!-- أزرار البدء الشامل للمادة كاملة (مثبتة أسفل اللوحة دائماً) -->
+            <div class="mt-auto shrink-0 pt-3 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button type="button" onclick="startTraining({subject:'${safeSubAttr}', category:'all'})" class="gold-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black text-center">▶ كل المادة (${subQs.length})</button>
+                <button type="button" onclick="startTraining({subject:'${safeSubAttr}', category:'compilation'})" class="med26-slim-pill !rounded-xl py-2.5 px-3 text-xs sm:text-sm font-extrabold text-center">📌 كل التجميعات (${subCompQs.length})</button>
+                <button type="button" onclick="startTraining({subject:'${safeSubAttr}', category:'practice'})" class="med26-slim-pill !rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold text-center">🧪 كل التدريبات (${subPracQs.length})</button>
+            </div>
+        `;
+    }
+
+    window.hoverCompSubjectRow = function(subName) {
+        if (selectedCompSubjectName === subName) return;
+        clearTimeout(compHoverIntentTimer);
+        compHoverIntentTimer = setTimeout(() => {
+            window.selectCompSubjectRow(subName);
+        }, 75);
+    };
+
+    window.selectCompSubjectRow = function(subName) {
+        clearTimeout(compHoverIntentTimer);
+        const changed = selectedCompSubjectName !== subName;
+        if (changed) {
+            selectedCompLecSearch = '';
+            expandedCompLabKey = null;
+        }
+        selectedCompSubjectName = subName;
+        const rows = document.querySelectorAll('#comp-subject-rows .comp-editorial-row');
+        rows.forEach(r => {
+            r.classList.toggle('is-active', r.dataset.subName === subName);
+        });
+        updateCompIndicatorPos();
+        renderCompSubjectPreview(window.MED26_DYNAMIC_SUBJECTS || [], subName, changed);
+    };
+
+    function syncHomeSubjectsGrid(visibleSubjects) {
+        const fallbackGrid = document.getElementById('comp-empty-fallback');
+        const rowsWrap = document.getElementById('comp-subject-rows');
+        const stageEl = document.getElementById('comp-editorial-stage');
+        const counterEl = document.getElementById('comp-subjects-counter');
+        if (!Array.isArray(visibleSubjects)) return;
+
+        const qArr = getQuestionsArray().filter(window.isQuestionVisibleInTrack);
+        const itemUnit = IS_THEORY ? 'سؤال' : 'محطة';
+        const subTagWord = IS_THEORY ? 'محاضرات' : 'معامل';
+
+        if (counterEl) counterEl.innerText = `${visibleSubjects.length} مواد`;
 
         if (visibleSubjects.length === 0) {
-            grid.innerHTML = `
-                <div class="md:col-span-2 app-card rounded-3xl p-8 sm:p-12 text-center space-y-4 border-2 border-dashed border-[var(--gold-primary)]">
-                    <img data-logo alt="MED26" class="h-16 sm:h-20 mx-auto object-contain">
-                    <div class="inline-block px-3.5 py-1 rounded-full bg-rose-500/20 border border-rose-400/50 text-rose-200 text-xs font-extrabold">
-                        ${IS_THEORY ? '📖 قسم تجميعات النظري • MED26' : '🔬 قسم تجميعات العملي • MED26'}
+            if (stageEl) stageEl.classList.add('hidden');
+            if (fallbackGrid) {
+                fallbackGrid.classList.remove('hidden');
+                fallbackGrid.classList.add('grid');
+                fallbackGrid.innerHTML = `
+                    <div class="md:col-span-2 med26-obsidian-card rounded-3xl p-8 sm:p-12 text-center space-y-4">
+                        <img data-logo alt="MED26" class="h-16 sm:h-20 mx-auto object-contain">
+                        <div class="med26-luxury-badge mx-auto">
+                            <span>✦</span><span>${IS_THEORY ? 'قسم تجميعات النظري • MED26' : 'قسم تجميعات العملي • MED26'}</span>
+                        </div>
+                        <h3 class="text-xl sm:text-2xl font-black text-white">${IS_THEORY ? 'تمت أرشفة أسئلة الميد — القسم جاهز لأسئلة الفاينل ✨' : 'لم يتم إضافة مواد بعد في هذا القسم'}</h3>
+                        <p class="text-xs sm:text-sm text-[var(--text-muted)] max-w-xl mx-auto font-bold leading-relaxed">
+                            ${IS_THEORY ? 'سيتم رفع تجميعات وأسئلة الفاينل الجديدة هنا قريباً بإذن الله، وبمجرد نشرها ستظهر تلقائياً!' : 'يعمل فريق العملي حالياً على إضافة المواد والمعامل والأسئلة، وبمجرد نشرها ستظهر هنا تلقائياً!'}
+                        </p>
                     </div>
-                    <h3 class="text-xl sm:text-2xl font-black text-white">لم يتم إضافة مواد بعد في هذا القسم</h3>
-                    <p class="text-xs sm:text-sm text-[var(--text-muted)] max-w-xl mx-auto font-bold leading-relaxed">
-                        يعمل ${IS_THEORY ? 'فريق التجميعات (Theory Team)' : 'فريق العملي'} حالياً على إضافة المواد والمحاضرات والأسئلة من لوحة التحكم، وبمجرد نشرها ستظهر هنا تلقائياً!
-                    </p>
-                </div>
-            `;
+                `;
+            }
             if (typeof loadTransparentLogo === 'function') loadTransparentLogo();
             return;
         }
 
-        grid.innerHTML = visibleSubjects.map((sub, sIdx) => {
-            const subName = sub.name || 'SUBJECT';
-            const subColor = sub.color || (IS_THEORY ? '#e11d38' : '#10b981');
-            const rgb = hexToRgbTuple(subColor);
-            const visibleLabs = (sub.labs || []).filter(l => !l.hidden);
-            const numStr = String(sIdx + 1).padStart(2, '0');
+        if (stageEl) stageEl.classList.remove('hidden');
+        if (fallbackGrid) { fallbackGrid.classList.add('hidden'); fallbackGrid.classList.remove('grid'); }
 
-            const subNameLow = subName.trim().toLowerCase();
-            const subQs = qArr.filter(q => String(q.subject || '').trim().toLowerCase() === subNameLow);
-            const doneSub = subQs.filter(q => (typeof masteredIds !== 'undefined') && masteredIds.includes(q.id)).length;
-            const subPct = subQs.length ? Math.round((doneSub / subQs.length) * 100) : 0;
+        if (!selectedCompSubjectName || !visibleSubjects.some(s => s.name === selectedCompSubjectName)) {
+            selectedCompSubjectName = visibleSubjects[0].name;
+        }
 
-            const labsHtml = visibleLabs.map((labObj, lIdx) => {
-                const labName = labObj.name;
-                const labNameLow = labName.trim().toLowerCase();
-                const labQs = subQs.filter(q => {
-                    const qLabLow = String(q.lab || '').trim().toLowerCase();
-                    return qLabLow === labNameLow || (labNameLow && qLabLow.includes(labNameLow));
-                });
-                const doneLab = labQs.filter(q => (typeof masteredIds !== 'undefined') && masteredIds.includes(q.id)).length;
-                const labPct = labQs.length ? Math.round((doneLab / labQs.length) * 100) : 0;
-                const spanCls = (visibleLabs.length === 1 || (visibleLabs.length % 2 === 1 && lIdx === visibleLabs.length - 1)) ? 'sm:col-span-2' : '';
+        if (rowsWrap) {
+            rowsWrap.innerHTML = visibleSubjects.map((sub, idx) => {
+                const subColor = sub.color || '#cfa96b';
+                const visibleLabs = (sub.labs || []).filter(l => !l.hidden);
+                const subQs = qArr.filter(q => String(q.subject || '').trim().toLowerCase() === sub.name.trim().toLowerCase());
+                const compCnt = subQs.filter(q => String(q.category || 'compilation').trim().toLowerCase() === 'compilation').length;
+                const pracCnt = subQs.filter(q => String(q.category || 'compilation').trim().toLowerCase() === 'practice').length;
+                const doneSub = subQs.filter(q => (typeof masteredIds !== 'undefined') && masteredIds.includes(q.id)).length;
+                const isAct = sub.name === selectedCompSubjectName;
+                const safeSub = sub.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                const numStr = String(idx + 1).padStart(2, '0');
 
-                const clObj = labsArr.find(l => l.subject.trim().toLowerCase() === subNameLow && l.title.trim().toLowerCase() === labNameLow);
-                const isCheckedInCl = clObj && checklistData[clObj.id] && checklistData[clObj.id].study1;
-
-                let inlineStyle = '';
-                let countLabel = `${labQs.length} ${itemUnit}`;
-                if ((labQs.length > 0 && labPct === 100) || isCheckedInCl) {
-                    inlineStyle = `background: linear-gradient(135deg, rgba(${rgb}, 0.36) 0%, rgba(${rgb}, 0.2) 100%); border-color: ${subColor}; color: #ffffff;`;
-                    countLabel = `✅ ${doneLab}/${labQs.length}`;
-                } else if (doneLab > 0) {
-                    inlineStyle = `background: linear-gradient(to left, rgba(${rgb}, 0.28) ${labPct}%, var(--bg-secondary) ${labPct}%); border-color: rgba(${rgb}, 0.65);`;
-                    countLabel = `${doneLab}/${labQs.length} (${labPct}%)`;
-                }
-
-                const safeSub = subName.replace(/'/g, "\\'");
-                const safeLab = labName.replace(/'/g, "\\'");
                 return `
-                    <button onclick="startTraining({subject:'${safeSub}', lab:'${safeLab}'})" style="${inlineStyle}" class="pill-btn py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-bold text-right flex justify-between items-center ${spanCls}">
-                        <span>${lIdx + 1}. ${labName}</span>
-                        <span class="text-[11px] opacity-85 shrink-0 mr-2">${countLabel}</span>
+                    <button type="button" data-sub-name="${sub.name.replace(/"/g, '&quot;')}" data-accent="${subColor}"
+                        onmouseenter="window.hoverCompSubjectRow('${safeSub}')"
+                        onclick="window.selectCompSubjectRow('${safeSub}')"
+                        class="comp-editorial-row ${isAct ? 'is-active' : ''}"
+                        style="--row-accent:${subColor}; --row-i:${idx};">
+                        <div class="flex items-start gap-3.5 min-w-0 flex-1">
+                            <span class="comp-row-num pt-1.5">${numStr}</span>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-2.5 flex-wrap">
+                                    <span class="comp-row-title">${sub.name}</span>
+                                    <span class="comp-row-pill">${visibleLabs.length} ${subTagWord}</span>
+                                </div>
+                                <div class="text-[11.5px] text-[var(--text-muted)] font-bold mt-1 flex flex-wrap items-center gap-2">
+                                    <span>${doneSub}/${subQs.length} ${itemUnit}</span>
+                                    <span class="opacity-40">•</span>
+                                    <span>تجميعات ${compCnt}</span>
+                                    <span class="opacity-40">•</span>
+                                    <span>تدريبات ${pracCnt}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <span class="comp-row-arrow">⬅</span>
                     </button>
                 `;
             }).join('');
 
-            const safeSubAttr = subName.replace(/'/g, "\\'");
-            return `
-                <div class="app-card rounded-3xl p-5 sm:p-7 flex flex-col justify-between" style="border-top: 4px solid ${subColor}; background-image: radial-gradient(circle at 15% 15%, rgba(${rgb}, 0.14), transparent 56%);">
-                    <img data-logo alt="" class="card-watermark">
-                    <div class="z-10">
-                        <div class="flex justify-between items-center pb-3">
-                            <div class="flex items-center gap-3">
-                                <span class="w-11 h-11 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center text-xl sm:text-2xl font-black shrink-0" style="background: rgba(${rgb}, 0.18); color: ${subColor}; border: 1px solid rgba(${rgb}, 0.45);">${numStr}</span>
-                                <div>
-                                    <div class="flex items-center gap-2 flex-wrap">
-                                        <h3 class="text-lg sm:text-2xl font-black tracking-wide inline-flex items-center gap-2"><span style="color:${subColor}">${window.getMed26SubjectIconSvg(subName, 22)}</span><span>${subName}</span></h3>
-                                        <span class="text-[10px] px-2 py-0.5 rounded-full font-extrabold" style="background: rgba(${rgb}, 0.18); color: ${subColor}; border: 1px solid rgba(${rgb}, 0.45);">${visibleLabs.length} ${subTagWord}</span>
-                                    </div>
-                                    <p class="text-xs text-[var(--text-muted)]">${subQs.length} ${itemUnit} في البنك</p>
-                                </div>
-                            </div>
-                            <img data-logo alt="MED26" class="h-8 sm:h-10 opacity-90">
-                        </div>
+            requestAnimationFrame(() => updateCompIndicatorPos());
+        }
 
-                        <div class="bg-[var(--bg-secondary)] rounded-xl p-2.5 border border-[var(--border-color)] mb-3">
-                            <div class="flex justify-between text-[11px] font-bold mb-1">
-                                <span class="text-[var(--gold-bright)]">نسبة الإنجاز:</span>
-                                <span>أتقنت ${doneSub} من ${subQs.length} ${itemUnit} (${subPct}%)</span>
-                            </div>
-                            <div class="w-full h-2 bg-black/40 rounded-full overflow-hidden">
-                                <div class="h-full transition-all duration-500" style="width: ${subPct}%; background: ${subColor};"></div>
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 ${visibleLabs.length > 1 ? 'sm:grid-cols-2' : ''} gap-2">${labsHtml}</div>
-                    </div>
-
-                    <div class="mt-5 pt-3.5 border-t border-[var(--border-color)] grid grid-cols-1 sm:grid-cols-3 gap-2 z-10">
-                        <button onclick="startTraining({subject:'${safeSubAttr}', category:'all'})" class="gold-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm text-center">1- بدء تدريب ${subName} بالكامل</button>
-                        <button onclick="startTraining({subject:'${safeSubAttr}', category:'compilation'})" class="pill-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-center">2- التجميعات فقط</button>
-                        <button onclick="startTraining({subject:'${safeSubAttr}', category:'practice'})" class="pill-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-center">3- التدريبات فقط</button>
-                    </div>
-                </div>
-            `;
-        }).join('');
-
+        renderCompSubjectPreview(visibleSubjects, selectedCompSubjectName, false);
         if (typeof loadTransparentLogo === 'function') loadTransparentLogo();
     }
 
@@ -1210,6 +2347,7 @@
         const qArr = getQuestionsArray();
         list.forEach(st => {
             if (!st || !st.id) return;
+            if ((st.track || 'practical') === 'theory' && st.era !== THEORY_ACTIVE_ERA) return;
             if (window.MED26_DELETED_IDS.has(Number(st.id))) return;
             const idx = qArr.findIndex(q => q.id === st.id);
             if (idx !== -1) qArr[idx] = st;
@@ -1338,7 +2476,13 @@
             }
             if (tCfg.heroTitle && tCfg.heroTitle.trim()) {
                 const h2 = heroCard.querySelector('h2');
-                if (h2) { h2.dataset.customSiteText = '1'; h2.innerText = tCfg.heroTitle.trim(); }
+                if (h2) {
+                    h2.dataset.customSiteText = '1';
+                    const safeTitle = tCfg.heroTitle.trim()
+                        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                        .replace(/MED26/gi, '<span class="med26-gold-foil-text whitespace-nowrap">MED26</span>');
+                    h2.innerHTML = safeTitle;
+                }
             }
             if (tCfg.heroDesc && tCfg.heroDesc.trim()) {
                 const descP = heroCard.querySelector('p');
@@ -1350,8 +2494,9 @@
     function applyAllSyncedUI(rawSubjectsList) {
         const normalized = normalizeSubjectsList(rawSubjectsList);
         if (normalized.length > 0) {
-            window.MED26_ALL_SUBJECTS = normalized;
-            window.MED26_DYNAMIC_SUBJECTS = normalized.filter(s => (s.track || 'practical') === CURRENT_TRACK && !s.hidden);
+            const activeNormalized = normalized.filter(s => (s.track || 'practical') !== 'theory' || s.era === THEORY_ACTIVE_ERA);
+            window.MED26_ALL_SUBJECTS = activeNormalized;
+            window.MED26_DYNAMIC_SUBJECTS = activeNormalized.filter(s => (s.track || 'practical') === CURRENT_TRACK && !s.hidden);
         } else {
             window.MED26_DYNAMIC_SUBJECTS = [];
         }
@@ -1518,7 +2663,7 @@
             try { mergeDynamicStationsInPlace(JSON.parse(localStorage.getItem('med26_dynamic_stations') || '[]')); } catch (e) {}
             const trackQs = getQuestionsArray().filter(window.isQuestionVisibleInTrack);
             if (!trackQs.length) {
-                alert(IS_THEORY ? '📖 لا توجد أسئلة نظري منشورة بعد — سيضيفها فريق التجميعات قريباً!' : 'لا توجد محطات مطابقة حالياً.');
+                med26Toast(IS_THEORY ? '📖 لا توجد أسئلة نظري منشورة بعد — سيضيفها فريق التجميعات قريباً!' : 'لا توجد محطات مطابقة حالياً.');
                 return;
             }
             if (opts.category === 'practice' || opts.category === 'compilation') {
@@ -1529,7 +2674,7 @@
                     const qCat = String(q.category || 'compilation').trim().toLowerCase();
                     if (qCat !== wantCat) return false;
                     if (subLow && String(q.subject || '').trim().toLowerCase() !== subLow) return false;
-                    if (labLow && !String(q.lab || '').trim().toLowerCase().includes(labLow)) return false;
+                    if (labLow && !matchQuestionToLab(q, opts.lab)) return false;
                     if (opts.year && String(q.year || '') !== String(opts.year)) return false;
                     if (opts.highYield && !q.highYield) return false;
                     return true;
@@ -1549,9 +2694,10 @@
                     const unit = IS_THEORY ? 'سؤال' : 'محطة';
                     const titleEl = document.getElementById('trainer-title');
                     if (titleEl) {
+                        const scopeLbl = opts.lab ? `${opts.subject || ''} • ${opts.lab}` : (opts.subject || 'شاملة');
                         titleEl.innerText = wantCat === 'practice'
-                            ? `🧪 تدريبات ${opts.subject || 'شاملة'} (${matches.length} ${unit})`
-                            : `📌 تجميعات ${opts.subject || 'شاملة'} فقط (${matches.length} ${unit})`;
+                            ? `🧪 تدريبات ${scopeLbl} (${matches.length} ${unit})`
+                            : `📌 تجميعات ${scopeLbl} (${matches.length} ${unit})`;
                     }
                     switchView('trainer');
                     if (typeof updateVsLiveBanner === 'function') updateVsLiveBanner();
@@ -1572,7 +2718,7 @@
                     return;
                 }
 
-                alert(IS_THEORY ? 'لا توجد تجميعات نظري مطابقة لهذا الخيار حالياً.' : 'لا توجد تجميعات مطابقة لهذا الخيار حالياً.');
+                med26Toast(IS_THEORY ? 'لا توجد تجميعات نظري مطابقة لهذا الخيار حالياً.' : 'لا توجد تجميعات مطابقة لهذا الخيار حالياً.');
                 return;
             }
             if (typeof origStartTrain === 'function') {
@@ -1581,7 +2727,7 @@
                     const filtered = currentList.filter(q => window.isQuestionVisibleInTrack(q) && (!opts.category || opts.category === 'all' || String(q.category || 'compilation').trim().toLowerCase() === String(opts.category).trim().toLowerCase()));
                     if (!filtered.length) {
                         switchView('home');
-                        alert(IS_THEORY ? 'لا توجد أسئلة نظري مطابقة لهذا الخيار حالياً.' : 'لا توجد محطات مطابقة لهذا الخيار حالياً.');
+                        med26Toast(IS_THEORY ? 'لا توجد أسئلة نظري مطابقة لهذا الخيار حالياً.' : 'لا توجد محطات مطابقة لهذا الخيار حالياً.');
                         return;
                     }
                     if (filtered.length !== currentList.length) {
@@ -1597,7 +2743,7 @@
             window.startExamSimulator = function(customList = null, customTitle = null, vsOpts = null) {
              try { mergeDynamicStationsInPlace(JSON.parse(localStorage.getItem('med26_dynamic_stations') || '[]')); } catch (e) {}
              const pool = customList || getQuestionsArray().filter(window.isQuestionVisibleInTrack).sort(() => Math.random() - 0.5).slice(0, 18);
-             if (!pool.length) { alert('لا توجد أسئلة منشورة في هذا القسم لبدء المحاكي بعد!'); return; }
+             if (!pool.length) { med26Toast('لا توجد أسئلة منشورة في هذا القسم لبدء المحاكي بعد!'); return; }
              const title = customTitle || (IS_THEORY ? `⏱️ محاكي الاختبار النظري (${pool.length} سؤال • من 20 درجة)` : null);
              const r = origSim.apply(this, [pool, title, vsOpts]);
                 if (IS_THEORY) setTimeout(applyTheoryVisualAndTerminologyPass, 40);
@@ -1611,7 +2757,7 @@
             window.startBlitzMode = function() {
                 try { mergeDynamicStationsInPlace(JSON.parse(localStorage.getItem('med26_dynamic_stations') || '[]')); } catch (e) {}
                 const visibleMcqs = getQuestionsArray().filter(q => q.type === 'mcq' && window.isQuestionVisibleInTrack(q)).sort(() => Math.random() - 0.5).slice(0, 25);
-                if (!visibleMcqs.length) { alert('لا توجد أسئلة اختيارات (MCQ) في هذا القسم بعد لبدء تحدي الـ 60 ثانية!'); return; }
+                if (!visibleMcqs.length) { med26Toast('لا توجد أسئلة اختيارات (MCQ) في هذا القسم بعد لبدء تحدي الـ 60 ثانية!'); return; }
                 const r = origBlitz.apply(this);
                 currentList = visibleMcqs; currentIndex = 0; renderQuestion();
                 if (IS_THEORY) setTimeout(applyTheoryVisualAndTerminologyPass, 40);
@@ -1665,25 +2811,26 @@
             footerEl.appendChild(a2);
         }
 
-        // زر سريع للتبديل بين العملي والنظري في الهيدر
-        const headerRow = document.querySelector('#main-header > div');
-        if (headerRow && !document.getElementById('switch-portal-track-btn')) {
-            const swBtn = document.createElement('a');
-            swBtn.id = 'switch-portal-track-btn';
-            swBtn.href = IS_THEORY ? 'index.html' : 'theory.html';
-            swBtn.onclick = () => sessionStorage.setItem('med26_session_agreed', '1');
-            swBtn.className = 'pill-btn px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5';
-            swBtn.innerHTML = IS_THEORY ? '<span>🔬</span><span>قسم العملي</span>' : '<span>📖</span><span>قسم النظري</span>';
-            headerRow.insertBefore(swBtn, headerRow.children[1]);
+        // زر سريع مصغّر وحيد للتنقل: العودة إلى البوابة الرئيسية المستقلة (index.html)
+        const actionsGroup = document.getElementById('header-actions-group') || document.querySelector('#main-header-inner');
+        document.getElementById('switch-portal-track-btn')?.remove();
+        if (actionsGroup && !document.getElementById('back-main-portal-btn')) {
+            const portalBtn = document.createElement('a');
+            portalBtn.id = 'back-main-portal-btn';
+            portalBtn.href = 'index.html';
+            portalBtn.className = 'med26-slim-pill flex items-center gap-1';
+            portalBtn.title = 'العودة إلى البوابة الرئيسية';
+            portalBtn.innerHTML = '<span>🏛️</span><span class="hidden sm:inline">البوابة</span>';
+            actionsGroup.insertBefore(portalBtn, actionsGroup.firstChild);
         }
 
         if (sessionStorage.getItem('med26_admin_unlocked') === '1') {
-            if (headerRow && !document.getElementById('admin-top-access-btn')) {
+            if (actionsGroup && !document.getElementById('admin-top-access-btn')) {
                 const topBtn = document.createElement('a');
                 topBtn.id = 'admin-top-access-btn'; topBtn.href = 'admin.html';
-                topBtn.className = 'gold-btn px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 shadow-lg';
-                topBtn.innerHTML = '<span>⚡</span><span>لوحة الـ Admin</span>';
-                headerRow.insertBefore(topBtn, headerRow.children[1]);
+                topBtn.className = 'gold-btn px-2.5 py-1 rounded-full text-[11px] font-black flex items-center gap-1 shadow';
+                topBtn.innerHTML = '<span>⚡</span><span class="hidden sm:inline">Admin</span>';
+                actionsGroup.insertBefore(topBtn, actionsGroup.firstChild);
             }
         }
     }
@@ -1702,6 +2849,7 @@
         }
     }, true);
 
+    window.addEventListener('resize', () => { updateCompIndicatorPos(); }, { passive: true });
     injectSharedStyles();
     setupNeutralDisclaimerAndPortal();
     setupStudentReportUI();
@@ -1709,6 +2857,99 @@
     hookTheorySpecialFeatures();
     setupAlMunadilAiHooks();
     hookCoreTrainingFunctions();
+
+
+    // ================= 11. مزامنة لوحة المتصدرين الموحّدة (العملي + النظري + أنكي — بدون bestTime أو wins) =================
+    function getUnifiedScoreboardKey(userName) {
+        const cachedKey = (localStorage.getItem('med26_score_fb_key') || '').trim();
+        if (cachedKey) return cachedKey;
+        const tok = typeof getMyDeviceToken === 'function' ? getMyDeviceToken() : (localStorage.getItem('med26_device_token') || '0000');
+        const safeName = String(userName || 'student').replace(/[.#$\[\]\/\s]+/g, '_').slice(0, 32);
+        return `${safeName}_${tok}`;
+    }
+
+    function installCleanScoreboardSync() {
+        window.syncLiveScoreboard = async function(pushMyScore = false, forceFetch = false) {
+            try {
+                const rawUser = (localStorage.getItem('med26_username') || '').trim();
+                const hasRealUser = !!(rawUser && rawUser !== 'طالب MED26');
+                let allObj = null;
+
+                if (forceFetch || pushMyScore || !Array.isArray(window.globalLivePlayers) || !window.globalLivePlayers.length) {
+                    const res = await fetch(`${FB_URL}/scores.json?t=${Date.now()}`, { cache: 'no-store' });
+                    if (res.ok) {
+                        allObj = (await res.json()) || {};
+                        const playersList = Object.entries(allObj)
+                            .filter(([k, v]) => !k.startsWith('_') && v && typeof v === 'object' && v.name)
+                            .map(([k, v]) => ({
+                                _key: k,
+                                name: String(v.name),
+                                solved: Number(v.solved) || 0,
+                                bestStreak: Number(v.bestStreak) || 0
+                            }));
+                        window.globalLivePlayers = playersList;
+                        if (typeof globalLivePlayers !== 'undefined') globalLivePlayers = playersList;
+                        localStorage.setItem('med26_scoreboard_cache_v1', JSON.stringify(playersList));
+                        localStorage.setItem('med26_scoreboard_cache_ts', String(Date.now()));
+                    }
+                }
+
+                if (pushMyScore && hasRealUser) {
+                    let mySolved = typeof getTotalSolvedCount === 'function'
+                        ? getTotalSolvedCount()
+                        : parseInt(localStorage.getItem('med26_total_solved_count') || '0', 10);
+                    let myBestStreak = Math.max(
+                        parseInt(localStorage.getItem('med26_best_streak') || '0', 10),
+                        parseInt(localStorage.getItem('med26_mq_best_streak') || '0', 10),
+                        parseInt(localStorage.getItem('med26_isl2_best_streak') || '0', 10),
+                        typeof currentStreak !== 'undefined' ? (Number(currentStreak) || 0) : 0
+                    );
+
+                    // البحث عن سجل الطالب الحالي في الداتابيس حتى لا يتكرر اسمه ولا ينقص رصيده السابق
+                    let fbKey = '';
+                    const lowName = rawUser.toLowerCase();
+                    if (allObj && typeof allObj === 'object') {
+                        const matchEntry = Object.entries(allObj).find(([k, v]) => !k.startsWith('_') && v && String(v.name || '').trim().toLowerCase() === lowName);
+                        if (matchEntry) {
+                            fbKey = matchEntry[0];
+                            mySolved = Math.max(mySolved, Number(matchEntry[1].solved) || 0);
+                            myBestStreak = Math.max(myBestStreak, Number(matchEntry[1].bestStreak) || 0);
+                        }
+                    }
+                    if (!fbKey) fbKey = getUnifiedScoreboardKey(rawUser);
+                    localStorage.setItem('med26_score_fb_key', fbKey);
+                    localStorage.setItem('med26_total_solved_count', String(mySolved));
+                    localStorage.setItem('med26_best_streak', String(myBestStreak));
+
+                    if (mySolved > 0 || myBestStreak > 0) {
+                        // حفظ نظيف بدون bestTime وبدون wins (يحذفها تلقائياً من سجل الطالب في Firebase)
+                        const cleanPayload = {
+                            name: rawUser,
+                            solved: mySolved,
+                            bestStreak: myBestStreak,
+                            updatedAt: Date.now()
+                        };
+                        await fetch(`${FB_URL}/scores/${encodeURIComponent(fbKey)}.json`, {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(cleanPayload)
+                        });
+
+                        // تحديث الكاش المحلي فوراً
+                        const list = Array.isArray(window.globalLivePlayers) ? [...window.globalLivePlayers] : [];
+                        const idx = list.findIndex(p => p._key === fbKey || String(p.name || '').trim().toLowerCase() === lowName);
+                        if (idx !== -1) list[idx] = { _key: fbKey, ...cleanPayload };
+                        else list.push({ _key: fbKey, ...cleanPayload });
+                        window.globalLivePlayers = list;
+                        if (typeof globalLivePlayers !== 'undefined') globalLivePlayers = list;
+                        localStorage.setItem('med26_scoreboard_cache_v1', JSON.stringify(list));
+                        localStorage.setItem('med26_scoreboard_cache_ts', String(Date.now()));
+                    }
+                }
+            } catch (e) {}
+        };
+    }
+    installCleanScoreboardSync();
 
    function applyLesterCrestCredits() {
         const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -1734,6 +2975,7 @@
         setupAdminAndTrackSwitchLinks();
         syncEverythingFromCloud();
         if (IS_THEORY) applyTheoryVisualAndTerminologyPass();
+        installCleanScoreboardSync();
         applyLesterCrestCredits();
     });
     setTimeout(() => {

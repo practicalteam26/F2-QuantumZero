@@ -1,117 +1,329 @@
-/* ================= الهوية البصرية الحمراء لفريق تجميعات النظري (MED26 Theory) ================= */
-body[data-track="theory"] {
-    --bg-main: #160709 !important;
-    --bg-secondary: #240b10 !important;
-    --bg-card: #2c0e14 !important;
-    --text-main: #fff5f6 !important;
-    --text-muted: #e5b8be !important;
-    --gold-bright: #ffffff !important;
-    --gold-primary: #dc2638 !important;
-    --border-color: rgba(239, 68, 68, 0.38) !important;
-    --watermark-opacity: 0.06 !important;
-    background-color: #160709 !important;
+/* ================= الهوية القرمزية الياقوتية المتكاملة 100% لصفحة النظري (بدون أي تداخل مع الذهبي) ================= */
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) {
+    --bg-main: #0a0406 !important;
+    --bg-secondary: #16080b !important;
+    --bg-card: rgba(24, 10, 14, 0.74) !important;
+    --text-main: #fff5f7 !important;
+    --text-muted: #d4b4bc !important;
+    --gold-bright: #ffe4e6 !important;
+    --gold-primary: #f43f5e !important;
+    --border-color: rgba(251, 113, 133, 0.28) !important;
+    --card-spot: rgba(244, 63, 94, 0.16) !important;
+    --watermark-opacity: 0.045 !important;
+
+    /* ألوان الأمواج الحريرية المتحركة في النظري (قرمزي ياقوتي فخم وواضح) */
+    --silk-a-1: #fb7185 !important;
+    --silk-a-op1: 0.44 !important;
+    --silk-a-2: #e11d38 !important;
+    --silk-a-op2: 0.30 !important;
+    --silk-a-3: #5c0a17 !important;
+    --silk-a-op3: 0.03 !important;
+    --silk-stroke-a-edge: #be123c !important;
+    --silk-stroke-a-mid: #fda4af !important;
+    --silk-stroke-a-op: 0.66 !important;
+
+    --silk-b-1: #f43f5e !important;
+    --silk-b-op1: 0.36 !important;
+    --silk-b-2: #9f1239 !important;
+    --silk-b-op2: 0.26 !important;
+    --silk-b-3: #2a060c !important;
+    --silk-b-op3: 0.02 !important;
+    --silk-stroke-b-edge: #9f1239 !important;
+    --silk-stroke-b-mid: #fecdd3 !important;
+    --silk-stroke-b-op: 0.52 !important;
+
+    background-color: #0a0406 !important;
     background-image:
-        radial-gradient(circle at 12% 10%, rgba(185, 28, 40, 0.34) 0%, transparent 50%),
-        radial-gradient(circle at 88% 85%, rgba(136, 19, 32, 0.30) 0%, transparent 55%) !important;
+        radial-gradient(ellipse at 50% -6%, rgba(225, 29, 56, 0.30) 0%, transparent 54%),
+        radial-gradient(ellipse at 82% 86%, rgba(159, 18, 57, 0.24) 0%, transparent 58%),
+        radial-gradient(ellipse at 50% 0%, #2e0811 0%, #0e0507 55%, #070304 100%) !important;
     background-attachment: fixed !important;
 }
 
-body[data-track="theory"].light-mode {
-    --bg-main: #fff5f6 !important;
-    --bg-secondary: #fde8eb !important;
-    --bg-card: #ffffff !important;
-    --text-main: #2a0a0f !important;
-    --text-muted: #7f2d38 !important;
-    --gold-bright: #991b1b !important;
-    --gold-primary: #c81e2b !important;
-    --border-color: rgba(200, 30, 43, 0.32) !important;
-    background-color: #fff5f6 !important;
-    background-image:
-        radial-gradient(circle at 12% 10%, rgba(225, 29, 72, 0.08) 0%, transparent 50%),
-        radial-gradient(circle at 88% 85%, rgba(185, 28, 40, 0.06) 0%, transparent 55%) !important;
+/* توحيد كامل عناصر الخلفية المتحركة باللون القرمزي الملكي */
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) #bg-Stage.med26-site-stage .med26-portal-gridlines {
+    background-image: linear-gradient(to right, rgba(251, 113, 133, 0.09) 1px, transparent 1px) !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) #bg-Stage.med26-site-stage .med26-beam-line {
+    background: linear-gradient(180deg, transparent 0%, rgba(253, 164, 175, 0.85) 55%, transparent 100%) !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) #bg-Stage.med26-site-stage .med26-orb-gold {
+    background: radial-gradient(circle, rgba(244, 63, 94, 0.42) 0%, rgba(190, 18, 60, 0.20) 46%, transparent 72%) !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) #bg-Stage.med26-site-stage .med26-orb-crimson {
+    background: radial-gradient(circle, rgba(225, 29, 56, 0.44) 0%, rgba(136, 19, 55, 0.22) 48%, transparent 74%) !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) #bg-Stage.med26-site-stage .med26-gold-mote {
+    background: radial-gradient(circle, rgba(255, 228, 230, 0.96) 0%, rgba(244, 63, 94, 0.42) 45%, transparent 72%) !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) #bg-Stage.med26-site-stage::after {
+    background-image: radial-gradient(rgba(253, 164, 175, 0.78) 0.55px, transparent 0.55px) !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) #med26-site-cursor-glow {
+    background: radial-gradient(circle, rgba(244, 63, 94, 0.14) 0%, rgba(190, 18, 60, 0.048) 38%, transparent 70%) !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) #med26-scroll-progress {
+    background: linear-gradient(90deg, #9f1239 0%, #fb7185 55%, #fff1f2 100%) !important;
+    box-shadow: 0 0 12px rgba(251, 113, 133, 0.88) !important;
 }
 
-body[data-track="theory"] .app-card {
-    background-color: #260c11 !important;
-    border-color: rgba(225, 29, 72, 0.38) !important;
-    box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.55) !important;
+/* ================= تنسيق كامل القوائم والأزرار والشارات والبطاقات بالتناغم القرمزي-الوردي اللؤلؤي ================= */
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) #main-header.med26-luxury-header {
+    background: rgba(14, 5, 8, 0.68) !important;
+    border-bottom-color: rgba(251, 113, 133, 0.24) !important;
 }
-body[data-track="theory"].light-mode .app-card {
-    background-color: #ffffff !important;
-    border-color: rgba(200, 30, 43, 0.28) !important;
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) #main-header h1 {
+    color: #ffe4e6 !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .med26-site-topstrip {
+    background: linear-gradient(90deg, #0d0407 0%, #280912 50%, #0d0407 100%) !important;
+    color: #fecdd3 !important;
+    border-bottom-color: rgba(251, 113, 133, 0.26) !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .med26-site-topstrip::after {
+    background: linear-gradient(90deg, rgba(225, 29, 72, 0.28) 0%, rgba(253, 164, 175, 0.86) 50%, rgba(225, 29, 72, 0.28) 100%) !important;
 }
 
-body[data-track="theory"] .gold-btn {
-    background: linear-gradient(135deg, #e11d38 0%, #991b1b 100%) !important;
+/* روابط القائمة العلوية وأزرار القوائم المصقولة */
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .med26-nav-link {
+    color: #d6b6be !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .med26-nav-link:hover {
+    color: #fff5f7 !important;
+    background: rgba(244, 63, 94, 0.10) !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .med26-nav-link.active,
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .med26-mob-tab.active {
+    color: #ffe4e6 !important;
+    background: rgba(244, 63, 94, 0.20) !important;
+    border-color: rgba(251, 113, 133, 0.48) !important;
+    box-shadow: 0 6px 18px -8px rgba(244, 63, 94, 0.55) !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .med26-nav-count {
+    background: rgba(244, 63, 94, 0.22) !important;
+    color: #ffe4e6 !important;
+    border-color: rgba(251, 113, 133, 0.40) !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .med26-slim-pill {
+    background: rgba(255, 228, 230, 0.045) !important;
+    border-color: rgba(251, 113, 133, 0.34) !important;
+    color: #ffe4e6 !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .med26-slim-pill:hover {
+    background: rgba(244, 63, 94, 0.22) !important;
+    border-color: #fda4af !important;
+    box-shadow: 0 8px 20px -8px rgba(244, 63, 94, 0.48) !important;
+}
+
+/* الشارات والشعار والعنوان المعدني (بدلاً من الذهبي) */
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .med26-luxury-badge {
+    background: linear-gradient(135deg, rgba(244, 63, 94, 0.20) 0%, rgba(190, 18, 60, 0.07) 100%) !important;
+    border-color: rgba(251, 113, 133, 0.48) !important;
+    color: #ffe4e6 !important;
+    box-shadow: 0 4px 18px -6px rgba(244, 63, 94, 0.36), inset 0 1px 0 rgba(255, 228, 230, 0.18) !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .med26-hero-logo-box {
+    background: radial-gradient(circle at 30% 20%, rgba(251, 113, 133, 0.26) 0%, rgba(24, 9, 13, 0.94) 72%) !important;
+    border-color: rgba(251, 113, 133, 0.54) !important;
+    box-shadow: 0 16px 40px -10px rgba(225, 29, 56, 0.45), 0 0 0 4px rgba(244, 63, 94, 0.10), inset 0 1px 1px rgba(255, 228, 230, 0.24) !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) {
+    --foil-c1: #be123c;
+    --foil-c2: #fb7185;
+    --foil-hi: #fff1f2;
+}
+
+/* البطاقات الرئيسية ولوحة المحاضرات بتأثير زجاجي قرمزي فاخر */
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .med26-obsidian-card,
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .comp-preview-frame {
+    background:
+        radial-gradient(540px circle at var(--mx, 50%) var(--my, 0%), rgba(244, 63, 94, 0.16), transparent 60%),
+        linear-gradient(155deg, rgba(28, 11, 16, 0.72) 0%, rgba(12, 4, 7, 0.86) 100%) !important;
+    border-color: rgba(251, 113, 133, 0.30) !important;
+    box-shadow:
+        0 30px 70px -22px rgba(0, 0, 0, 0.90),
+        0 0 0 1px rgba(255, 228, 230, 0.04) inset,
+        inset 0 1px 0 rgba(254, 205, 211, 0.20) !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .med26-obsidian-card:hover {
+    border-color: rgba(253, 164, 175, 0.50) !important;
+    box-shadow:
+        0 34px 76px -22px rgba(0, 0, 0, 0.92),
+        0 0 46px -14px rgba(225, 29, 56, 0.42),
+        inset 0 1px 0 rgba(255, 228, 230, 0.28) !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .med26-obsidian-card::before,
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .comp-preview-frame::before {
+    background: linear-gradient(90deg, transparent, rgba(253, 164, 175, 0.86), transparent) !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .med26-obsidian-card::after {
+    background: linear-gradient(105deg, transparent 18%, rgba(255, 228, 230, 0.06) 50%, transparent 82%) !important;
+}
+
+/* قائمة المواد والمحاضرات والفلاتر وأزرار الإجراءات بالتناغم القرمزي الكامل */
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .comp-section-kicker {
+    color: #fda4af !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .comp-editorial-row:hover,
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .comp-editorial-row.is-active {
+    background: linear-gradient(270deg, rgba(244, 63, 94, 0.16) 0%, rgba(255, 228, 230, 0.03) 68%, rgba(255, 255, 255, 0.01) 100%) !important;
+    border-color: rgba(251, 113, 133, 0.34) !important;
+    box-shadow: 0 14px 34px -18px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 228, 230, 0.12) !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .comp-filter-tab:hover {
+    border-color: rgba(251, 113, 133, 0.45) !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .comp-filter-tab.is-active {
+    background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%) !important;
     color: #ffffff !important;
-    box-shadow: 0 6px 18px rgba(225, 29, 72, 0.35) !important;
+    box-shadow: 0 6px 18px -6px rgba(244, 63, 94, 0.65) !important;
 }
-body[data-track="theory"] .gold-btn:hover,
-body[data-track="theory"] .gold-btn:active {
-    background: linear-gradient(135deg, #f43f5e 0%, #b91c1c 100%) !important;
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .comp-lec-rail {
+    background: linear-gradient(180deg, rgba(251, 113, 133, 0.58) 0%, rgba(225, 29, 56, 0.16) 100%) !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .comp-lec-item:hover,
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .comp-lec-item.is-open {
+    border-color: rgba(251, 113, 133, 0.46) !important;
+    background: linear-gradient(270deg, rgba(244, 63, 94, 0.11) 0%, rgba(255, 255, 255, 0.02) 75%) !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .comp-lec-node {
+    background: rgba(20, 6, 10, 0.92);
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .comp-lec-item.is-open .comp-lec-chevron {
+    color: #fda4af !important;
+    border-color: rgba(251, 113, 133, 0.50) !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .comp-lec-action-btn:hover {
+    border-color: rgba(251, 113, 133, 0.58) !important;
+    background: rgba(244, 63, 94, 0.16) !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .comp-lec-action-btn.is-primary {
+    background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%) !important;
     color: #ffffff !important;
+    box-shadow: 0 8px 20px -6px rgba(244, 63, 94, 0.55) !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .comp-lec-action-btn.is-comp {
+    border-color: rgba(251, 113, 133, 0.42) !important;
+    color: #fecdd3 !important;
 }
 
-body[data-track="theory"] .pill-btn {
-    background-color: var(--bg-secondary) !important;
-    border-color: rgba(225, 29, 72, 0.36) !important;
-    color: var(--text-main) !important;
+/* إزالة أي لون ذهبي متبقٍ من كلاسات Tailwind المباشرة داخل صفحة النظري */
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) [class*="text-[#ebd2a4]"],
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) [class*="text-[#cfa96b]"] {
+    color: #ffe4e6 !important;
 }
-body[data-track="theory"] .pill-btn:hover,
-body[data-track="theory"] .pill-btn.active {
-    background: linear-gradient(135deg, #e11d38 0%, #991b1b 100%) !important;
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) [class*="border-[#cfa96b]"] {
+    border-color: rgba(251, 113, 133, 0.42) !important;
+}
+
+/* الأزرار الأساسية في النظري: قرمزي ياقوتي فخم بدلاً من الذهبي */
+body[data-track="theory"]:not(.amoled-mode) .gold-btn {
+    background: linear-gradient(135deg, #f43f5e 0%, #be123c 58%, #9f1239 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 12px 28px -8px rgba(225, 29, 56, 0.58), inset 0 1px 0 rgba(255, 228, 230, 0.28) !important;
+}
+body[data-track="theory"]:not(.amoled-mode) .gold-btn *,
+body[data-track="theory"].light-mode .gold-btn,
+body[data-track="theory"].light-mode .gold-btn * {
+    color: #ffffff !important;
+}
+body[data-track="theory"]:not(.amoled-mode) .gold-btn:hover,
+body[data-track="theory"]:not(.amoled-mode) .gold-btn:active {
+    background: linear-gradient(135deg, #fb7185 0%, #e11d48 58%, #be123c 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 14px 32px -6px rgba(244, 63, 94, 0.68) !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) #ai-floating-btn {
+    box-shadow: 0 14px 32px -8px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(251, 113, 133, 0.48) !important;
+}
+
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .app-card {
+    background: linear-gradient(155deg, rgba(26, 10, 14, 0.78) 0%, rgba(11, 4, 7, 0.88) 100%) !important;
+    border-color: rgba(251, 113, 133, 0.28) !important;
+    box-shadow: 0 22px 50px -22px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(254, 205, 211, 0.16) !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .pill-btn {
+    background-color: rgba(255, 228, 230, 0.045) !important;
+    border-color: rgba(251, 113, 133, 0.30) !important;
+    color: #fff5f7 !important;
+}
+body[data-track="theory"]:not(.amoled-mode) .pill-btn:hover,
+body[data-track="theory"]:not(.amoled-mode) .pill-btn.active {
+    background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%) !important;
     color: #ffffff !important;
     border-color: transparent !important;
 }
-
-body[data-track="theory"] .kw-highlight {
-    background: rgba(225, 29, 72, 0.24) !important;
+body[data-track="theory"]:not(.amoled-mode) .pill-btn:hover *,
+body[data-track="theory"]:not(.amoled-mode) .pill-btn.active * {
     color: #ffffff !important;
-    border-color: rgba(244, 63, 94, 0.55) !important;
+}
+
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .kw-highlight {
+    background: rgba(244, 63, 94, 0.22) !important;
+    color: #ffe4e6 !important;
+    border-color: rgba(251, 113, 133, 0.46) !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .gamemode-card {
+    background: linear-gradient(145deg, rgba(28, 11, 15, 0.90) 0%, rgba(12, 5, 7, 0.96) 100%) !important;
+    border-color: rgba(251, 113, 133, 0.30) !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) #luxury-score-card {
+    background: linear-gradient(145deg, #3a0b14 0%, #110507 55%, #2d0910 100%) !important;
+    border-color: #fb7185 !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) #report-score-20 { color: #ffe4e6 !important; }
+body[data-track="theory"].med26-zen-mode { background-color: #070304 !important; }
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) footer {
+    background-color: #0d0407 !important;
+    border-top-color: rgba(251, 113, 133, 0.22) !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .footer-marquee-wrap {
+    background: linear-gradient(90deg, #0a0406 0%, #260912 50%, #0a0406 100%) !important;
+    border-color: rgba(251, 113, 133, 0.26) !important;
+}
+
+/* الوضع الفاتح لصفحة النظري مُنسّق بالكامل في الطبقة النهائية من core.css */
+body[data-track="theory"].light-mode .app-card {
+    background-color: #ffffff !important;
+    border-color: rgba(190, 18, 60, 0.24) !important;
 }
 body[data-track="theory"].light-mode .kw-highlight {
-    background: rgba(225, 29, 72, 0.12) !important;
+    background: rgba(190, 18, 60, 0.14) !important;
     color: #9f1239 !important;
 }
 
-body[data-track="theory"] .gamemode-card {
-    background: linear-gradient(145deg, #321017 0%, #1d080c 100%) !important;
-    border-color: rgba(225, 29, 72, 0.42) !important;
+/* شريط الذكر الهادئ والـ Checklist والتدريب المخصص بالتناغم القرمزي الياقوتي */
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .med26-footer-ribbon {
+    background: linear-gradient(135deg, rgba(28, 10, 15, 0.74) 0%, rgba(12, 4, 7, 0.86) 100%) !important;
+    border-color: rgba(251, 113, 133, 0.28) !important;
+    box-shadow: 0 14px 34px -18px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(254, 205, 211, 0.16) !important;
 }
-body[data-track="theory"].light-mode .gamemode-card {
-    background: linear-gradient(145deg, #ffffff 0%, #fff1f2 100%) !important;
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .med26-footer-ribbon::before {
+    background: linear-gradient(90deg, transparent, rgba(253, 164, 175, 0.82), transparent) !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .med26-cl-row:hover {
+    background: rgba(244, 63, 94, 0.09) !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .med26-custom-chip:has(input:checked) {
+    border-color: #fb7185 !important;
+    background: rgba(244, 63, 94, 0.18) !important;
+    color: #ffe4e6 !important;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .med26-custom-select option {
+    background: #16080b;
+    color: #fff5f7;
+}
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .med26-cl-cb,
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) input[type="checkbox"],
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) input[type="radio"] {
+    accent-color: #f43f5e !important;
 }
 
-body[data-track="theory"] .fog-top-spotlight { background: radial-gradient(ellipse at 50% 0%, rgba(225, 29, 72, 0.30) 0%, rgba(153, 27, 27, 0.14) 48%, transparent 76%) !important; }
-body[data-track="theory"] .fog-cloud-right { background: radial-gradient(ellipse at center, rgba(185, 28, 40, 0.22) 0%, transparent 72%) !important; }
-body[data-track="theory"] .fog-cloud-left { background: radial-gradient(ellipse at center, rgba(159, 18, 57, 0.20) 0%, transparent 74%) !important; }
-body[data-track="theory"] .fog-bottom-glow { background: radial-gradient(ellipse at 50% 100%, rgba(225, 29, 72, 0.24) 0%, transparent 76%) !important; }
-
-body[data-track="theory"] .footer-marquee-wrap {
-    background: linear-gradient(90deg, #1b080b 0%, #450f18 50%, #1b080b 100%) !important;
-    border-color: rgba(225, 29, 72, 0.45) !important;
+/* تحسين موجة الوميض والأزرار المبسطة في النظري */
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .med26-obsidian-card::after {
+    background: linear-gradient(105deg, transparent 16%, rgba(255, 228, 230, 0.12) 50%, transparent 84%) !important;
 }
-body[data-track="theory"].light-mode .footer-marquee-wrap {
-    background: linear-gradient(90deg, #ffe4e6 0%, #fecdd3 50%, #ffe4e6 100%) !important;
-}
-
-body[data-track="theory"] .ai-msg-bubble { background: rgba(225, 29, 72, 0.14) !important; border-color: rgba(244, 63, 94, 0.45) !important; }
-body[data-track="theory"] #luxury-score-card { background: linear-gradient(145deg, #4c0d16 0%, #1e070b 55%, #3d0b14 100%) !important; border-color: #f43f5e !important; }
-body[data-track="theory"] #report-score-20 { color: #ffffff !important; }
-body[data-track="theory"].med26-zen-mode { background-color: #0e0406 !important; }
-
-/* النصوص البيضاء في الوضع الداكن للنظري */
-body[data-track="theory"]:not(.light-mode) .text-amber-200,
-body[data-track="theory"]:not(.light-mode) .text-amber-300,
-body[data-track="theory"]:not(.light-mode) .text-amber-400,
-body[data-track="theory"]:not(.light-mode) .text-orange-300,
-body[data-track="theory"]:not(.light-mode) .text-orange-400,
-body[data-track="theory"]:not(.light-mode) [class*="text-[var(--gold-bright)]"],
-body[data-track="theory"]:not(.light-mode) [class*="text-[#ebd2a4]"] {
-    color: #ffffff !important;
-}
-body[data-track="theory"]:not(.light-mode) .st-nav-box.nav-current {
-    border-color: #ffffff !important;
-    color: #ffffff !important;
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35) !important;
+body[data-track="theory"]:not(.light-mode):not(.amoled-mode) #header-actions-group .med26-slim-pill {
+    background: rgba(255, 228, 230, 0.035) !important;
+    border-color: rgba(251, 113, 133, 0.26) !important;
 }

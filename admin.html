@@ -393,6 +393,9 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
             </button>
             <button onclick="switchAdminSection('settings')" id="tab-btn-settings" class="cyan-pill px-4 py-2.5 rounded-xl text-xs sm:text-sm">📢 5. الإعلانات ونصوص الموقع</button>
             <button onclick="switchAdminSection('security')" id="tab-btn-security" class="cyan-pill px-4 py-2.5 rounded-xl text-xs sm:text-sm text-amber-300 border-amber-500/40">🛡️ 6. الأمان وحسابات الأدمن</button>
+            <button onclick="switchAdminSection('feedback')" id="tab-btn-feedback" class="cyan-pill px-4 py-2.5 rounded-xl text-xs sm:text-sm text-emerald-300 border-emerald-500/40">
+                📊 7. تقييمات الميد <span id="feedback-count-badge" class="hidden mr-1 px-1.5 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black">0</span>
+            </button>
         </div>
 
         <!-- ================= القسم 1: الرافع الذكي + الاستيراد الجماعي + قارئ PDF ================= -->
@@ -576,6 +579,7 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
                         <option value="compilation">📌 التجميعات فقط</option>
                     </select>
                     <button type="button" onclick="openDuplicateDetectorModal()" class="cyan-pill px-4 py-2.5 rounded-xl text-xs text-amber-300 border-amber-500/40 shrink-0">🔍 كاشف الأسئلة المكررة</button>
+                    <button type="button" id="wipe-theory-track-btn" onclick="wipeAllTheoryQuestionsAndSubjects()" class="hidden bg-rose-600/25 hover:bg-rose-600/40 border border-rose-400/60 text-rose-200 px-4 py-2.5 rounded-xl text-xs font-black shrink-0">🧹 حذف جميع أسئلة ومواد النظري (نهاية الميد)</button>
                 </div>
                 <div id="qbank-list" class="space-y-2.5 max-h-[70vh] overflow-y-auto pr-1"></div>
             </div>
@@ -592,6 +596,57 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
                     <button type="button" onclick="loadErrorReportsInbox()" class="cyan-pill px-4 py-2 rounded-xl text-xs text-sky-300">🔄 تحديث البلاغات</button>
                 </div>
                 <div id="reports-inbox-list" class="space-y-3 max-h-[68vh] overflow-y-auto custom-scroll"></div>
+            </div>
+        </section>
+
+        <!-- ================= القسم 7: نتائج استبيان تقييم المنصة بعد اختبار الميد ================= -->
+        <section id="sec-feedback" class="hidden space-y-4">
+            <div class="admin-card p-5 sm:p-6 space-y-5 border-2 border-emerald-500/40">
+                <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-700 pb-3.5">
+                    <div>
+                        <h2 class="text-base sm:text-xl font-black text-emerald-300">📊 تقييمات الطلاب والطالبات لأداء الموقع (بعد اختبار الميد)</h2>
+                        <p class="text-xs text-slate-300 font-bold mt-0.5">إحصائيات فورية + جميع الاقتراحات والتعديلات الواردة من صفحة <code class="text-amber-300">feedback.html</code></p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="copyMidtermFeedbackInvite()" class="emerald-btn px-4 py-2 rounded-xl text-xs shadow">📋 نسخ رسالة ورابط الاستبيان للتلقرام</button>
+                        <button type="button" onclick="exportMidtermFeedbackCsv()" class="cyan-pill px-3.5 py-2 rounded-xl text-xs text-amber-300">📥 تصدير Excel (CSV)</button>
+                        <button type="button" onclick="loadMidtermFeedbackInbox()" class="cyan-pill px-3.5 py-2 rounded-xl text-xs text-sky-300">🔄 تحديث</button>
+                    </div>
+                </div>
+
+                <!-- بطاقات الإحصائيات السريعة -->
+                <div id="fb-analytics-summary" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+                <!-- متوسط تقييم الأقسام + أكثر الميزات تصويتاً -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-4 space-y-2.5">
+                        <h3 class="text-xs sm:text-sm font-black text-sky-300">⭐ متوسط تقييم الأقسام والأداء (من 5):</h3>
+                        <div id="fb-detailed-averages" class="space-y-2 text-xs"></div>
+                    </div>
+                    <div class="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-4 space-y-2.5">
+                        <h3 class="text-xs sm:text-sm font-black text-amber-300">🔥 أكثر الميزات فائدة للدفعة في الميد:</h3>
+                        <div id="fb-top-features" class="space-y-2 text-xs"></div>
+                    </div>
+                </div>
+
+                <!-- فلاتر البحث -->
+                <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="fb-filter-section" onchange="renderMidtermFeedbackList()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white">
+                            <option value="all">الكل (الطلاب والطالبات)</option>
+                            <option value="شطر الطلاب">👨‍⚕️ شطر الطلاب فقط</option>
+                            <option value="شطر الطالبات">👩‍⚕️ شطر الطالبات فقط</option>
+                        </select>
+                        <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-amber-200 cursor-pointer">
+                            <input type="checkbox" id="fb-filter-has-text" onchange="renderMidtermFeedbackList()" class="w-3.5 h-3.5">
+                            <span>💡 بها اقتراحات أو مشاكل فقط</span>
+                        </label>
+                    </div>
+                    <input type="text" id="fb-search-input" oninput="renderMidtermFeedbackList()" placeholder="🔍 ابحث في الاقتراحات أو الأسماء..." class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs font-bold text-white w-full sm:w-72">
+                </div>
+
+                <!-- قائمة الردود -->
+                <div id="fb-responses-list" class="space-y-3 max-h-[68vh] overflow-y-auto custom-scroll"></div>
             </div>
         </section>
 
@@ -847,9 +902,12 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
                 <div id="sec-editors-list" class="space-y-2.5 max-h-80 overflow-y-auto custom-scroll"></div>
             </div>
 <div class="admin-card p-5 space-y-3 border border-emerald-500/40">
-                <div class="flex justify-between items-center">
+                <div class="flex flex-wrap justify-between items-center gap-2">
                     <h3 class="font-black text-sm text-sky-300">🏆 إدارة أسماء لوحة المتصدرين</h3>
-                    <button type="button" onclick="loadScoreboardAdminList()" class="cyan-pill px-3 py-1 rounded-lg text-xs">🔄 تحديث</button>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" id="purge-sb-legacy-btn" onclick="purgeLegacyScoreboardFields()" class="cyan-pill px-3 py-1 rounded-lg text-xs text-amber-300 border-amber-500/40">🧹 حذف حقول (أسرع 10 والفوز) من الداتابيس</button>
+                        <button type="button" onclick="loadScoreboardAdminList()" class="cyan-pill px-3 py-1 rounded-lg text-xs">🔄 تحديث</button>
+                    </div>
                 </div>
                 <div id="admin-sb-list" class="space-y-2 max-h-60 overflow-y-auto custom-scroll"></div>
             </div>
@@ -1520,7 +1578,8 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
             if (b1) b1.innerText = lbl;
             if (b2) b2.innerText = lbl;
             const siteLink = document.getElementById('header-student-site-link');
-            if (siteLink) siteLink.href = isPrac ? 'index.html' : 'theory.html';
+            if (siteLink) siteLink.href = isPrac ? 'practical.html' : 'theory.html';
+            document.getElementById('wipe-theory-track-btn')?.classList.toggle('hidden', isPrac);
 
             refreshAllSubjectDropdowns();
             renderSubjectsManager();
@@ -1701,6 +1760,7 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
                 name: String(s.name || '').trim(),
                 color: s.color || '#10b981',
                 track: s.track || 'practical',
+                era: s.era || '',
                 hidden: !!s.hidden,
                 labs: (Array.isArray(s.labs) ? s.labs : []).map(l => typeof l === 'string' ? { name: l.trim(), hidden: false } : { name: String(l?.name || '').trim(), hidden: !!l?.hidden }).filter(l => l.name)
             };
@@ -1806,6 +1866,7 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
                 name: cleanName,
                 color: colorInput.value || '#f59e0b',
                 track: activeTrack,
+                era: activeTrack === 'theory' ? 'final' : '',
                 hidden: true, // تبدأ كمسودة (Draft) لحين تجهيز أسئلتها ثم إظهارها بضغطة زر
                 labs: [{ name: 'Lab 1', hidden: false }]
             });
@@ -2937,7 +2998,7 @@ const BADGE_PRESET_OPTIONS = [
                 showToast('⛔ هذه القائمة مخصصة للمشرف العام (Super Admin) فقط.', 'red');
                 return;
             }
-            ['extractor', 'subjects', 'qbank', 'reports', 'student-editor', 'settings', 'security'].forEach(s => {
+            ['extractor', 'subjects', 'qbank', 'reports', 'feedback', 'student-editor', 'settings', 'security'].forEach(s => {
                 document.getElementById(`sec-${s}`)?.classList.toggle('hidden', s !== sec);
                 const btn = document.getElementById(`tab-btn-${s}`);
                 if (btn) btn.classList.toggle('active', s === sec);
@@ -2945,6 +3006,7 @@ const BADGE_PRESET_OPTIONS = [
             if (sec === 'subjects') renderSubjectsManager();
             if (sec === 'qbank') renderQuestionBankList();
             if (sec === 'reports') loadErrorReportsInbox();
+            if (sec === 'feedback') loadMidtermFeedbackInbox();
             if (sec === 'settings') loadSiteBroadcastSettings();
             if (sec === 'security') { loadSecurityCenterUI(); loadScoreboardAdminList(); }
         }
@@ -3572,9 +3634,13 @@ const BADGE_PRESET_OPTIONS = [
                 const res = await fetch(`${REPORTS_URL}?t=${Date.now()}`, { cache: 'no-store' });
                 if (!res.ok) return;
                 const data = (await res.json()) || {};
-                const cnt = Object.values(data).filter(r => currentAllowedTrack === 'both' || (r.track || 'practical') === currentAllowedTrack).length;
+                const all = Object.values(data).filter(Boolean);
+                const cnt = all.filter(r => r.type !== 'midterm_feedback' && (currentAllowedTrack === 'both' || (r.track || 'practical') === currentAllowedTrack)).length;
+                const fbCnt = all.filter(r => r.type === 'midterm_feedback').length;
                 const badge = document.getElementById('reports-count-badge');
                 if (badge) { badge.innerText = cnt; badge.classList.toggle('hidden', cnt === 0); }
+                const fbBadge = document.getElementById('feedback-count-badge');
+                if (fbBadge) { fbBadge.innerText = fbCnt; fbBadge.classList.toggle('hidden', fbCnt === 0); }
             } catch (e) {}
         }
 
@@ -3584,7 +3650,8 @@ const BADGE_PRESET_OPTIONS = [
             try {
                 const res = await fetch(`${REPORTS_URL}?t=${Date.now()}`, { cache: 'no-store' });
                 const data = (res.ok ? await res.json() : {}) || {};
-                const list = Object.values(data).filter(r => currentAllowedTrack === 'both' || (r.track || 'practical') === currentAllowedTrack).reverse();
+                const all = Object.values(data).filter(Boolean);
+                const list = all.filter(r => r.type !== 'midterm_feedback' && (currentAllowedTrack === 'both' || (r.track || 'practical') === currentAllowedTrack)).reverse();
                 const badge = document.getElementById('reports-count-badge');
                 if (badge) { badge.innerText = list.length; badge.classList.toggle('hidden', list.length === 0); }
 
@@ -3627,6 +3694,188 @@ const BADGE_PRESET_OPTIONS = [
                 if (!silent) { loadErrorReportsInbox(); showToast('✅ تم إغلاق وحذف البلاغ!', 'green'); }
                 else loadErrorReportsCountBadge();
             } catch (e) {}
+        }
+
+        // ================= لوحة نتائج استبيان تقييم الميد (الطلاب والطالبات) =================
+        let cachedMidtermFeedbackList = [];
+
+        function copyMidtermFeedbackInvite() {
+            const base = window.location.href.replace(/admin\.html.*$/i, '');
+            const url = `${base}feedback.html`;
+            const msg = `✨ السلام عليكم يا دكاترة MED26 🩺\nالحمد لله على انتهاء اختبار الميد!\nعشان نطوّر الموقع ونطلع بنسخة أقوى للفاينل، يهمنا جداً نسمع رأيكم وتقييمكم الصريح لأداء المنصة وأي اقتراحات أو تعديلات في بالكم (يأخذ أقل من دقيقة):\n👇\n${url}\n\nشكراً لتعاونكم وبالتوفيق في النتائج 🌟`;
+            navigator.clipboard.writeText(msg)
+                .then(() => showToast('📋 تم نسخ رسالة ورابط الاستبيان جاهزة للإرسال في القروب!', 'green'))
+                .catch(() => prompt('انسخ رابط الاستبيان:', url));
+        }
+
+        async function loadMidtermFeedbackInbox() {
+            const listEl = document.getElementById('fb-responses-list');
+            if (listEl) listEl.innerHTML = '<div class="text-xs text-sky-300 font-bold text-center py-6">⏳ جاري جلب تقييمات الطلاب والطالبات...</div>';
+            try {
+                const res = await fetch(`${REPORTS_URL}?t=${Date.now()}`, { cache: 'no-store' });
+                const data = (res.ok ? await res.json() : {}) || {};
+                cachedMidtermFeedbackList = Object.values(data)
+                    .filter(r => r && r.type === 'midterm_feedback')
+                    .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+
+                const fbBadge = document.getElementById('feedback-count-badge');
+                if (fbBadge) {
+                    fbBadge.innerText = cachedMidtermFeedbackList.length;
+                    fbBadge.classList.toggle('hidden', cachedMidtermFeedbackList.length === 0);
+                }
+                renderMidtermFeedbackAnalytics();
+                renderMidtermFeedbackList();
+            } catch (e) {
+                if (listEl) listEl.innerHTML = '<div class="text-xs text-rose-300 text-center py-6">⚠️ تعذر تحميل التقييمات، تحقق من الإنترنت.</div>';
+            }
+        }
+
+        function renderMidtermFeedbackAnalytics() {
+            const list = cachedMidtermFeedbackList;
+            const total = list.length;
+            const boys = list.filter(x => x.section === 'شطر الطلاب').length;
+            const girls = list.filter(x => x.section === 'شطر الطالبات').length;
+            const avgOverall = total ? (list.reduce((s, x) => s + (Number(x.overall) || 0), 0) / total).toFixed(2) : '0.0';
+            const recYes = list.filter(x => String(x.recommend || '').includes('نعم')).length;
+            const recPct = total ? Math.round((recYes / total) * 100) : 0;
+            const withSug = list.filter(x => (x.suggestions || '').trim() || (x.issues || '').trim()).length;
+
+            const sumEl = document.getElementById('fb-analytics-summary');
+            if (sumEl) {
+                sumEl.innerHTML = `
+                    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-3.5 text-center">
+                        <div class="text-2xl font-black text-white">${total}</div>
+                        <div class="text-[11px] font-bold text-slate-400">إجمالي المشاركين</div>
+                        <div class="text-[10px] font-extrabold text-sky-300 mt-1">طلاب: ${boys} • طالبات: ${girls}</div>
+                    </div>
+                    <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-3.5 text-center">
+                        <div class="text-2xl font-black text-amber-300" dir="ltr">${avgOverall} / 5</div>
+                        <div class="text-[11px] font-bold text-slate-400">متوسط التقييم العام ⭐</div>
+                    </div>
+                    <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl p-3.5 text-center">
+                        <div class="text-2xl font-black text-emerald-300" dir="ltr">${recPct}%</div>
+                        <div class="text-[11px] font-bold text-slate-400">يوصون به للفاينل</div>
+                    </div>
+                    <div class="bg-slate-900 border border-sky-500/40 rounded-2xl p-3.5 text-center">
+                        <div class="text-2xl font-black text-sky-300">${withSug}</div>
+                        <div class="text-[11px] font-bold text-slate-400">ردود فيها اقتراحات/ملاحظات</div>
+                    </div>`;
+            }
+
+            const detDefs = [
+                ['practical', '🔬 قسم العملي (OSPE)'],
+                ['theory', '📖 قسم النظري (Theory)'],
+                ['anki', '🃏 بطاقات النظري (MedQuest)'],
+                ['uiSpeed', '⚡ التصميم والسرعة'],
+                ['examBenefit', '🎯 الفائدة في اختبار الميد']
+            ];
+            const detEl = document.getElementById('fb-detailed-averages');
+            if (detEl) {
+                detEl.innerHTML = detDefs.map(([k, lbl]) => {
+                    const nums = list.map(x => x.ratings?.[k]).filter(v => typeof v === 'number' && v >= 1 && v <= 5);
+                    const avg = nums.length ? (nums.reduce((a, b) => a + b, 0) / nums.length) : 0;
+                    const pct = Math.round((avg / 5) * 100);
+                    return `<div class="space-y-1">
+                        <div class="flex justify-between font-bold">
+                            <span class="text-slate-200">${lbl}</span>
+                            <span class="text-amber-300" dir="ltr">${nums.length ? avg.toFixed(2) : '-'} / 5 <span class="text-slate-400 text-[10px]">(${nums.length})</span></span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-l from-emerald-400 to-sky-400" style="width:${pct}%"></div></div>
+                    </div>`;
+                }).join('');
+            }
+
+            const featCounts = {};
+            list.forEach(x => (Array.isArray(x.features) ? x.features : []).forEach(f => { featCounts[f] = (featCounts[f] || 0) + 1; }));
+            const sortedFeats = Object.entries(featCounts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+            const featEl = document.getElementById('fb-top-features');
+            if (featEl) {
+                featEl.innerHTML = sortedFeats.length ? sortedFeats.map(([name, cnt]) => {
+                    const pct = total ? Math.round((cnt / total) * 100) : 0;
+                    return `<div class="space-y-1">
+                        <div class="flex justify-between font-bold">
+                            <span class="text-slate-200 truncate">${name}</span>
+                            <span class="text-emerald-300 shrink-0">${cnt} (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-amber-400" style="width:${pct}%"></div></div>
+                    </div>`;
+                }).join('') : '<div class="text-slate-400 font-bold py-4 text-center">لم تصل تقييمات بعد.</div>';
+            }
+        }
+
+        function renderMidtermFeedbackList() {
+            const el = document.getElementById('fb-responses-list');
+            if (!el) return;
+            const secF = document.getElementById('fb-filter-section')?.value || 'all';
+            const hasTxt = !!document.getElementById('fb-filter-has-text')?.checked;
+            const q = (document.getElementById('fb-search-input')?.value || '').trim().toLowerCase();
+
+            const filtered = cachedMidtermFeedbackList.filter(r => {
+                if (secF !== 'all' && r.section !== secF) return false;
+                if (hasTxt && !(r.suggestions || '').trim() && !(r.issues || '').trim() && !(r.message || '').trim()) return false;
+                if (q) {
+                    const hay = `${r.studentName || ''} ${r.section || ''} ${r.suggestions || ''} ${r.issues || ''} ${r.message || ''}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const fmtR = v => v === 'na' ? 'لم يستخدمه' : (typeof v === 'number' ? `${v}/5` : '-');
+
+            el.innerHTML = filtered.length ? filtered.map(r => `
+                <div class="bg-slate-900 border border-slate-700/90 rounded-2xl p-4 space-y-2.5 text-xs">
+                    <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-800 pb-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-lg font-black ${r.section === 'شطر الطالبات' ? 'bg-pink-500/20 text-pink-200 border border-pink-400/40' : 'bg-sky-500/20 text-sky-200 border border-sky-400/40'}">${esc(r.section || 'غير محدد')}</span>
+                            <span class="px-2.5 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 font-black" dir="ltr">⭐ ${r.overall || 0} / 5</span>
+                            <span class="font-extrabold text-white">${esc(r.studentName || 'مجهول')}</span>
+                            <span class="text-slate-400 font-bold">• ${esc(r.device || '')} • ${esc(r.recommend || '')}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10.5px] text-slate-400 font-bold">${esc(r.createdAt || '')}</span>
+                            <button type="button" onclick="deleteMidtermFeedback('${esc(r.id)}')" class="px-2 py-1 rounded-lg bg-rose-950/70 border border-rose-500/40 text-rose-300 hover:bg-rose-800/70 text-[10px] font-black">🗑️ حذف</button>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
+                        <span class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-300">العملي: <strong class="text-amber-300">${fmtR(r.ratings?.practical)}</strong></span>
+                        <span class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-300">النظري: <strong class="text-rose-300">${fmtR(r.ratings?.theory)}</strong></span>
+                        <span class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-300">بطاقات النظري: <strong class="text-sky-300">${fmtR(r.ratings?.anki)}</strong></span>
+                        <span class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-300">التصميم: <strong class="text-emerald-300">${fmtR(r.ratings?.uiSpeed)}</strong></span>
+                        <span class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-300">فائدة الميد: <strong class="text-emerald-300">${fmtR(r.ratings?.examBenefit)}</strong></span>
+                    </div>
+                    ${Array.isArray(r.features) && r.features.length ? `<div class="flex flex-wrap gap-1">${r.features.map(f => `<span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-200 text-[10.5px] font-bold">✓ ${esc(f)}</span>`).join('')}</div>` : ''}
+                    ${r.suggestions ? `<div class="bg-amber-500/10 border border-amber-500/35 rounded-xl p-3 text-amber-100 font-bold leading-relaxed whitespace-pre-line"><span class="text-amber-300 font-black">💡 الاقتراحات والتعديلات: </span>${esc(r.suggestions)}</div>` : ''}
+                    ${r.issues ? `<div class="bg-rose-500/10 border border-rose-500/35 rounded-xl p-3 text-rose-100 font-bold leading-relaxed whitespace-pre-line"><span class="text-rose-300 font-black">⚠️ مشاكل تقنية / أخطاء: </span>${esc(r.issues)}</div>` : ''}
+                    ${r.message ? `<div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-200 font-bold"><span class="text-sky-300 font-black">💬 رسالة للفريق: </span>${esc(r.message)}</div>` : ''}
+                </div>
+            `).join('') : '<div class="text-center py-8 text-slate-400 font-black text-sm">لا توجد تقييمات مطابقة حالياً — انسخ رابط الاستبيان وأرسله لقروب الطلاب والطالبات!</div>';
+        }
+
+        async function deleteMidtermFeedback(id) {
+            if (!confirm('حذف هذا التقييم نهائياً؟')) return;
+            try {
+                await fetch(`${FIREBASE_BASE_URL}/reports/${encodeURIComponent(id)}.json`, { method: 'DELETE' });
+                showToast('🗑️ تم حذف التقييم.', 'green');
+                loadMidtermFeedbackInbox();
+            } catch (e) {}
+        }
+
+        function exportMidtermFeedbackCsv() {
+            if (!cachedMidtermFeedbackList.length) { showToast('لا توجد ردود لتصديرها حالياً.', 'red'); return; }
+            const headers = ['التاريخ', 'الشطر', 'الاسم', 'الجهاز', 'التقييم العام', 'العملي', 'النظري', 'بطاقات النظري', 'التصميم والسرعة', 'فائدة الميد', 'التوصية للفاينل', 'الميزات المفضلة', 'الاقتراحات والتعديلات', 'المشاكل التقنية', 'كلمة للفريق'];
+            const cell = v => `"${String(v ?? '').replace(/"/g, '""').replace(/\r?\n/g, ' | ')}"`;
+            const rows = cachedMidtermFeedbackList.map(r => [
+                r.createdAt, r.section, r.studentName, r.device, r.overall,
+                r.ratings?.practical, r.ratings?.theory, r.ratings?.anki, r.ratings?.uiSpeed, r.ratings?.examBenefit,
+                r.recommend, (r.features || []).join('، '), r.suggestions, r.issues, r.message
+            ].map(cell).join(','));
+            const csv = '\uFEFF' + [headers.map(cell).join(','), ...rows].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `MED26_Midterm_Feedback_${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
         }
 
        // ================= 11. النشر السحابي المحسّن (ضغط الصور + منع رفع fullSlideImage + Version Check) =================
@@ -3741,8 +3990,10 @@ const BADGE_PRESET_OPTIONS = [
             let maxId = questionsDB.reduce((m, q) => Math.max(m, q.id || 0), 1000);
             const rawPublish = [...draftStations].map(st => {
                 maxId++;
+                const effTrack = st.track || activeTrack;
                 return {
-                    id: maxId, subject: st.subject, lab: st.lab, track: st.track || activeTrack,
+                    id: maxId, subject: st.subject, lab: st.lab, track: effTrack,
+                    era: effTrack === 'theory' ? 'final' : '',
                     year: st.badgeText ?? st.year ?? 'تدريبات', badgeText: st.badgeText ?? st.year ?? 'تدريبات',
                     category: st.category, type: st.type, highYield: !!st.highYield, hideAiViva: false,
                     noSample: !st.customImage, q: st.q, a: plainTextAnswerToHtml(st.plainA),
@@ -3963,7 +4214,7 @@ const BADGE_PRESET_OPTIONS = [
                 const data = (await res.json()) || {};
                 el.innerHTML = Object.entries(data).filter(([k]) => !k.startsWith('_')).map(([k, p]) => `
                     <div class="bg-slate-900 border border-slate-700 rounded-xl p-2.5 flex justify-between items-center text-xs">
-                        <span class="font-bold">${p.name} (${p.solved || 0} محطة)</span>
+                        <span class="font-bold">${p.name} — <span class="text-emerald-300">${p.solved || 0} سؤال/محطة</span> • <span class="text-amber-300">🔥 ${p.bestStreak || 0}</span>${(p.bestTime || p.wins) ? ' <span class="text-rose-300 text-[10px]">(به حقول قديمة)</span>' : ''}</span>
                         <button onclick="deleteSbPlayer('${k}')" class="bg-rose-500/20 text-rose-300 px-2.5 py-1 rounded-lg">حذف ✕</button>
                     </div>
                 `).join('') || '<div class="text-xs text-slate-400">لا يوجد متصدرون حالياً.</div>';
@@ -3975,6 +4226,91 @@ const BADGE_PRESET_OPTIONS = [
             await fetch(`${FIREBASE_BASE_URL}/scores/${encodeURIComponent(k)}.json`, { method: 'DELETE' });
             loadScoreboardAdminList();
             showToast('🗑️ تم حذف الاسم من لوحة المتصدرين.', 'red');
+        }
+
+        async function wipeAllTheoryQuestionsAndSubjects() {
+            if (activeTrack !== 'theory') {
+                showToast('⚠️ انتقل أولاً إلى قسم تجميعات النظري من الأعلى.', 'gold');
+                return;
+            }
+            const theoryInDb = questionsDB.filter(q => (q.track || 'practical') === 'theory');
+            const theorySubs = subjectsConfig.filter(s => (s.track || 'practical') === 'theory');
+            if (!confirm(`🧹 تصفير قسم النظري بالكامل (نهاية الميد)؟\n\n• سيتم حذف ${theoryInDb.length} سؤال نظري و ${theorySubs.length} مادة نظري من الموقع والداتابيس.\n• قسم العملي (OSPE) سيبقى سليماً 100% ولن يُمسّ منه أي سؤال أو مادة.\n\nهل تريد المتابعة؟`)) return;
+            if (!confirm('تأكيد نهائي: حذف جميع أسئلة ومواد النظري الحالية وجعل القسم فارغاً لأسئلة الفاينل الجديدة؟')) return;
+
+            const btn = document.getElementById('wipe-theory-track-btn');
+            if (btn) { btn.disabled = true; btn.innerText = '⏳ جاري تصفير النظري...'; }
+            try {
+                // 1. جمع جميع معرّفات أسئلة النظري (بما فيها أي أسئلة كانت داخل data.js) لإضافتها إلى deletedIds
+                const theoryIds = theoryInDb.map(q => Number(q.id)).filter(n => !isNaN(n));
+                for (let i = questionsDB.length - 1; i >= 0; i--) {
+                    if ((questionsDB[i]?.track || 'practical') === 'theory') questionsDB.splice(i, 1);
+                }
+
+                // 2. الإبقاء على أسئلة العملي فقط في السحابة /content/stations.json
+                let cloudStations = [];
+                try {
+                    const r = await fetch(`${FIREBASE_BASE_URL}/content/stations.json?t=${Date.now()}`, { cache: 'no-store' });
+                    if (r.ok) cloudStations = (await r.json()) || [];
+                } catch (e) {}
+                const onlyPracticalStations = (Array.isArray(cloudStations) ? cloudStations : []).filter(st => st && (st.track || 'practical') !== 'theory');
+                localStorage.setItem('med26_dynamic_stations', JSON.stringify(onlyPracticalStations));
+                updateCloudStationsBadge(onlyPracticalStations.length);
+
+                // 3. الإبقاء على مواد العملي فقط في /content/subjects.json
+                subjectsConfig = subjectsConfig.filter(s => (s.track || 'practical') !== 'theory');
+                localStorage.setItem('med26_subjects_config', JSON.stringify(subjectsConfig));
+
+                // 4. حفظ التغييرات في Firebase ورفع رقم النسخة لتحديث أجهزة جميع الطلاب فوراً
+                await Promise.all([
+                    fetch(`${FIREBASE_BASE_URL}/content/stations.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(onlyPracticalStations) }),
+                    fetch(`${FIREBASE_BASE_URL}/content/subjects.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(subjectsConfig) }),
+                    saveDeletedIdsToCloud([...cloudDeletedIdsCache, ...theoryIds])
+                ]);
+                await Promise.all([bumpCloudVersion('stations'), bumpCloudVersion('subjects')]);
+
+                refreshAllSubjectDropdowns();
+                renderSubjectsManager();
+                renderQuestionBankList();
+                showToast(`✅ تم حذف جميع أسئلة ومواد النظري (${theoryInDb.length} سؤال) بنجاح! قسم العملي سليم 100%.`, 'green');
+            } catch (e) {
+                showToast('❌ تعذر التصفير في Firebase، تحقق من الاتصال وصلاحيات الحساب.', 'red');
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerText = '🧹 حذف جميع أسئلة ومواد النظري (نهاية الميد)'; }
+            }
+        }
+
+        async function purgeLegacyScoreboardFields() {
+            if (!confirm('حذف حقلي (أسرع 10 في المحاكي bestTime) و (أكثر 10 فوزاً بالتحديات wins) من جميع سجلات لوحة المتصدرين في Firebase نهائياً مع الإبقاء على عدد الأسئلة والـ Streak؟')) return;
+            const btn = document.getElementById('purge-sb-legacy-btn');
+            if (btn) { btn.disabled = true; btn.innerText = '⏳ جاري التنظيف...'; }
+            try {
+                const res = await fetch(`${FIREBASE_BASE_URL}/scores.json?t=${Date.now()}`, { cache: 'no-store' });
+                const data = (res.ok ? await res.json() : {}) || {};
+                const cleaned = {};
+                let touched = 0;
+                Object.entries(data).forEach(([k, v]) => {
+                    if (k.startsWith('_') || !v || typeof v !== 'object') { cleaned[k] = v; return; }
+                    if ('bestTime' in v || 'wins' in v) touched++;
+                    cleaned[k] = {
+                        name: v.name || 'طالب MED26',
+                        solved: Number(v.solved) || 0,
+                        bestStreak: Number(v.bestStreak) || 0,
+                        updatedAt: v.updatedAt || Date.now()
+                    };
+                });
+                await fetch(`${FIREBASE_BASE_URL}/scores.json`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(cleaned)
+                });
+                loadScoreboardAdminList();
+                showToast(`✅ تم تنظيف ${touched} سجل في Firebase وحذف حقول أسرع 10 والفوز نهائياً!`, 'green');
+            } catch (e) {
+                showToast('❌ تعذر تنظيف الداتابيس، تحقق من الاتصال وصلاحية المالك.', 'red');
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerText = '🧹 حذف حقول (أسرع 10 والفوز) من الداتابيس'; }
+            }
         }
 
         function findJsArrayClosingBracket(code, openBracketIdx) {

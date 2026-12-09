@@ -32,7 +32,6 @@ var enhanceLevel = 0;
 var masteredIds = JSON.parse(localStorage.getItem('med26_f2_mastered') || '[]');
 var mistakeIds = JSON.parse(localStorage.getItem('med26_f2_mistakes') || '[]');
 var bookmarkIds = JSON.parse(localStorage.getItem('med26_f2_bookmarks') || '[]');
-var personalNotes = JSON.parse(localStorage.getItem('med26_f2_notes') || '{}');
 
 // ================= محرك تشفير وفك تشفير روابط تحدي 1v1 (يدعم الأسماء العربية) =================
 function formatSecMMSS(sec) {
@@ -237,10 +236,10 @@ var PAGE_TITLES_MAP = {
     report: 'تقرير النتيجة ونقاط الضعف | MED26 OSPE',
     'no-practice': 'قسم التدريبات العملية | MED26 OSPE',
     checklist: 'جدول ختم اللابات Checklist | MED26 OSPE',
-    anki: 'قسم بطاقات أنكي التفاعلية (MedQuest) | MED26',
-    'anki-player': 'جلسة بطاقات أنكي التفاعلية | MED26'
+    anki: 'قسم بطاقات النظري التفاعلية | MED26',
+    'anki-player': 'جلسة بطاقات النظري التفاعلية | MED26'
 };
-var MULTI_PAGE_FILES = { home: 'index.html', atlas: 'atlas.html', custom: 'custom.html', scoreboard: 'scoreboard.html' };
+var MULTI_PAGE_FILES = { home: 'practical.html', atlas: 'atlas.html', custom: 'custom.html', scoreboard: 'scoreboard.html' };
 
 var MED26_ADHKAR_LIST = [
     // آيات قرآنية في الذكر والطمأنينة والصبر وطلب العلم
@@ -322,7 +321,6 @@ var pomoInterval = null;
 var pomoIsRunning = false;
 var pomoMode = 'focus';
 var isHandlingRouteChange = false;
-var noteSaveTimeout = null;
 var lastScoreboardFetchTime = 0;
 var isFetchingScores = false;
 var prevCohortSnapshot = {};
@@ -333,8 +331,9 @@ var initialPulseShown = false;
 function applyThemeMode(mode) {
     const valid = ['dark', 'amoled', 'light'].includes(mode) ? mode : 'dark';
     document.body.classList.remove('light-mode', 'amoled-mode');
-    if (valid === 'light') document.body.classList.add('light-mode');
-    else if (valid === 'amoled') document.body.classList.add('amoled-mode');
+    document.documentElement.classList.remove('light-mode', 'amoled-mode');
+    if (valid === 'light') { document.body.classList.add('light-mode'); document.documentElement.classList.add('light-mode'); }
+    else if (valid === 'amoled') { document.body.classList.add('amoled-mode'); document.documentElement.classList.add('amoled-mode'); }
     localStorage.setItem('med26_theme_mode', valid);
     updateThemeLabelsUI(valid);
 }
@@ -377,6 +376,58 @@ function toggleBgMotion() {
     applyBgMotionPref(!getBgMotionEnabled());
 }
 applyBgMotionPref(getBgMotionEnabled());
+
+// ================= أدوات راحة القراءة (حجم الخط A-/A+ + تبديل تخطيط العرض للآيباد والبيسي) =================
+var READER_FONT_STEPS = [0.85, 0.92, 1.0, 1.12, 1.24, 1.36];
+function getReaderFontScale() {
+    const v = parseFloat(localStorage.getItem('med26_reader_font_scale') || '1');
+    return isNaN(v) ? 1.0 : Math.max(0.85, Math.min(1.36, v));
+}
+function applyReaderFontScale(scale) {
+    const s = Math.max(0.85, Math.min(1.36, +(Number(scale) || 1).toFixed(2)));
+    document.documentElement.style.setProperty('--reader-font-scale', String(s));
+    localStorage.setItem('med26_reader_font_scale', String(s));
+    const badge = document.getElementById('reader-font-scale-badge');
+    if (badge) badge.innerText = `${Math.round(s * 100)}%`;
+}
+function changeReaderFontScale(dir) {
+    const cur = getReaderFontScale();
+    let bestIdx = 0, minDiff = 99;
+    READER_FONT_STEPS.forEach((v, i) => { const d = Math.abs(v - cur); if (d < minDiff) { minDiff = d; bestIdx = i; } });
+    const nextIdx = Math.max(0, Math.min(READER_FONT_STEPS.length - 1, bestIdx + (dir > 0 ? 1 : -1)));
+    applyReaderFontScale(READER_FONT_STEPS[nextIdx]);
+}
+function resetReaderFontScale() { applyReaderFontScale(1.0); }
+applyReaderFontScale(getReaderFontScale());
+
+function getTrainerLayoutMode() {
+    const saved = localStorage.getItem('med26_trainer_layout');
+    return (saved === 'stacked' || saved === 'side') ? saved : 'side';
+}
+function applyTrainerLayout(mode) {
+    const m = mode === 'stacked' ? 'stacked' : 'side';
+    document.body.classList.toggle('trainer-layout-stacked', m === 'stacked');
+    document.body.classList.toggle('trainer-layout-side', m === 'side');
+    localStorage.setItem('med26_trainer_layout', m);
+    const lbl = document.getElementById('trainer-layout-label');
+    const ic = document.getElementById('trainer-layout-icon');
+    const btn = document.getElementById('trainer-layout-btn');
+    if (ic) ic.innerText = m === 'stacked' ? '⬓' : '◫';
+    if (lbl) lbl.innerText = m === 'stacked' ? 'الصورة فوق' : 'الصورة بجانب';
+    if (btn) btn.classList.toggle('active', m === 'stacked');
+}
+function toggleTrainerLayout() {
+    applyTrainerLayout(getTrainerLayoutMode() === 'stacked' ? 'side' : 'stacked');
+}
+
+function toggleHomeExtrasDrawer() {
+    const body = document.getElementById('home-extras-body');
+    const lbl = document.getElementById('home-extras-toggle-label');
+    if (!body) return;
+    const isNowHidden = body.classList.toggle('hidden');
+    localStorage.setItem('med26_home_extras_open', isNowHidden ? '0' : '1');
+    if (lbl) lbl.innerText = isNowHidden ? 'أدوات وإحصائيات ▾' : 'طي الأدوات ▴';
+}
 
 // ================= اكتشاف الآيباد والأجهزة اللمسية + تثبيت موضع الصفحة عند اختيار الإجابة =================
 (function detectIPadOrTouchDevice() {
@@ -437,6 +488,106 @@ function toggleAdhkarDrawer() {
     localStorage.setItem('med26_adhkar_open', isNowHidden ? '0' : '1');
     if (arrow) arrow.innerText = isNowHidden ? 'تسبيح ▾' : 'طي ▴';
 }
+
+// ================= نظام الإشعارات الأنيقة ونوافذ التأكيد الموحّدة (بديل alert و confirm) =================
+window.med26Toast = function(message, tone = 'info', duration = 3800) {
+    let stack = document.getElementById('med26-toast-stack');
+    if (!stack) {
+        stack = document.createElement('div');
+        stack.id = 'med26-toast-stack';
+        stack.dir = 'rtl';
+        document.body.appendChild(stack);
+    }
+    const icons = { success: '✅', warn: '⚠️', error: '❌', info: '✦' };
+    const autoTone = tone !== 'info' ? tone
+        : (/✅|🎉|📋|تم النسخ|بنجاح|أحسنت|بطل/.test(message) ? 'success'
+        : (/⚠️|يرجى|اختر|اكتب|فارغة|لا توجد/.test(message) ? 'warn'
+        : (/❌|تعذر|خطأ/.test(message) ? 'error' : 'info')));
+
+    const item = document.createElement('div');
+    item.className = `med26-toast-item tone-${autoTone}`;
+    const iconSpan = document.createElement('span');
+    iconSpan.className = 'text-base shrink-0 leading-none';
+    iconSpan.textContent = icons[autoTone] || '✦';
+    const textSpan = document.createElement('span');
+    textSpan.className = 'flex-1 min-w-0 whitespace-pre-line';
+    textSpan.textContent = String(message || '');
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-[10px] font-black shrink-0 inline-flex items-center justify-center transition';
+    closeBtn.textContent = '✕';
+
+    const dismiss = () => {
+        if (item._dismissed) return;
+        item._dismissed = true;
+        item.classList.add('is-leaving');
+        setTimeout(() => item.remove(), 240);
+    };
+    closeBtn.onclick = dismiss;
+    item.appendChild(iconSpan);
+    item.appendChild(textSpan);
+    item.appendChild(closeBtn);
+    stack.appendChild(item);
+
+    while (stack.children.length > 3) stack.firstElementChild?.remove();
+    setTimeout(dismiss, duration);
+};
+
+window.med26Confirm = function(message, opts = {}) {
+    return new Promise((resolve) => {
+        let modal = document.getElementById('med26-confirm-modal');
+        if (!modal) {
+            modal = document.createElement('div');
+            modal.id = 'med26-confirm-modal';
+            modal.dir = 'rtl';
+            document.body.appendChild(modal);
+        }
+        const title = opts.title || 'تأكيد الإجراء';
+        const confirmText = opts.confirmText || 'نعم، متابعة';
+        const cancelText = opts.cancelText || 'إلغاء';
+        const isDanger = !!opts.danger;
+
+        const finish = (val) => {
+            modal.classList.remove('open');
+            document.removeEventListener('keydown', onEsc);
+            resolve(val);
+        };
+        const onEsc = (e) => { if (e.key === 'Escape') finish(false); };
+        document.addEventListener('keydown', onEsc);
+        modal.onclick = (e) => { if (e.target === modal) finish(false); };
+
+        modal.innerHTML = `<div class="med26-obsidian-card med26-modal-panel text-right space-y-4" onclick="event.stopPropagation()">
+            <div class="flex items-center gap-2.5 border-b border-white/10 pb-3">
+                <span class="w-9 h-9 rounded-xl ${isDanger ? 'bg-rose-500/20 border border-rose-400/40 text-rose-300' : 'bg-white/5 border border-[var(--border-color)] text-[var(--gold-bright)]'} flex items-center justify-center text-base shrink-0">${isDanger ? '🗑️' : '✦'}</span>
+                <h3 class="text-sm sm:text-base font-black text-white">${title}</h3>
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-[var(--text-muted)] leading-relaxed"></p>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button type="button" id="med26-cfm-cancel" class="med26-slim-pill !rounded-xl px-4 py-2 text-xs font-extrabold">${cancelText}</button>
+                <button type="button" id="med26-cfm-ok" class="${isDanger ? 'bg-rose-600 hover:bg-rose-500 text-white' : 'gold-btn'} rounded-xl px-5 py-2 text-xs font-black transition cursor-pointer">${confirmText}</button>
+            </div>
+        </div>`;
+        modal.querySelector('p').textContent = String(message || '');
+        modal.querySelector('#med26-cfm-cancel').onclick = () => finish(false);
+        modal.querySelector('#med26-cfm-ok').onclick = () => finish(true);
+        modal.classList.add('open');
+    });
+};
+
+window.resetLabChecklistWithConfirm = async function() {
+    const ok = await window.med26Confirm('هل تريد تصفير جميع علامات وملاحظات جدول الختم؟', {
+        title: 'تصفير جدول الختم',
+        confirmText: 'تصفير الآن',
+        cancelText: 'تراجع',
+        danger: true
+    });
+    if (ok) {
+        localStorage.removeItem('med26_f2_lab_checklist');
+        openLabChecklistModal();
+        window.med26Toast('تم تصفير جدول الختم بنجاح', 'success');
+    }
+};
+
 // ================= 1. بناء هيكل الواجهة الموحّد لجميع الصفحات =================
 (function mountUnifiedAppShell() {
     const root = document.getElementById('app-root');
@@ -444,6 +595,7 @@ function toggleAdhkarDrawer() {
 
     const defView = document.body.dataset.defaultView || 'home';
     const isSubPage = defView !== 'home';
+    const isTheoryPage = (document.body.dataset.track || '').toLowerCase() === 'theory';
     const savedUser = localStorage.getItem('med26_username') || 'طالب MED26';
     const t1 = localStorage.getItem('med26_tasbeeh_1') || '0';
     const t2 = localStorage.getItem('med26_tasbeeh_2') || '0';
@@ -451,6 +603,7 @@ function toggleAdhkarDrawer() {
     const t4 = localStorage.getItem('med26_tasbeeh_4') || '0';
     const pomoHidden = localStorage.getItem('med26_hide_pomo') === '1' ? 'hidden' : '';
     const adhkarOpen = localStorage.getItem('med26_adhkar_open') === '1';
+    const homeExtrasOpen = localStorage.getItem('med26_home_extras_open') === '1';
     const initDhikr = MED26_ADHKAR_LIST[currentDhikrIdx % MED26_ADHKAR_LIST.length];
 
     const marqueeHtml = [
@@ -483,13 +636,65 @@ function toggleAdhkarDrawer() {
         </div>`).join('');
 
     const yearsHtml = ['2025','2024','2023','2022','2021','2020','2019','2018'].map(y => `
-        <label class="flex items-center justify-center gap-1.5 cursor-pointer font-bold text-xs bg-[var(--bg-card)] p-2 rounded-xl border border-[var(--border-color)]">
-            <input type="checkbox" value="${y}" checked onchange="updateCustomCount()" class="accent-[#cfa96b]"> ${y}
+        <label class="med26-custom-chip">
+            <input type="checkbox" value="${y}" checked onchange="updateCustomCount()" class="w-3.5 h-3.5"> <span>${y}</span>
         </label>`).join('');
 
     root.innerHTML = `
-    <div id="bg-Stage"></div>
-    <div id="cinematic-fog-stage">
+    <!-- شريط تقدّم التمرير الفوري (2px) -->
+    <div id="med26-scroll-progress" aria-hidden="true"></div>
+    <!-- هالة إضاءة ذهبية ناعمة تتبع المؤشر على سطح المكتب -->
+    <div id="med26-site-cursor-glow" aria-hidden="true"></div>
+
+    <!-- المسرح المعماري الداكن المطابق للبوابة الرئيسية الفخمة (بدون صورة • ذهبي غني للعملي وقرمزي ملكي للنظري) -->
+    <div id="bg-Stage" class="med26-site-stage" aria-hidden="true">
+        <div class="med26-portal-gridlines"></div>
+        <div class="med26-beam-line med26-beam-1"></div>
+        <div class="med26-beam-line med26-beam-2"></div>
+        <div class="med26-beam-line med26-beam-3"></div>
+        <div class="med26-portal-orb med26-orb-gold"></div>
+        <div class="med26-portal-orb med26-orb-crimson"></div>
+        <div class="med26-gold-mote med26-mote-1"></div>
+        <div class="med26-gold-mote med26-mote-2"></div>
+        <div class="med26-gold-mote med26-mote-3"></div>
+        <div class="med26-gold-mote med26-mote-4"></div>
+        <img data-logo alt="" class="med26-site-watermark">
+        <div class="med26-silk-bg">
+            <svg class="med26-silk-svg-a" viewBox="0 0 1440 820" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="siteSilkWaveA" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:var(--silk-a-1, #fff1cc);stop-opacity:var(--silk-a-op1, 0.40)"/>
+                        <stop offset="48%" style="stop-color:var(--silk-a-2, #d8af67);stop-opacity:var(--silk-a-op2, 0.26)"/>
+                        <stop offset="100%" style="stop-color:var(--silk-a-3, #7d5b20);stop-opacity:var(--silk-a-op3, 0.02)"/>
+                    </linearGradient>
+                    <linearGradient id="siteSilkStrokeA" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" style="stop-color:var(--silk-stroke-a-edge, #cfa96b);stop-opacity:0.05"/>
+                        <stop offset="50%" style="stop-color:var(--silk-stroke-a-mid, #fff2ce);stop-opacity:var(--silk-stroke-a-op, 0.62)"/>
+                        <stop offset="100%" style="stop-color:var(--silk-stroke-a-edge, #cfa96b);stop-opacity:0.05"/>
+                    </linearGradient>
+                </defs>
+                <path d="M-120,170 C240,10 510,410 880,200 C1160,40 1350,250 1580,100 L1580,320 C1300,460 1090,235 830,400 C450,615 210,230 -120,390 Z" fill="url(#siteSilkWaveA)"/>
+                <path d="M-100,265 C270,105 520,475 900,275 C1190,125 1370,305 1580,175" fill="none" stroke="url(#siteSilkStrokeA)" stroke-width="2.4"/>
+            </svg>
+            <svg class="med26-silk-svg-b" viewBox="0 0 1440 820" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="siteSilkWaveB" x1="100%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" style="stop-color:var(--silk-b-1, #ebd2a4);stop-opacity:var(--silk-b-op1, 0.30)"/>
+                        <stop offset="48%" style="stop-color:var(--silk-b-2, #b8883a);stop-opacity:var(--silk-b-op2, 0.22)"/>
+                        <stop offset="100%" style="stop-color:var(--silk-b-3, #3b2a10);stop-opacity:var(--silk-b-op3, 0.02)"/>
+                    </linearGradient>
+                    <linearGradient id="siteSilkStrokeB" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" style="stop-color:var(--silk-stroke-b-edge, #b8883a);stop-opacity:0.04"/>
+                        <stop offset="50%" style="stop-color:var(--silk-stroke-b-mid, #fce8bd);stop-opacity:var(--silk-stroke-b-op, 0.46)"/>
+                        <stop offset="100%" style="stop-color:var(--silk-stroke-b-edge, #b8883a);stop-opacity:0.04"/>
+                    </linearGradient>
+                </defs>
+                <path d="M-140,460 C230,275 560,605 950,375 C1220,225 1390,390 1600,255 L1600,505 C1320,640 1130,415 845,580 C470,775 190,480 -140,645 Z" fill="url(#siteSilkWaveB)"/>
+                <path d="M-110,535 C270,365 565,650 945,445 C1230,295 1385,445 1590,325" fill="none" stroke="url(#siteSilkStrokeB)" stroke-width="2"/>
+            </svg>
+        </div>
+    </div>
+    <div id="cinematic-fog-stage" class="hidden">
         <div class="fog-layer fog-top-spotlight"></div>
         <div class="fog-layer fog-cloud-right"></div>
         <div class="fog-layer fog-cloud-left"></div>
@@ -501,249 +706,294 @@ function toggleAdhkarDrawer() {
 
     <div id="disclaimer-modal" ${isSubPage ? 'style="display:none;"' : ''}></div>
 
-    <header id="main-header" class="sticky top-0 z-40 border-b border-[var(--border-color)] bg-[var(--bg-secondary)]/95">
-        <div class="max-w-[1440px] w-[95%] mx-auto py-2.5 sm:py-3.5 flex flex-wrap justify-between items-center gap-2">
-            <div class="flex items-center gap-2.5 sm:gap-3.5 cursor-pointer" onclick="switchView('home')">
-                <img data-logo alt="MED26 Logo" class="h-10 sm:h-12 w-auto object-contain shrink-0">
-                <div>
-                    <div class="flex items-center gap-1.5 sm:gap-2">
-                        <h1 class="font-black text-sm sm:text-lg md:text-2xl whitespace-nowrap">منصة OSPE التفاعلية | F2</h1>
-                        <span class="text-[10px] sm:text-xs font-extrabold px-2 py-0.5 rounded-full gold-btn">MED26</span>
+    <!-- شريط علوي رفيع + شريط أدوات مصغّر بصف واحد مطابق 100% للبوابة الرئيسية الفخمة -->
+    <header id="main-header" class="sticky top-0 z-40 med26-luxury-header">
+        <div class="med26-site-topstrip">MED26 JAZAN UNIVERSITY • FOUNDATION 2 INTERACTIVE PORTAL • دفعة 26 • طب جازان</div>
+        <div id="main-header-inner" class="med26-slim-nav">
+            <!-- اليمين: الشعار والعنوان المضغوط -->
+            <div class="flex items-center gap-2.5 cursor-pointer shrink-0" onclick="switchView('home')">
+                <img data-logo alt="MED26 Logo" class="h-8 sm:h-9 w-auto object-contain shrink-0 drop-shadow">
+                <div class="text-right leading-tight">
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="font-black text-xs sm:text-sm tracking-wide text-[#ebd2a4] whitespace-nowrap">منصة OSPE التفاعلية | F2</h1>
                     </div>
-                    <p class="text-[10px] sm:text-xs text-[var(--text-muted)] line-clamp-1">بنك التجميعات والتدريبات • طب جازان</p>
+                    <p class="text-[10px] text-[var(--text-muted)] font-bold line-clamp-1">بنك التجميعات والتدريبات • طب جازان</p>
                 </div>
             </div>
 
-            <div id="top-dhikr-pill" onclick="rotateGlobalAdhkar()" title="اضغط للذكر التالي" class="cursor-pointer bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/40 px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-[var(--gold-bright)] flex items-center gap-1.5 transition max-w-[420px]">
-                <span class="shrink-0">📿</span><span class="live-dhikr-text truncate transition-opacity duration-200">${initDhikr}</span>
-            </div>
-
-            <button id="top-user-badge" onclick="changeUsernamePrompt()" class="pill-btn px-3 py-1.5 rounded-2xl text-xs font-extrabold flex items-center gap-2 shadow-sm">
-                <span>👤</span><span id="top-username-text" class="text-[var(--gold-bright)] font-black">${savedUser}</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-black border text-sky-300 border-sky-400/40 bg-sky-500/15">🌱 مبتدئ</span>
-            </button>
-
-            <!-- قائمة أدواتي العلوية للجوال -->
-            <div id="mob-tools-dropdown-wrap" class="relative md:hidden">
-                <button type="button" onclick="document.getElementById('mob-tools-menu').classList.toggle('hidden')" class="pill-btn px-2.5 py-1.5 rounded-xl text-[11px] font-black flex items-center gap-1"><span>⚙️ أدواتي</span><span class="text-[9px]">▼</span></button>
-                <div id="mob-tools-menu" class="hidden absolute left-0 mt-2 w-64 bg-[var(--bg-card)] border-2 border-[var(--gold-primary)] rounded-2xl shadow-2xl p-2 z-50 space-y-1 text-right">
-                    <button onclick="openAnkiPage();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-extrabold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-sky-300"><span>🃏 قسم بطاقات أنكي (MedQuest)</span><span>789</span></button>
-                    <button id="mob-custom" onclick="switchView('custom');document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between"><span>🎯 التدريب المخصص</span><span>⬅️</span></button>
-                    <button id="mob-fav" onclick="startTraining({source:'bookmarks'});document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-amber-300"><span>⭐ المفضلة (<span id="mob-fav-count">0</span>)</span><span>⭐</span></button>
-                    <button id="mob-sim" onclick="startExamSimulator();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between"><span>⏱️ المحاكي (18 محطة)</span><span>🚀</span></button>
-                    <button onclick="startBlitzMode();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-amber-300"><span>⚡ تحدي 60 ثانية (Blitz)</span><span>🔥</span></button>
-                    <button onclick="createDirectFriendChallenge();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-emerald-300"><span>⚔️ تحدي صاحبي (1v1)</span><span>🏆</span></button>
-                    <button onclick="startTraining({source:'mistakes'});document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-rose-300"><span>🔁 جلسة مراجعة أخطائي (2×)</span><span>🎯</span></button>
-                    <button onclick="toggleMistakeToastsPref();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-amber-200"><span id="mob-toggle-mistake-toasts-label">🔕 إيقاف إشعارات الأخطاء نهائياً</span><span>💬</span></button>
-                    <button onclick="togglePomodoroVisibility();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-emerald-300"><span>🍅 إظهار / إخفاء بومودورو</span><span>⏱️</span></button>
-                    <button onclick="printCustomPDF('both');document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between"><span>🖨️ طباعة أخطائي ومفضلتي PDF</span><span>📄</span></button>
-                    <button onclick="changeUsernamePrompt();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-amber-300"><span>🔑 اسمي وكود المزامنة</span><span>👤</span></button>
-                    <button onclick="toggleTheme();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between"><span id="mob-theme-label">🖤 تبديل المظهر (داكن/AMOLED/فاتح)</span><span>🎨</span></button>
-                    <button onclick="toggleBgMotion();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-sky-300"><span id="mob-bg-motion-label">⏸️ إيقاف حركة الخلفية</span><span>🌌</span></button>
-                    <a href="https://t.me/Med26JU_bot" target="_blank" class="w-full text-right px-3 py-2 rounded-xl text-xs font-extrabold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-[var(--gold-bright)] border-t border-[var(--border-color)] pt-2"><span>✈️ بوت الدفعة</span><span dir="ltr">@Med26JU_bot</span></a>
+            <!-- الوسط: روابط التنقل الرفيعة بصف واحد (نفس أسلوب البوابة الرئيسية الفخمة) -->
+            <nav id="desktop-nav-row" class="hidden lg:flex items-center justify-center">
+                <div id="desktop-main-nav" class="flex items-center gap-1">
+                    <button onclick="switchView('home')" id="nav-home" class="med26-nav-link ${defView === 'home' ? 'active' : ''}">الرئيسية</button>
+                    <button onclick="switchView('atlas')" id="nav-atlas" class="med26-nav-link ${defView === 'atlas' ? 'active' : ''}">الأطلس البصري</button>
+                    <button onclick="openLabChecklistModal()" id="nav-checklist-btn" type="button" class="med26-nav-link inline-flex items-center gap-1"><span>Checklist</span><span id="nav-cl-badge" class="med26-nav-count">0/12</span></button>
+                    <button onclick="startTraining({source:'mistakes'})" id="nav-mistakes-btn" type="button" class="med26-nav-link inline-flex items-center gap-1"><span>أخطائي</span><span id="nav-mistakes-badge" class="med26-nav-count">0</span></button>
+                    <button onclick="switchView('scoreboard')" id="nav-scoreboard" class="med26-nav-link ${defView === 'scoreboard' ? 'active' : ''}">Score Board</button>
                 </div>
-            </div>
+            </nav>
 
-            <!-- شريط التنقل العلوي للجوال -->
-            <div id="mobile-top-nav-row" class="md:hidden w-full pt-1">
-                <div id="mobile-top-nav" class="grid grid-cols-5 gap-1 bg-[var(--bg-main)]/85 border border-[var(--border-color)] p-1 rounded-2xl">
-                    <button onclick="switchView('home')" id="mob-home" class="pill-btn ${defView === 'home' ? 'active' : ''} py-1.5 px-1 rounded-xl flex flex-col items-center justify-center text-[10px] font-extrabold leading-tight"><span class="text-xs">🏠</span><span>الرئيسية</span></button>
-                    <button onclick="openAnkiPage()" id="mob-anki" class="pill-btn py-1.5 px-1 rounded-xl flex flex-col items-center justify-center text-[10px] font-extrabold text-sky-300 leading-tight"><span class="text-xs">🃏</span><span>أنكي</span></button>
-                    <button onclick="switchView('scoreboard')" id="mob-scoreboard" class="pill-btn ${defView === 'scoreboard' ? 'active' : ''} py-1.5 px-1 rounded-xl flex flex-col items-center justify-center text-[10px] font-extrabold text-orange-300 leading-tight"><span class="text-xs">🔥</span><span>المتصدرين</span></button>
-                    <button onclick="openLabChecklistModal()" id="mob-top-checklist-btn" type="button" class="pill-btn py-1.5 px-1 rounded-xl flex flex-col items-center justify-center text-[10px] font-extrabold text-emerald-300 leading-tight"><span class="text-xs">✅</span><span>الختم <span id="mob-cl-badge">0/12</span></span></button>
-                    <button onclick="startTraining({source:'mistakes'})" id="mob-top-mistakes-btn" type="button" class="pill-btn py-1.5 px-1 rounded-xl flex flex-col items-center justify-center text-[10px] font-extrabold text-rose-300 leading-tight"><span class="text-xs">🎯</span><span>أخطائي (<span id="mob-top-mistake-count">0</span>)</span></button>
-                    <button onclick="switchView('atlas')" id="mob-atlas" class="pill-btn ${defView === 'atlas' ? 'active' : ''} py-1.5 px-1 rounded-xl flex flex-col items-center justify-center text-[10px] font-extrabold leading-tight"><span class="text-xs">🖼️</span><span>الأطلس</span></button>
+            <!-- اليسار: أزرار صغيرة مصقولة (المستخدم + التبديل + أدواتي) -->
+            <div id="header-actions-group" class="flex items-center gap-1.5 shrink-0">
+                <div id="top-dhikr-pill" onclick="rotateGlobalAdhkar()" title="اضغط للذكر التالي" class="hidden">
+                    <span>📿</span><span class="live-dhikr-text">${initDhikr}</span>
                 </div>
-            </div>
 
-            <!-- شريط التنقل العلوي المتمركز للشاشات المتوسطة والبيسي -->
-            <div id="desktop-nav-row" class="hidden md:flex w-full justify-center pt-0.5">
-                <div id="desktop-main-nav" class="flex flex-wrap items-center justify-center gap-1.5 bg-[var(--bg-main)]/80 border border-[var(--border-color)] px-2.5 py-1.5 rounded-2xl shadow-inner">
-                    <button onclick="switchView('home')" id="nav-home" class="pill-btn ${defView === 'home' ? 'active' : ''} px-3 py-2 rounded-xl text-xs lg:text-sm font-bold">🏠 الرئيسية</button>
-                    <button onclick="switchView('scoreboard')" id="nav-scoreboard" class="pill-btn ${defView === 'scoreboard' ? 'active' : ''} px-3 py-2 rounded-xl text-xs lg:text-sm font-black text-orange-300 border-orange-400/40">🔥 Score Board</button>
-                    <button onclick="openLabChecklistModal()" id="nav-checklist-btn" type="button" class="pill-btn px-3 py-2 rounded-xl text-xs lg:text-sm font-black inline-flex items-center">✅ Checklist <span id="nav-cl-badge" class="mr-1 px-1.5 py-0.5 text-[10px] rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">0/12</span></button>
-                    <button onclick="startTraining({source:'mistakes'})" id="nav-mistakes-btn" type="button" class="pill-btn px-3 py-2 rounded-xl text-xs lg:text-sm font-black text-rose-300 border-rose-400/40 inline-flex items-center">🎯 مراجعة أخطائي <span id="nav-mistakes-badge" class="mr-1 px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500/25 text-rose-200 border border-rose-400/50">0</span></button>
-                    <button onclick="openAnkiPage()" id="nav-anki" class="pill-btn px-3 py-2 rounded-xl text-xs lg:text-sm font-black text-sky-300 border-sky-400/40 inline-flex items-center gap-1"><span>🃏 بطاقات أنكي</span><span class="px-1.5 py-0.5 text-[10px] rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/40">789</span></button>
-                    <button onclick="switchView('atlas')" id="nav-atlas" class="pill-btn ${defView === 'atlas' ? 'active' : ''} px-3 py-2 rounded-xl text-xs lg:text-sm font-bold">🖼️ الأطلس البصري</button>
-                    <div id="my-tools-dropdown-wrap" class="relative">
-                        <button type="button" onclick="document.getElementById('my-tools-menu').classList.toggle('hidden')" class="pill-btn px-3.5 py-2 rounded-xl text-xs lg:text-sm font-black flex items-center gap-1.5"><span>⚙️ أدواتي</span><span class="text-[10px]">▼</span></button>
-                        <div id="my-tools-menu" class="hidden absolute left-0 mt-2 w-64 bg-[var(--bg-card)] border-2 border-[var(--gold-primary)] rounded-2xl shadow-2xl p-2 z-50 space-y-1 text-right">
-                            <button onclick="openAnkiPage();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-extrabold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-sky-300"><span>🃏 قسم بطاقات أنكي (MedQuest)</span><span>789</span></button>
-                            <button onclick="switchView('custom');document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between"><span>🎯 إعداد التدريب المخصص</span><span>⬅️</span></button>
-                            <button onclick="createDirectFriendChallenge();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-emerald-300"><span>⚔️ تحدي صاحبي (1v1)</span><span>🏆</span></button>
-                            <button onclick="startTraining({source:'mistakes'});document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-rose-300"><span>🔁 جلسة مراجعة أخطائي (2×)</span><span>🎯</span></button>
-                            <button onclick="toggleMistakeToastsPref();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-amber-200"><span id="toggle-mistake-toasts-label">🔕 إيقاف إشعارات الأخطاء نهائياً</span><span>💬</span></button>
-                            <button onclick="togglePomodoroVisibility();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-emerald-300"><span>🍅 إظهار / إخفاء مؤقت بومودورو</span><span>⏱️</span></button>
-                            <button onclick="printCustomPDF('both');document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between"><span>🖨️ طباعة أخطائي ومفضلتي PDF</span><span>📄</span></button>
-                            <button onclick="changeUsernamePrompt();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-amber-300"><span>🔑 اسمي وكود مزامنة أجهزتي</span><span>👤</span></button>
-                            <button onclick="toggleTheme();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between"><span id="desktop-theme-label">🖤 تبديل المظهر (داكن/AMOLED/فاتح)</span><span>🎨</span></button>
-                            <button onclick="toggleBgMotion();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-sky-300"><span id="desktop-bg-motion-label">⏸️ إيقاف حركة الخلفية</span><span>🌌</span></button>
-                            <a href="https://t.me/Med26JU_bot" target="_blank" class="w-full text-right px-3 py-2 rounded-xl text-xs font-extrabold hover:bg-[var(--bg-secondary)] flex items-center justify-between text-[var(--gold-bright)] border-t border-[var(--border-color)] pt-2"><span>✈️ بوت الدفعة الرسمي</span><span dir="ltr">@Med26JU_bot</span></a>
-                        </div>
+                <button id="top-user-badge" onclick="changeUsernamePrompt()" class="med26-slim-pill flex items-center gap-1.5">
+                    <span>👤</span><span id="top-username-text" class="text-[var(--gold-bright)] font-black max-w-[92px] truncate">${savedUser}</span>
+                </button>
+
+                <!-- قائمة أدواتي الموحّدة المصغّرة (للكمبيوتر والآيباد) -->
+                <div id="my-tools-dropdown-wrap" class="relative hidden lg:block">
+                    <button type="button" onclick="document.getElementById('my-tools-menu').classList.toggle('hidden')" class="med26-slim-pill flex items-center gap-1"><span>⚙️ أدواتي</span><span class="text-[9px] opacity-75">▼</span></button>
+                    <div id="my-tools-menu" class="hidden absolute left-0 mt-2 w-56 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-2xl p-2 z-50 space-y-1 text-right">
+                        <button onclick="printCustomPDF('both');document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/5 flex items-center justify-between"><span>🖨️ طباعة PDF</span><span>📄</span></button>
+                        <button onclick="toggleTheme();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/5 flex items-center justify-between"><span id="desktop-theme-label">🖤 تبديل المظهر</span><span>🎨</span></button>
+                        <button onclick="toggleBgMotion();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/5 flex items-center justify-between"><span id="desktop-bg-motion-label">⏸️ إيقاف حركة الخلفية</span><span>🌌</span></button>
+                        <button onclick="toggleSoundMute();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/5 flex items-center justify-between"><span id="desktop-sound-label">🔊 الأصوات الهادئة: مفعّلة</span><span>🎵</span></button>
+                        <button onclick="toggleMistakeToastsPref();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/5 flex items-center justify-between"><span id="toggle-mistake-toasts-label">🔕 إيقاف إشعارات الأخطاء</span><span>🔔</span></button>
+                        <a href="https://t.me/Med26JU_bot" target="_blank" class="w-full text-right px-3 py-2 rounded-xl text-xs font-extrabold hover:bg-white/5 flex items-center justify-between text-[var(--gold-bright)] border-t border-[var(--border-color)]/60 pt-2"><span>✈️ بوت الدفعة</span><span dir="ltr">@Med26JU_bot</span></a>
+                    </div>
+                </div>
+
+                <!-- قائمة أدواتي المصغّرة للجوال والآيباد -->
+                <div id="mob-tools-dropdown-wrap" class="relative lg:hidden">
+                    <button type="button" onclick="document.getElementById('mob-tools-menu').classList.toggle('hidden')" class="med26-slim-pill flex items-center gap-1"><span>⚙️</span><span class="hidden sm:inline">أدواتي</span></button>
+                    <div id="mob-tools-menu" class="hidden absolute left-0 mt-2 w-56 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-2xl p-2 z-50 space-y-1 text-right">
+                        <button id="mob-fav" onclick="startTraining({source:'bookmarks'});document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/5 flex items-center justify-between"><span>⭐ المفضلة (<span id="mob-fav-count">0</span>)</span><span>⭐</span></button>
+                        <button onclick="printCustomPDF('both');document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/5 flex items-center justify-between"><span>🖨️ طباعة PDF</span><span>📄</span></button>
+                        <button onclick="toggleTheme();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/5 flex items-center justify-between"><span id="mob-theme-label">🖤 تبديل المظهر</span><span>🎨</span></button>
+                        <button onclick="toggleBgMotion();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/5 flex items-center justify-between"><span id="mob-bg-motion-label">⏸️ إيقاف حركة الخلفية</span><span>🌌</span></button>
+                        <button onclick="toggleSoundMute();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/5 flex items-center justify-between"><span id="mob-sound-label">🔊 الأصوات الهادئة: مفعّلة</span><span>🎵</span></button>
+                        <button onclick="toggleMistakeToastsPref();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/5 flex items-center justify-between"><span id="mob-toggle-mistake-toasts-label">🔕 إيقاف إشعارات الأخطاء</span><span>🔔</span></button>
+                        <a href="https://t.me/Med26JU_bot" target="_blank" class="w-full text-right px-3 py-2 rounded-xl text-xs font-extrabold hover:bg-white/5 flex items-center justify-between text-[var(--gold-bright)] border-t border-[var(--border-color)]/60 pt-2"><span>✈️ بوت الدفعة</span><span dir="ltr">@Med26JU_bot</span></a>
                     </div>
                 </div>
             </div>
         </div>
+
+        <!-- شريط تنقّل مصغّر للجوال والتابلت فقط -->
+        <div id="mobile-top-nav-row" class="lg:hidden border-t border-[var(--border-color)]/45 px-2.5 py-1">
+            <div id="mobile-top-nav" class="grid grid-cols-5 gap-1">
+                <button onclick="switchView('home')" id="mob-home" class="med26-mob-tab ${defView === 'home' ? 'active' : ''}">🏠 الرئيسية</button>
+                <button onclick="switchView('atlas')" id="mob-atlas" class="med26-mob-tab ${defView === 'atlas' ? 'active' : ''}">🖼️ الأطلس</button>
+                <button onclick="openLabChecklistModal()" id="mob-top-checklist-btn" type="button" class="med26-mob-tab">✅ <span id="mob-cl-badge">0/12</span></button>
+                <button onclick="startTraining({source:'mistakes'})" id="mob-top-mistakes-btn" type="button" class="med26-mob-tab">🎯 (<span id="mob-top-mistake-count">0</span>)</button>
+                <button onclick="switchView('scoreboard')" id="mob-scoreboard" class="med26-mob-tab ${defView === 'scoreboard' ? 'active' : ''}">🔥 المتصدرين</button>
+            </div>
+        </div>
     </header>
 
-    <main class="flex-grow max-w-[1440px] w-[95%] mx-auto py-3.5 sm:py-6 space-y-4 sm:space-y-6 relative z-10">
+    <main class="flex-grow max-w-[1320px] w-[96%] mx-auto py-5 sm:py-7 space-y-6 relative z-10">
 
-        <!-- 1. الرئيسية (نظام Bento متوازن بـ 3 أعمدة على البيسي بدون فراغ في المنتصف) -->
-        <section id="view-home" class="${defView === 'home' ? '' : 'hidden'} space-y-4 sm:space-y-6">
+        <!-- 1. الرئيسية: مطابقة 100% لهوية وتصميم البوابة الرئيسية الفخمة (بدون صورة) + هيكلة فخمة للمواد والمحاضرات -->
+        <section id="view-home" class="${defView === 'home' ? 'comp-home-shell' : 'hidden comp-home-shell'} space-y-6">
 
-            <div id="bento-hero-upgraded" class="app-card rounded-3xl p-4 sm:p-6">
-                <img data-logo alt="" class="card-watermark">
-                <div class="relative z-10 grid grid-cols-1 xl:grid-cols-12 gap-4 items-center">
-
-                    <!-- العمود الأيمن: الترحيب والعنوان والأزرار السريعة -->
-                    <div class="xl:col-span-5 space-y-3 text-center xl:text-right">
-                        <div class="flex flex-wrap items-center justify-center xl:justify-start gap-2">
-                            <span class="text-xs sm:text-sm font-extrabold text-[var(--text-muted)]">مرحباً بك يا دكتور،</span>
-                            <span id="bento-welcome-name" class="text-sm sm:text-lg font-black text-[var(--gold-bright)]">${savedUser}</span>
-                            <span id="bento-welcome-rank" class="px-2.5 py-0.5 rounded-full text-[11px] font-black border text-sky-300 border-sky-400/40 bg-sky-500/15">🌱 مبتدئ</span>
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[10px] sm:text-[11px] font-bold text-[var(--gold-bright)]">تجميعات 2018 – 2025</span>
-                        </div>
-                        <h2 class="text-lg sm:text-2xl font-black leading-snug">بنك التجميعات والتدريبات التفاعلي لـ Foundation 2</h2>
-                        <div class="flex flex-wrap justify-center xl:justify-start gap-2 pt-0.5">
-                            <button onclick="resumeLastSession()" class="w-full sm:w-auto gold-btn px-4 py-2.5 rounded-2xl text-right flex items-center justify-between sm:justify-start gap-2.5 shadow-lg">
-                                <span class="text-base">▶️</span>
-                                <div><div class="text-xs sm:text-sm font-black leading-tight">أكمل من حيث توقفت</div><div id="continue-session-subtext" class="text-[10px] font-bold opacity-85">ابدأ بالمحطات الأكثر تكراراً</div></div>
-                            </button>
-                            <button onclick="switchView('atlas')" class="pill-btn px-3 py-2 rounded-xl text-xs font-black">🖼️ الأطلس</button>
-                            <button onclick="startBlitzMode()" class="pill-btn px-3 py-2 rounded-xl text-xs font-extrabold text-amber-300">⚡ 60ث</button>
-                            <button onclick="printCustomPDF('both')" class="pill-btn px-3 py-2 rounded-xl text-xs font-bold">🖨️ PDF</button>
+            <!-- أ) الهيرو الملكي المطابق للبوابة + بطاقة أنكي الزجاجية -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch med26-reveal">
+                <div id="bento-hero-upgraded" class="${isTheoryPage ? 'lg:col-span-7' : 'lg:col-span-12'} med26-obsidian-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4">
+                    <!-- تأثير الموج الحريري المتحرك داخل البطاقة الرئيسية -->
+                    <div class="med26-hero-wave-layer" aria-hidden="true">
+                        <svg class="med26-hero-wave-svg" viewBox="0 0 900 320" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="heroCardWaveFill" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:var(--silk-a-1, #fff1cc);stop-opacity:0.20"/>
+                                    <stop offset="50%" style="stop-color:var(--silk-a-2, #d8af67);stop-opacity:0.12"/>
+                                    <stop offset="100%" style="stop-color:var(--silk-a-3, #7d5b20);stop-opacity:0.01"/>
+                                </linearGradient>
+                                <linearGradient id="heroCardWaveStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" style="stop-color:var(--silk-stroke-a-edge, #cfa96b);stop-opacity:0.04"/>
+                                    <stop offset="50%" style="stop-color:var(--silk-stroke-a-mid, #fff2ce);stop-opacity:0.42"/>
+                                    <stop offset="100%" style="stop-color:var(--silk-stroke-a-edge, #cfa96b);stop-opacity:0.04"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M-60,90 C160,10 340,210 580,105 C730,35 840,145 960,65 L960,215 C780,295 650,155 480,235 C250,335 120,145 -60,225 Z" fill="url(#heroCardWaveFill)"/>
+                            <path d="M-40,155 C190,65 360,245 600,145 C750,80 850,175 960,110" fill="none" stroke="url(#heroCardWaveStroke)" stroke-width="1.8"/>
+                        </svg>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="med26-luxury-badge"><span>✦</span><span>FOUNDATION 2 • تجميعات وتدريبات 2018 – 2025</span></span>
+                        <div class="flex items-center gap-1.5 text-[11px] font-bold text-[var(--text-muted)]">
+                            <span>أهلاً</span>
+                            <span id="bento-welcome-name" class="text-[var(--gold-bright)] font-black">${savedUser}</span>
+                            <button type="button" id="bento-welcome-rank" onclick="openRankRoadmapModal()" title="اضغط لعرض سلم الألقاب وتقدّمك" class="med26-rank-badge rank-tier-0"><span class="rank-crest">✦</span><span>بداية المسار</span></button>
                         </div>
                     </div>
 
-                    <!-- العمود الأوسط: العدّاد التنازلي + شريط الإحصائيات الثلاثية (يملى الفراغ بتوازن) -->
-                    <div class="xl:col-span-4 space-y-2.5">
-                        <div class="bg-[var(--bg-secondary)]/90 border border-amber-500/40 rounded-2xl px-3.5 py-2.5 flex flex-wrap justify-between items-center gap-2">
-                            <div class="flex items-center gap-1.5"><span class="text-sm sm:text-base">⏳</span><span class="text-[11px] sm:text-xs font-extrabold text-[var(--gold-bright)]">اختبار F2 OSPE:</span></div>
-                            <div class="flex items-center gap-1.5 text-center" dir="ltr">
-                                <div class="bg-[var(--bg-card)] px-2 py-0.5 rounded-lg border border-[var(--border-color)] min-w-[44px]"><span id="cd-days" class="text-xs sm:text-sm font-black text-[var(--gold-bright)]">00</span><span class="block text-[8px] text-[var(--text-muted)]">DAYS</span></div>
-                                <div class="bg-[var(--bg-card)] px-2 py-0.5 rounded-lg border border-[var(--border-color)] min-w-[44px]"><span id="cd-hours" class="text-xs sm:text-sm font-black text-[var(--text-main)]">00</span><span class="block text-[8px] text-[var(--text-muted)]">HRS</span></div>
-                                <div class="bg-[var(--bg-card)] px-2 py-0.5 rounded-lg border border-[var(--border-color)] min-w-[44px]"><span id="cd-mins" class="text-xs sm:text-sm font-black text-[var(--text-main)]">00</span><span class="block text-[8px] text-[var(--text-muted)]">MIN</span></div>
-                                <div class="bg-[var(--bg-card)] px-2 py-0.5 rounded-lg border border-[var(--border-color)] min-w-[44px]"><span id="cd-secs" class="text-xs sm:text-sm font-black text-amber-400">00</span><span class="block text-[8px] text-[var(--text-muted)]">SEC</span></div>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <div class="med26-hero-logo-box med26-hero-logo-sm hidden sm:flex">
+                                <img data-logo alt="MED26" class="w-full h-full object-contain">
+                            </div>
+                            <div class="space-y-1 min-w-0">
+                                <h2 class="text-xl sm:text-2xl xl:text-[28px] font-black text-white leading-tight">تجربة مذاكرة متكاملة <span class="whitespace-nowrap">لـ <span class="med26-gold-foil-text">MED26</span></span></h2>
+                                <p class="text-xs sm:text-[13px] text-[var(--text-muted)] font-semibold">اختر المادة لاستعراض المحاضرات واللابات مرتّبة بالتجميعات والتدريبات.</p>
                             </div>
                         </div>
-                        <div class="grid grid-cols-3 gap-2">
-                            <div class="bg-[var(--bg-secondary)]/85 border border-[var(--border-color)] rounded-xl px-2.5 py-2 text-center"><div class="text-[9px] text-[var(--text-muted)] font-bold">سلسلة الإجابات</div><div id="hero-quick-streak" class="text-[11px] sm:text-xs font-black text-amber-300 mt-0.5">🔥 0 متتالية</div></div>
-                            <div onclick="openLabChecklistModal()" class="bg-[var(--bg-secondary)]/85 border border-[var(--border-color)] rounded-xl px-2.5 py-2 text-center cursor-pointer hover:border-emerald-400"><div class="text-[9px] text-[var(--text-muted)] font-bold">ختم اللابات</div><div id="hero-quick-labs" class="text-[11px] sm:text-xs font-black text-emerald-400 mt-0.5">✅ 0/12 لاب</div></div>
-                            <div onclick="switchView('scoreboard')" class="bg-[var(--bg-secondary)]/85 border border-[var(--border-color)] rounded-xl px-2.5 py-2 text-center cursor-pointer hover:border-amber-400"><div class="text-[9px] text-[var(--text-muted)] font-bold">ترتيبك بالدفعة</div><div id="hero-quick-rank" class="text-[11px] sm:text-xs font-black text-[var(--gold-bright)] mt-0.5">🏆 #--</div></div>
+                        <button onclick="resumeLastSession()" class="gold-btn px-4 py-3 rounded-2xl text-xs sm:text-sm font-black shrink-0 flex items-center justify-center gap-2 shadow-xl">
+                            <span>▶️</span>
+                            <span>أكمل من حيث توقفت</span>
+                        </button>
+                    </div>
+                    <div id="continue-session-subtext" class="hidden">ابدأ بالتجميعات الأكثر تكراراً</div>
+
+                    <div class="pt-3 border-t border-white/10 flex flex-wrap items-center gap-1.5">
+                        <button onclick="switchView('custom')" class="med26-slim-pill text-[11px]">🎯 تدريب مخصص</button>
+                        <button onclick="startExamSimulator()" class="med26-slim-pill text-[11px]">⏱️ المحاكي (18)</button>
+                        <button onclick="startBlitzMode()" class="med26-slim-pill text-[11px]">⚡ تحدي 60ث</button>
+                        <button onclick="createDirectFriendChallenge()" class="med26-slim-pill text-[11px]">⚔️ تحدي 1v1</button>
+                        <button onclick="switchView('atlas')" class="med26-slim-pill text-[11px]">🖼️ الأطلس</button>
+                    </div>
+                </div>
+
+                ${isTheoryPage ? `<!-- بطاقة أنكي الزجاجية المدمجة -->
+                <div id="home-anki-card" data-custom-site-text="1" class="lg:col-span-5 med26-obsidian-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-3.5">
+                    <div class="flex justify-between items-center gap-2 border-b border-white/10 pb-3">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-white/5 border border-[#cfa96b]/35 flex items-center justify-center text-base shrink-0">🃏</span>
+                            <div class="min-w-0">
+                                <h3 class="text-sm sm:text-base font-black text-[var(--gold-bright)] truncate">بطاقات النظري التفاعلية</h3>
+                                <p class="text-[10px] text-[var(--text-muted)] font-semibold">نظام التكرار المتباعد SM-2 • الفاينل</p>
+                            </div>
+                        </div>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-black/40 text-[#ebd2a4] border border-[#cfa96b]/35 shrink-0">SM-2</span>
+                    </div>
+
+                    <button id="home-mq-due-banner" type="button" onclick="openAnkiPage({source:'due'})" class="w-full bg-black/35 hover:border-[#ebd2a4]/60 border border-white/10 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 transition text-right">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-sm shrink-0">⏰</span>
+                            <span class="text-xs font-extrabold text-[var(--text-main)] truncate">مستحق للمراجعة اليوم (Due Today)</span>
+                        </div>
+                        <span id="home-mq-due" class="px-2.5 py-0.5 rounded-lg text-xs font-black bg-white/5 text-[var(--gold-bright)] border border-[#cfa96b]/30 shrink-0">0</span>
+                    </button>
+
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="bg-black/30 border border-white/10 rounded-xl p-2 text-center">
+                            <div id="home-mq-mastered" class="text-xs sm:text-sm font-black text-white">0</div>
+                            <div class="text-[10px] text-[var(--text-muted)] font-bold">أتقنتها</div>
+                        </div>
+                        <div onclick="openAnkiPage({source:'bookmarks'})" class="bg-black/30 border border-white/10 rounded-xl p-2 text-center cursor-pointer hover:border-[#cfa96b]/50 transition">
+                            <div id="home-mq-bookmarks" class="text-xs sm:text-sm font-black text-[var(--gold-bright)]">0</div>
+                            <div class="text-[10px] text-[var(--text-muted)] font-bold">⭐ المفضلة</div>
+                        </div>
+                        <div onclick="openAnkiPage({source:'mistakes'})" class="bg-black/30 border border-white/10 rounded-xl p-2 text-center cursor-pointer hover:border-[#cfa96b]/50 transition">
+                            <div id="home-mq-mistakes" class="text-xs sm:text-sm font-black text-rose-300">0</div>
+                            <div class="text-[10px] text-[var(--text-muted)] font-bold">🎯 أخطائي</div>
                         </div>
                     </div>
 
-                    <!-- العمود الأيسر: مربعات الأرقام الأربعة (2×2 على البيسي و 4×1 على الجوال والآيباد) -->
-                    <div class="xl:col-span-3 grid grid-cols-4 xl:grid-cols-2 gap-2">
-                        <div class="bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl p-2.5 text-center"><div class="text-base sm:text-xl font-black text-[var(--gold-bright)]" id="stat-total">0</div><div class="text-[10px] text-[var(--text-muted)] font-bold">المحطات</div></div>
-                        <div class="bg-[var(--bg-secondary)] border border-emerald-500/40 rounded-xl p-2.5 text-center"><div class="text-base sm:text-xl font-black text-emerald-400" id="stat-mastered">0</div><div class="text-[10px] text-emerald-300 font-bold">أتقنتها</div></div>
-                        <div onclick="startTraining({source:'bookmarks'})" class="bg-[var(--bg-secondary)] border border-amber-400/50 rounded-xl p-2.5 text-center cursor-pointer hover:bg-amber-500/10"><div class="text-base sm:text-xl font-black text-amber-300" id="stat-bookmarks">0</div><div class="text-[10px] text-amber-200 font-bold">⭐ المفضلة</div></div>
-                        <div onclick="startTraining({source:'mistakes'})" class="bg-[var(--bg-secondary)] border border-red-400/40 rounded-xl p-2.5 text-center cursor-pointer hover:bg-red-500/10"><div class="text-base sm:text-xl font-black text-red-400" id="stat-mistakes">0</div><div class="text-[10px] text-red-300 font-bold">🎯 أخطائي</div></div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="openAnkiPage()" class="gold-btn py-2 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5"><span>🃏</span><span>تصفّح البطاقات</span></button>
+                        <button type="button" onclick="openAnkiPage({custom:1})" class="med26-slim-pill py-2 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5"><span>🧩</span><span>جلسة مخصصة</span></button>
+                    </div>
+                    <div class="hidden">
+                        <button type="button" onclick="openAnkiPage({kind:'mcq'})">MCQ</button>
+                        <button type="button" onclick="openAnkiPage({kind:'case'})">Case</button>
+                        <button type="button" onclick="openAnkiPage({kind:'match'})">Match</button>
+                        <button type="button" onclick="openAnkiPage({kind:'order'})">Order</button>
+                    </div>
+                </div>` : ''}
+            </div>
+
+            <!-- ب) مسرح المواد التحريري الفخم (قائمة المواد الشفافة على اليمين مطابقة للبوابة 100% + لوحة المحاضرات ثابتة الحجم على اليسار) -->
+            <div id="comp-editorial-stage" class="comp-editorial-stage py-2 sm:py-3 med26-reveal">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center relative z-10">
+                    <!-- اليمين: قائمة المواد الشفافة مباشرة فوق الخلفية المتحركة (نفس البوابة الفخمة) -->
+                    <div class="lg:col-span-5 space-y-3.5">
+                        <div class="flex items-center justify-between px-2">
+                            <span class="comp-section-kicker">✦ المواد الدراسية • SUBJECTS</span>
+                            <span id="comp-subjects-counter" class="text-[11px] font-bold text-[var(--text-muted)]">0 مواد</span>
+                        </div>
+                        <div id="comp-subject-list" class="comp-editorial-list">
+                            <div class="comp-editorial-track">
+                                <div id="comp-editorial-indicator" class="comp-editorial-indicator"></div>
+                            </div>
+                            <div id="comp-subject-rows" class="space-y-1.5"></div>
+                        </div>
+                    </div>
+
+                    <!-- اليسار: لوحة المحاضرات/اللابات ثابتة الحجم بتصميم زجاجي فاخر وانسيابية هادئة -->
+                    <div class="lg:col-span-7">
+                        <div id="comp-preview-panel" class="comp-preview-frame p-5 sm:p-6 text-right"></div>
                     </div>
                 </div>
             </div>
 
-            <!-- واحة الأذكار المدمجة القابلة للطي -->
-            <div id="home-adhkar-oasis" class="app-card rounded-2xl px-3.5 py-2.5 sm:px-5 border border-emerald-500/40 space-y-2.5">
-                <div class="flex justify-between items-center gap-2">
+            <!-- حاوية بديلة تُعرض فقط إذا كان القسم فارغاً بدون مواد -->
+            <div id="comp-empty-fallback" class="hidden grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6"></div>
+
+            <!-- ج) شريط مضغوط للأذكار والأدوات والإحصائيات الثانوية -->
+            <div id="home-extras-bar" class="med26-obsidian-card rounded-2xl px-4 py-3 space-y-3 med26-reveal">
+                <div class="flex flex-wrap justify-between items-center gap-2.5">
                     <div onclick="rotateGlobalAdhkar()" class="cursor-pointer flex items-center gap-2 min-w-0 flex-1">
-                        <span class="text-base shrink-0">📿</span>
-                        <span class="text-xs font-black text-emerald-300 shrink-0 hidden sm:inline">واحة الأذكار:</span>
+                        <span class="text-sm shrink-0">📿</span>
                         <span class="live-dhikr-text text-xs sm:text-sm font-bold text-[var(--gold-bright)] truncate">${initDhikr}</span>
                     </div>
-                    <button type="button" onclick="toggleAdhkarDrawer()" class="pill-btn px-2.5 py-1 rounded-xl text-[10px] font-black text-emerald-300 shrink-0"><span id="adhkar-toggle-arrow">${adhkarOpen ? 'طي ▴' : 'تسبيح ▾'}</span></button>
-                </div>
-                <div id="adhkar-collapsible-body" class="${adhkarOpen ? '' : 'hidden'} flex flex-wrap justify-center sm:justify-start items-center gap-1.5 pt-2 border-t border-[var(--border-color)]">
-                    <button onclick="incrementTasbeehCounter(this,'1')" class="pill-btn px-2.5 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1.5"><span>سبحان الله وبحمده</span><span class="tasbeeh-count px-1.5 rounded-full bg-emerald-500/25 text-emerald-300 font-black">${t1}</span></button>
-                    <button onclick="incrementTasbeehCounter(this,'2')" class="pill-btn px-2.5 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1.5"><span>أستغفر الله</span><span class="tasbeeh-count px-1.5 rounded-full bg-amber-500/25 text-amber-300 font-black">${t2}</span></button>
-                    <button onclick="incrementTasbeehCounter(this,'3')" class="pill-btn px-2.5 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1.5"><span>اللهم صلِّ على محمد</span><span class="tasbeeh-count px-1.5 rounded-full bg-sky-500/25 text-sky-300 font-black">${t3}</span></button>
-                    <button onclick="incrementTasbeehCounter(this,'4')" class="pill-btn px-2.5 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1.5"><span>لا حول ولا قوة إلا بالله</span><span class="tasbeeh-count px-1.5 rounded-full bg-purple-500/25 text-purple-300 font-black">${t4}</span></button>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <div class="lg:col-span-8 app-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-4">
-                    <div class="flex flex-wrap justify-between items-center gap-2 border-b border-[var(--border-color)] pb-3">
-                        <div>
-                            <h3 class="text-base sm:text-xl font-black text-[var(--gold-bright)]">🎮 أطوار الاختبار والمنافسة (Game Modes)</h3>
-                            <p class="text-xs text-[var(--text-muted)] font-bold">اختر نمط التدريب المناسب لوقتك أو نافس زملاءك وجهاً لوجه في تحدي 1v1</p>
+                    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                        <div class="hidden sm:flex items-center gap-2 text-[11px] font-bold text-[var(--text-muted)] bg-black/35 px-3 py-1 rounded-full border border-white/10">
+                            <span>✓ <strong id="home-mini-mastered" class="text-white">0</strong>/<span id="home-mini-total">0</span></span>
+                            <span class="opacity-40">•</span>
+                            <button type="button" onclick="startTraining({source:'mistakes'})" class="hover:underline">🎯 أخطائي: <strong id="home-mini-mistakes" class="text-[var(--gold-bright)]">0</strong></button>
                         </div>
-                        <div class="flex gap-1.5">
-                            <button onclick="startTraining({source:'bookmarks'})" class="pill-btn px-3 py-1.5 rounded-xl text-xs font-bold text-amber-300">⭐ المفضلة (<span id="fav-count-btn">0</span>)</button>
-                            <button onclick="startTraining({source:'mistakes'})" class="pill-btn px-3 py-1.5 rounded-xl text-xs font-bold text-red-400">🎯 مراجعة أخطائي (<span id="mistake-count-btn">0</span>)</button>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                        <div onclick="switchView('custom')" class="gamemode-card rounded-2xl p-4 cursor-pointer flex flex-col justify-between space-y-3">
-                            <div class="space-y-1.5"><div class="flex justify-between items-center"><span class="text-2xl">🎯</span><span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">فلترة اللابات</span></div><h4 class="font-black text-sm sm:text-base text-white">تدريب مخصص</h4><p class="text-[11px] text-[var(--text-muted)] leading-relaxed">اختر المواد واللابات الفرعية والسنوات لتوليد اختبارك الخاص.</p></div>
-                            <div class="text-xs font-black text-[var(--gold-bright)] flex items-center justify-between pt-2 border-t border-[var(--border-color)]"><span>إعداد الاختبار</span><span>⬅️</span></div>
-                        </div>
-                        <div onclick="startExamSimulator()" class="gamemode-card rounded-2xl p-4 cursor-pointer flex flex-col justify-between space-y-3 border-amber-500/50">
-                            <div class="space-y-1.5"><div class="flex justify-between items-center"><span class="text-2xl">⏱️</span><span class="text-[10px] font-black px-2 py-0.5 rounded-full gold-btn">الدرجة من 20</span></div><h4 class="font-black text-sm sm:text-base text-white">محاكي (18 محطة)</h4><p class="text-[11px] text-[var(--text-muted)] leading-relaxed">محاكاة كاملة للاختبار الفعلي مع إخفاء اسم اللاب ومؤقت 90 ثانية.</p></div>
-                            <div id="gamemode-fastest-time" class="text-[11px] font-black text-emerald-400 pt-2 border-t border-[var(--border-color)]">⚡ أسرع وقت مسجل في الدفعة: --:--</div>
-                        </div>
-                        <div onclick="startBlitzMode()" class="gamemode-card rounded-2xl p-4 cursor-pointer flex flex-col justify-between space-y-3">
-                            <div class="space-y-1.5"><div class="flex justify-between items-center"><span class="text-2xl">⚡</span><span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">25 سؤال MCQ</span></div><h4 class="font-black text-sm sm:text-base text-amber-300">تحدي 60 ثانية</h4><p class="text-[11px] text-[var(--text-muted)] leading-relaxed">تحدي السرعة القصوى لحل أكبر عدد من المحطات خلال دقيقة واحدة!</p></div>
-                            <div class="text-xs font-black text-amber-300 flex items-center justify-between pt-2 border-t border-[var(--border-color)]"><span>ابدأ التحدي السريع</span><span>🚀</span></div>
-                        </div>
-                    </div>
-                    <div class="flex flex-wrap gap-2 pt-1">
-                        <button onclick="createDirectFriendChallenge()" class="flex-1 pill-btn py-2.5 px-4 rounded-xl text-xs font-black text-emerald-300">⚔️ تحدي صاحبي 1v1 (العب ونافسه بنتيجتك ووقتك)</button>
-                        <button onclick="startTraining({highYield:true})" class="flex-1 pill-btn py-2.5 px-4 rounded-xl text-xs font-black text-amber-300">🔥 مراجعة المحطات الأكثر تكراراً (High-Yield)</button>
+                        <button type="button" onclick="toggleHomeExtrasDrawer()" class="med26-slim-pill text-[11px] shrink-0"><span id="home-extras-toggle-label">${homeExtrasOpen ? 'طي الأدوات ▴' : 'أدوات وإحصائيات ▾'}</span></button>
                     </div>
                 </div>
 
-                <div id="home-anki-card" data-custom-site-text="1" class="lg:col-span-4 app-card rounded-3xl p-5 flex flex-col justify-between space-y-3.5 border-2 border-sky-400/55">
-                    <div class="space-y-3">
-                        <div class="flex justify-between items-start gap-2 border-b border-[var(--border-color)] pb-3">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                <div class="w-10 h-10 rounded-2xl bg-sky-500/20 border border-sky-400/50 flex items-center justify-center text-xl shrink-0">🃏</div>
-                                <div class="min-w-0">
-                                    <h3 class="text-sm sm:text-base font-black text-[var(--gold-bright)] truncate">بطاقات أنكي التفاعلية</h3>
-                                    <p class="text-[10px] sm:text-[11px] text-[var(--text-muted)] font-bold">MedQuest • 7 مواد و20 محاضرة (منفصل)</p>
-                                </div>
-                            </div>
-                            <span class="px-2.5 py-1 rounded-xl text-[10px] font-black bg-sky-500/20 text-sky-300 border border-sky-400/40 shrink-0">789 بطاقة</span>
-                        </div>
-
-                        <div class="grid grid-cols-3 gap-2">
-                            <div class="bg-[var(--bg-secondary)] border border-emerald-500/35 rounded-xl p-2 text-center">
-                                <div id="home-mq-mastered" class="text-sm sm:text-base font-black text-emerald-400">0</div>
-                                <div class="text-[9px] text-emerald-300 font-bold">أتقنتها</div>
-                            </div>
-                            <div onclick="openAnkiPage({source:'bookmarks'})" class="bg-[var(--bg-secondary)] border border-amber-400/40 rounded-xl p-2 text-center cursor-pointer hover:bg-amber-500/10 transition">
-                                <div id="home-mq-bookmarks" class="text-sm sm:text-base font-black text-amber-300">0</div>
-                                <div class="text-[9px] text-amber-200 font-bold">⭐ المفضلة</div>
-                            </div>
-                            <div onclick="openAnkiPage({source:'mistakes'})" class="bg-[var(--bg-secondary)] border border-rose-400/40 rounded-xl p-2 text-center cursor-pointer hover:bg-rose-500/10 transition">
-                                <div id="home-mq-mistakes" class="text-sm sm:text-base font-black text-rose-400">0</div>
-                                <div class="text-[9px] text-rose-300 font-bold">🎯 أخطائي</div>
+                <div id="home-extras-body" class="${homeExtrasOpen ? '' : 'hidden'} pt-3 border-t border-white/10 space-y-3">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+                        <div class="lg:col-span-5 rounded-2xl px-4 py-2.5 flex flex-wrap justify-between items-center gap-2 bg-black/35 border border-white/10">
+                            <div class="flex items-center gap-1.5"><span class="text-sm">⏳</span><span class="text-xs font-extrabold text-[var(--gold-bright)]">اختبار F2 OSPE:</span></div>
+                            <div class="flex items-center gap-1.5 text-center" dir="ltr">
+                                <div class="bg-black/45 px-2 py-1 rounded-lg border border-white/10 min-w-[42px]"><span id="cd-days" class="text-xs sm:text-sm font-black text-[var(--gold-bright)]">00</span><span class="block text-[8px] text-[var(--text-muted)]">DAYS</span></div>
+                                <div class="bg-black/45 px-2 py-1 rounded-lg border border-white/10 min-w-[42px]"><span id="cd-hours" class="text-xs sm:text-sm font-black text-white">00</span><span class="block text-[8px] text-[var(--text-muted)]">HRS</span></div>
+                                <div class="bg-black/45 px-2 py-1 rounded-lg border border-white/10 min-w-[42px]"><span id="cd-mins" class="text-xs sm:text-sm font-black text-white">00</span><span class="block text-[8px] text-[var(--text-muted)]">MIN</span></div>
+                                <div class="bg-black/45 px-2 py-1 rounded-lg border border-white/10 min-w-[42px]"><span id="cd-secs" class="text-xs sm:text-sm font-black text-[var(--gold-bright)]">00</span><span class="block text-[8px] text-[var(--text-muted)]">SEC</span></div>
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-2 gap-1.5">
-                            <button type="button" onclick="openAnkiPage({kind:'mcq'})" class="pill-btn px-2.5 py-2 rounded-xl text-[11px] font-extrabold flex items-center justify-between gap-1"><span>📝 اختيارات</span><span class="text-sky-300 font-black">655</span></button>
-                            <button type="button" onclick="openAnkiPage({kind:'case'})" class="pill-btn px-2.5 py-2 rounded-xl text-[11px] font-extrabold flex items-center justify-between gap-1"><span>🩺 حالات</span><span class="text-rose-300 font-black">43</span></button>
-                            <button type="button" onclick="openAnkiPage({kind:'match'})" class="pill-btn px-2.5 py-2 rounded-xl text-[11px] font-extrabold flex items-center justify-between gap-1"><span>🔗 توصيل</span><span class="text-purple-300 font-black">58</span></button>
-                            <button type="button" onclick="openAnkiPage({kind:'order'})" class="pill-btn px-2.5 py-2 rounded-xl text-[11px] font-extrabold flex items-center justify-between gap-1"><span>🔢 ترتيب</span><span class="text-amber-300 font-black">33</span></button>
+                        <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            <div class="bg-black/30 border border-white/10 rounded-xl p-2 text-center"><div class="text-sm sm:text-base font-black text-[var(--gold-bright)]" id="stat-total">0</div><div class="text-[10px] text-[var(--text-muted)] font-bold">المحطات</div></div>
+                            <div class="bg-black/30 border border-white/10 rounded-xl p-2 text-center"><div class="text-sm sm:text-base font-black text-emerald-400" id="stat-mastered">0</div><div class="text-[10px] text-[var(--text-muted)] font-bold">أتقنتها</div></div>
+                            <div onclick="startTraining({source:'bookmarks'})" class="bg-black/30 border border-white/10 rounded-xl p-2 text-center cursor-pointer hover:border-[#cfa96b]/60"><div class="text-sm sm:text-base font-black text-[var(--gold-bright)]" id="stat-bookmarks">0</div><div class="text-[10px] text-[var(--text-muted)] font-bold">⭐ المفضلة (<span id="fav-count-btn">0</span>)</div></div>
+                            <div onclick="startTraining({source:'mistakes'})" class="bg-black/30 border border-white/10 rounded-xl p-2 text-center cursor-pointer hover:border-[#cfa96b]/60"><div class="text-sm sm:text-base font-black text-rose-400" id="stat-mistakes">0</div><div class="text-[10px] text-[var(--text-muted)] font-bold">🎯 أخطائي (<span id="mistake-count-btn">0</span>)</div></div>
                         </div>
                     </div>
 
-                    <div class="space-y-2 pt-1">
-                        <button type="button" onclick="openAnkiPage()" class="w-full gold-btn py-2.5 px-4 rounded-xl text-xs sm:text-sm font-black shadow-lg flex items-center justify-center gap-2"><span>🃏</span><span>تصفّح بطاقات أنكي والمحاضرات</span><span>⬅️</span></button>
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div class="flex flex-wrap items-center gap-3 text-[11px] font-bold text-[var(--text-muted)]">
+                            <span id="hero-quick-streak" class="text-[var(--gold-bright)] font-black">🔥 0 متتالية</span>
+                            <span>•</span>
+                            <span onclick="openLabChecklistModal()" id="hero-quick-labs" class="cursor-pointer hover:underline text-white">✅ 0/12 لاب</span>
+                            <span>•</span>
+                            <span onclick="switchView('scoreboard')" id="hero-quick-rank" class="cursor-pointer hover:underline text-[var(--gold-bright)]">🏆 #--</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="startTraining({highYield:true})" class="med26-slim-pill text-[11px]">🔥 الأكثر تكراراً</button>
+                            <button onclick="printCustomPDF('both')" class="med26-slim-pill text-[11px]">🖨️ طباعة PDF</button>
+                            <span id="gamemode-fastest-time" class="hidden">⚡ --:--</span>
+                        </div>
+                    </div>
+
+                    <div id="home-adhkar-oasis" class="bg-black/30 border border-white/10 rounded-xl px-3 py-2 space-y-1.5">
+                        <div class="flex justify-between items-center gap-2">
+                            <span class="text-[11px] font-extrabold text-[var(--gold-bright)]">🌿 عدّاد التسبيح والأذكار</span>
+                            <button type="button" onclick="toggleAdhkarDrawer()" class="text-[11px] font-bold text-[var(--text-muted)] hover:text-[var(--gold-bright)]"><span id="adhkar-toggle-arrow">${adhkarOpen ? 'طي ▴' : 'إظهار التسبيح ▾'}</span></button>
+                        </div>
+                        <div id="adhkar-collapsible-body" class="${adhkarOpen ? '' : 'hidden'} flex flex-wrap items-center gap-1.5 pt-1">
+                            <button onclick="incrementTasbeehCounter(this,'1')" class="med26-slim-pill text-[11px] flex items-center gap-1.5"><span>سبحان الله وبحمده</span><span class="tasbeeh-count px-1.5 rounded-full bg-black/50 text-[var(--gold-bright)] font-black">${t1}</span></button>
+                            <button onclick="incrementTasbeehCounter(this,'2')" class="med26-slim-pill text-[11px] flex items-center gap-1.5"><span>أستغفر الله</span><span class="tasbeeh-count px-1.5 rounded-full bg-black/50 text-[var(--gold-bright)] font-black">${t2}</span></button>
+                            <button onclick="incrementTasbeehCounter(this,'3')" class="med26-slim-pill text-[11px] flex items-center gap-1.5"><span>اللهم صلِّ على محمد</span><span class="tasbeeh-count px-1.5 rounded-full bg-black/50 text-[var(--gold-bright)] font-black">${t3}</span></button>
+                            <button onclick="incrementTasbeehCounter(this,'4')" class="med26-slim-pill text-[11px] flex items-center gap-1.5"><span>لا حول ولا قوة إلا بالله</span><span class="tasbeeh-count px-1.5 rounded-full bg-black/50 text-[var(--gold-bright)] font-black">${t4}</span></button>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- شبكة المواد الديناميكية (تُملأ تلقائياً من sync-bridge.js) -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6"></div>
-
-            <div class="app-card rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-right">
-                <div class="flex items-center gap-4">
-                    <img data-logo class="h-11 hidden sm:block">
-                    <div><h4 class="text-base sm:text-lg font-extrabold text-[var(--gold-bright)]">💬 تواصل مع فريق العملي (Practical Team)</h4><p class="text-xs sm:text-sm text-[var(--text-muted)]">لإرسال أي ملاحظات أو تصحيحات أو استفسارات تواصل معنا مباشرة عبر بوت الدفعة</p></div>
+            <div class="med26-obsidian-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-right med26-reveal">
+                <div class="flex items-center gap-3.5">
+                    <img data-logo class="h-9 hidden sm:block">
+                    <div><h4 class="text-sm sm:text-base font-extrabold text-[var(--gold-bright)]">💬 تواصل مع فريق التجميعات</h4><p class="text-xs text-[var(--text-muted)]">لإرسال أي ملاحظات أو تصحيحات تواصل معنا مباشرة عبر بوت الدفعة</p></div>
                 </div>
-                <a href="https://t.me/Med26JU_bot" target="_blank" class="w-full sm:w-auto gold-btn px-6 py-3 rounded-2xl text-sm font-black flex justify-center items-center gap-2 shrink-0"><span>✈️ بوت الدفعة:</span><span dir="ltr">@Med26JU_bot</span></a>
+                <a href="https://t.me/Med26JU_bot" target="_blank" class="w-full sm:w-auto gold-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black flex justify-center items-center gap-2 shrink-0"><span>✈️ بوت الدفعة:</span><span dir="ltr">@Med26JU_bot</span></a>
             </div>
         </section>
 
@@ -816,52 +1066,98 @@ function toggleAdhkarDrawer() {
             </div>
         </section>
 
-        <!-- 5. التدريب المخصص -->
+        <!-- 5. التدريب المخصص (بالتصميم الأوبسيدياني الفاخر المطابق للعملي والنظري) -->
         <section id="view-custom" class="${defView === 'custom' ? '' : 'hidden'} space-y-5">
-            ${dhikrBar('dhikr-banner-custom')}
-            <div class="app-card rounded-3xl p-5 sm:p-7 space-y-5">
-                <div class="flex flex-wrap justify-between items-center gap-3 border-b border-[var(--border-color)] pb-4">
-                    <div class="flex items-center gap-3"><img data-logo class="h-9 sm:h-11"><div><h2 class="text-lg sm:text-2xl font-black">🎯 إعداد التدريب السريع المخصص</h2><p class="text-xs sm:text-sm text-[var(--text-muted)]">اختر المواد، المعامل، والسنوات لتوليد اختبارك الخاص</p></div></div>
-                    <button onclick="switchView('home')" class="pill-btn px-4 py-2 rounded-xl text-xs font-bold">⬅️ عودة للرئيسية</button>
-                </div>
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-                    <div class="lg:col-span-7 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl p-4 space-y-2.5">
-                        <h3 class="text-sm sm:text-base font-extrabold text-[var(--gold-bright)]">1. اختر المواد (Subjects):</h3>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="custom-subjects"></div>
+            <!-- هيدر التدريب المخصص -->
+            <div class="med26-obsidian-card rounded-3xl p-5 sm:p-6 flex flex-wrap justify-between items-center gap-4">
+                <div class="flex items-center gap-3.5 min-w-0">
+                    <div class="med26-hero-logo-box med26-hero-logo-sm hidden sm:flex">
+                        <img data-logo alt="MED26" class="w-full h-full object-contain">
                     </div>
-                    <div id="custom-left-stacked-col" class="lg:col-span-5 flex flex-col gap-3.5">
-                        <div class="bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl p-4 space-y-2.5">
-                            <h3 class="text-sm sm:text-base font-extrabold text-[var(--gold-bright)]">2. مصدر الأسئلة (Category):</h3>
-                            <div class="grid grid-cols-3 gap-2">
-                                <label class="flex items-center gap-1.5 cursor-pointer font-bold text-xs bg-[var(--bg-card)] p-2.5 rounded-xl border border-[var(--border-color)]"><input type="radio" name="custom-cat" value="all" checked onchange="updateCustomCount()" class="accent-[#cfa96b]"> الكل</label>
-                                <label class="flex items-center gap-1.5 cursor-pointer font-bold text-xs bg-[var(--bg-card)] p-2.5 rounded-xl border border-[var(--border-color)]"><input type="radio" name="custom-cat" value="compilation" onchange="updateCustomCount()" class="accent-[#cfa96b]"> التجميعات</label>
-                                <label class="flex items-center gap-1.5 cursor-pointer font-bold text-xs bg-[var(--bg-card)] p-2.5 rounded-xl border border-[var(--border-color)]"><input type="radio" name="custom-cat" value="practice" onchange="updateCustomCount()" class="accent-[#cfa96b]"> التدريبات</label>
-                            </div>
-                        </div>
-                        <div class="bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl p-4 space-y-2.5">
-                            <h3 class="text-sm sm:text-base font-extrabold text-[var(--gold-bright)]">3. سنوات التجميعات (Years):</h3>
-                            <div class="grid grid-cols-4 gap-2" id="custom-years">${yearsHtml}</div>
-                        </div>
-                        <div class="bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl p-4 space-y-2.5">
-                            <h3 class="text-sm sm:text-base font-extrabold text-[var(--gold-bright)]">4. إعدادات الجلسة والمؤقت:</h3>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                                <div><label class="block text-[11px] text-[var(--text-muted)] mb-1 font-bold">نمط الأسئلة:</label><select id="custom-type" onchange="updateCustomCount()" class="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-2 text-xs font-bold"><option value="all">الكل</option><option value="flashcard">مقالي</option><option value="mcq">اختيارات MCQ</option></select></div>
-                                <div><label class="block text-[11px] text-[var(--text-muted)] mb-1 font-bold">عدد المحطات:</label><select id="custom-limit" class="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-2 text-xs font-bold"><option value="999">جميع المحطات المطابقة</option><option value="18">18 محطة</option><option value="10">10 محطات</option><option value="25">25 محطة</option><option value="50">50 محطة</option></select></div>
-                                <div><label class="block text-[11px] text-[var(--text-muted)] mb-1 font-bold">المؤقت:</label><select id="custom-timer" class="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl p-2 text-xs font-bold"><option value="0">بدون مؤقت</option><option value="60">60 ثانية</option><option value="90">90 ثانية</option><option value="120">120 ثانية</option></select></div>
-                            </div>
-                            <div class="flex flex-wrap gap-3 pt-1">
-                                <label class="flex items-center gap-1.5 cursor-pointer text-xs font-bold"><input type="checkbox" id="custom-shuffle" class="accent-[#cfa96b]"> ترتيب عشوائي للمحطات</label>
-                                <label class="flex items-center gap-1.5 cursor-pointer text-xs font-bold"><input type="checkbox" id="custom-highyield" onchange="updateCustomCount()" class="accent-[#cfa96b]"> الأكثر تكراراً فقط</label>
-                            </div>
-                        </div>
+                    <div class="space-y-1 min-w-0">
+                        <span class="med26-luxury-badge"><span>✦</span><span>CUSTOM SESSION BUILDER • تدريب مخصص</span></span>
+                        <h2 class="text-lg sm:text-2xl font-black text-white leading-tight">إعداد التدريب السريع المخصص</h2>
+                        <p class="text-xs sm:text-[13px] text-[var(--text-muted)] font-semibold">اختر المواد، المعامل، والسنوات لتوليد اختبارك الخاص</p>
                     </div>
                 </div>
-                <div class="pt-4 border-t border-[var(--border-color)] flex flex-col sm:flex-row justify-between items-center gap-3">
-                    <div class="text-sm font-bold">عدد المحطات المطابقة لاختياراتك: <span id="custom-match-count" class="text-xl font-black text-[var(--gold-bright)]">0</span></div>
-                    <div class="flex flex-col sm:flex-row gap-2.5 w-full sm:w-auto">
-                        <button onclick="launchCustomTraining()" class="w-full sm:w-auto gold-btn px-8 py-3 rounded-2xl text-sm font-black shadow-lg">🚀 ابدأ التدريب المخصص الآن</button>
-                        <button onclick="launchCustomFriendChallenge()" class="w-full sm:w-auto pill-btn px-6 py-3 rounded-2xl text-sm font-black text-emerald-300 border-emerald-500/50">⚔️ تحدي صاحبي 1v1 بهذه الإعدادات</button>
+                <button onclick="switchView('home')" class="med26-slim-pill px-4 py-2 text-xs font-extrabold">⬅️ عودة للرئيسية</button>
+            </div>
+
+            <!-- شبكة الاختيار والإعدادات -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <!-- اليمين: المواد والمعامل/المحاضرات -->
+                <div class="lg:col-span-7 med26-obsidian-card rounded-3xl p-5 space-y-4">
+                    <div class="flex flex-wrap justify-between items-center gap-2 border-b border-white/10 pb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="comp-section-kicker">01 • المواد الدراسية</span>
+                            <h3 class="text-sm sm:text-base font-black text-white">اختر المواد (Subjects)</h3>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="document.querySelectorAll('#custom-subjects input[type=checkbox]').forEach(c=>{c.checked=true;});document.querySelectorAll('#custom-subjects .sublabs-container-box').forEach(b=>b.classList.remove('hidden'));updateCustomCount();" class="med26-slim-pill text-[10.5px]">☑️ تحديد الكل</button>
+                            <button type="button" onclick="document.querySelectorAll('#custom-subjects input[type=checkbox]').forEach(c=>{c.checked=false;});document.querySelectorAll('#custom-subjects .sublabs-container-box').forEach(b=>b.classList.add('hidden'));updateCustomCount();" class="med26-slim-pill text-[10.5px]">☐ مسح الكل</button>
+                        </div>
                     </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="custom-subjects"></div>
+                </div>
+
+                <!-- اليسار: الفلاتر وإعدادات الجلسة -->
+                <div id="custom-left-stacked-col" class="lg:col-span-5 flex flex-col gap-4">
+                    <div class="med26-obsidian-card rounded-3xl p-5 space-y-3">
+                        <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+                            <span class="comp-section-kicker">02 • المصدر</span>
+                            <h3 class="text-xs sm:text-sm font-black text-white">مصدر الأسئلة (Category)</h3>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <label class="med26-custom-chip"><input type="radio" name="custom-cat" value="all" checked onchange="updateCustomCount()" class="w-3.5 h-3.5"><span>الكل</span></label>
+                            <label class="med26-custom-chip"><input type="radio" name="custom-cat" value="compilation" onchange="updateCustomCount()" class="w-3.5 h-3.5"><span>التجميعات</span></label>
+                            <label class="med26-custom-chip"><input type="radio" name="custom-cat" value="practice" onchange="updateCustomCount()" class="w-3.5 h-3.5"><span>التدريبات</span></label>
+                        </div>
+                    </div>
+
+                    <div class="med26-obsidian-card rounded-3xl p-5 space-y-3">
+                        <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+                            <span class="comp-section-kicker">03 • السنوات</span>
+                            <h3 class="text-xs sm:text-sm font-black text-white">سنوات التجميعات (Years)</h3>
+                        </div>
+                        <div class="grid grid-cols-4 gap-2" id="custom-years">${yearsHtml}</div>
+                    </div>
+
+                    <div class="med26-obsidian-card rounded-3xl p-5 space-y-3.5">
+                        <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+                            <span class="comp-section-kicker">04 • الجلسة</span>
+                            <h3 class="text-xs sm:text-sm font-black text-white">إعدادات الجلسة والمؤقت</h3>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <div>
+                                <label class="block text-[10.5px] text-[var(--text-muted)] mb-1 font-extrabold">نمط الأسئلة:</label>
+                                <select id="custom-type" onchange="updateCustomCount()" class="med26-custom-select"><option value="all">الكل</option><option value="flashcard">مقالي</option><option value="mcq">اختيارات MCQ</option></select>
+                            </div>
+                            <div>
+                                <label class="block text-[10.5px] text-[var(--text-muted)] mb-1 font-extrabold">عدد المحطات:</label>
+                                <select id="custom-limit" class="med26-custom-select"><option value="999">جميع المحطات المطابقة</option><option value="18">18 محطة</option><option value="10">10 محطات</option><option value="25">25 محطة</option><option value="50">50 محطة</option></select>
+                            </div>
+                            <div>
+                                <label class="block text-[10.5px] text-[var(--text-muted)] mb-1 font-extrabold">المؤقت:</label>
+                                <select id="custom-timer" class="med26-custom-select"><option value="0">بدون مؤقت</option><option value="60">60 ثانية</option><option value="90">90 ثانية</option><option value="120">120 ثانية</option></select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                            <label class="med26-custom-chip justify-start"><input type="checkbox" id="custom-shuffle" class="w-3.5 h-3.5"><span>🔀 ترتيب عشوائي للمحطات</span></label>
+                            <label class="med26-custom-chip justify-start"><input type="checkbox" id="custom-highyield" onchange="updateCustomCount()" class="w-3.5 h-3.5"><span>🔥 الأكثر تكراراً فقط</span></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- شريط البدء الفخم أسفل التدريب المخصص -->
+            <div class="med26-obsidian-card rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row justify-between items-center gap-3">
+                <div class="flex items-center gap-2.5 text-sm font-bold text-[var(--text-muted)]">
+                    <span>عدد المحطات المطابقة لاختياراتك:</span>
+                    <span id="custom-match-count" class="px-3.5 py-1 rounded-full bg-black/45 border border-[var(--border-color)] text-lg font-black text-[var(--gold-bright)]">0</span>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2.5 w-full sm:w-auto">
+                    <button onclick="launchCustomTraining()" class="w-full sm:w-auto gold-btn px-7 py-3 rounded-2xl text-xs sm:text-sm font-black shadow-lg">🚀 ابدأ التدريب المخصص الآن</button>
+                    <button onclick="launchCustomFriendChallenge()" class="w-full sm:w-auto med26-slim-pill !rounded-2xl px-5 py-3 text-xs sm:text-sm font-extrabold">⚔️ تحدي صاحبي 1v1 بهذه الإعدادات</button>
                 </div>
             </div>
         </section>
@@ -875,10 +1171,17 @@ function toggleAdhkarDrawer() {
                     <span id="trainer-title" class="text-xs sm:text-base md:text-lg font-black text-[var(--gold-bright)] truncate">تدريب</span>
                 </div>
                 <div id="streak-badge" class="hidden items-center gap-1.5 bg-gradient-to-r from-orange-600/30 to-amber-500/30 border border-amber-400 px-3 py-1 rounded-xl text-xs font-black text-amber-200"><span id="streak-text">🔥 سلسلة 3 صح!</span></div>
-                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
                     <div id="exam-timer-box" class="hidden items-center gap-1.5 bg-amber-500/20 border border-amber-400 px-3 py-1 rounded-xl"><span id="exam-timer" class="text-sm sm:text-lg font-black text-amber-300">01:30</span></div>
-                    <button onclick="shareCurrentChallengeLink(false)" class="pill-btn px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-emerald-300">⚔️ تحدي 1v1</button>
-                    <button id="zen-mode-toggle-btn" type="button" onclick="toggleZenFocusMode()" class="pill-btn px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-amber-200 flex items-center gap-1"><span>🧘</span><span id="zen-btn-label" class="hidden sm:inline">وضع التركيز</span></button>
+                    <!-- أدوات راحة القراءة: تكبير/تصغير الخط (A-/A+) + تبديل تخطيط العرض للآيباد والبيسي -->
+                    <div class="inline-flex items-center bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl p-0.5 gap-0.5" dir="ltr" title="حجم خط السؤال">
+                        <button type="button" onclick="changeReaderFontScale(-1)" class="px-2 py-1 rounded-lg text-[11px] font-black hover:bg-[var(--bg-card)] text-[var(--text-main)]">A-</button>
+                        <button type="button" id="reader-font-scale-badge" onclick="resetReaderFontScale()" class="px-1.5 py-1 rounded-lg text-[10px] font-bold text-[var(--gold-bright)] hover:bg-[var(--bg-card)] min-w-[36px] text-center" title="إعادة الحجم الافتراضي">100%</button>
+                        <button type="button" onclick="changeReaderFontScale(1)" class="px-2 py-1 rounded-lg text-[11px] font-black hover:bg-[var(--bg-card)] text-[var(--text-main)]">A+</button>
+                    </div>
+                    <button id="trainer-layout-btn" type="button" onclick="toggleTrainerLayout()" title="تبديل موضع الصورة (بجانب السؤال أو فوقه)" class="hidden md:inline-flex pill-btn px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold items-center gap-1"><span id="trainer-layout-icon">◫</span><span id="trainer-layout-label">الصورة بجانب</span></button>
+                    <button onclick="shareCurrentChallengeLink(false)" class="pill-btn px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold">⚔️ 1v1</button>
+                    <button id="zen-mode-toggle-btn" type="button" onclick="toggleZenFocusMode()" class="pill-btn px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold flex items-center gap-1"><span>🧘</span><span id="zen-btn-label" class="hidden sm:inline">التركيز</span></button>
                     <span id="question-counter" class="text-xs sm:text-sm font-extrabold bg-[var(--bg-secondary)] px-3 py-1.5 rounded-xl border border-[var(--border-color)]">1 / 18</span>
                     <button id="trainer-theme-btn" onclick="toggleTheme()" title="تبديل المظهر (داكن / AMOLED / فاتح)" class="pill-btn px-2.5 py-1.5 rounded-xl text-xs font-bold">🌙</button>
                 </div>
@@ -975,13 +1278,6 @@ function toggleAdhkarDrawer() {
                         <div id="team-note-box" class="hidden bg-amber-500/10 border border-amber-500/40 rounded-2xl p-3.5 text-xs sm:text-sm text-amber-200 leading-relaxed">
                             <strong>💡 تنبيه فريق العملي (Practical Team Note):</strong><p id="team-note-text" class="mt-1"></p>
                         </div>
-                        <div class="bg-[var(--bg-secondary)]/90 border border-[var(--border-color)] rounded-2xl p-3.5 space-y-2">
-                            <div class="flex justify-between items-center">
-                                <label for="station-personal-note" class="text-xs font-extrabold text-[var(--gold-bright)]">📝 ملاحظتي وربطتي الخاصة على هذه الشريحة:</label>
-                                <span id="note-saved-indicator" class="text-[10px] text-emerald-400 font-bold opacity-0 transition-opacity duration-300">تم الحفظ تلقائياً ✓</span>
-                            </div>
-                            <textarea id="station-personal-note" rows="2" oninput="savePersonalNote()" placeholder="اكتب علامتك الخاصة لربط هذه العينة وتذكرها فوراً في الاختبار (تُحفظ تلقائياً في جهازك)..." class="w-full bg-[var(--bg-card)] border border-[var(--border-color)] rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-[var(--text-main)] focus:outline-none focus:border-[var(--gold-primary)] resize-none"></textarea>
-                        </div>
                     </div>
                 </div>
 
@@ -1004,7 +1300,7 @@ function toggleAdhkarDrawer() {
             ${dhikrBar('dhikr-banner-scoreboard')}
             <div class="app-card rounded-3xl p-5 sm:p-8 space-y-6 border-2 border-[var(--gold-primary)]">
                 <div class="flex flex-wrap justify-between items-center gap-3 border-b border-[var(--border-color)] pb-4">
-                    <div class="flex items-center gap-3"><span class="text-3xl">🔥</span><div><h2 class="text-xl sm:text-3xl font-black text-[var(--gold-bright)]">لوحة المتصدرين | MED26 Score Board</h2><p class="text-xs sm:text-sm text-[var(--text-muted)]">أفضل 10 طلاب في الدفعة (حسابك المحفوظ: <strong id="sb-current-user" class="text-white">${savedUser}</strong>)</p></div></div>
+                    <div class="flex items-center gap-3"><span class="text-3xl">🔥</span><div><h2 class="text-xl sm:text-3xl font-black text-[var(--gold-bright)]">لوحة المتصدرين | MED26 Score Board</h2><p class="text-xs sm:text-sm text-[var(--text-muted)]">أفضل 15 طالب في الدفعة (حسابك المحفوظ: <strong id="sb-current-user" class="text-white">${savedUser}</strong>)</p></div></div>
                     <div class="flex gap-2"><button onclick="changeUsernamePrompt()" class="pill-btn px-3.5 py-2 rounded-xl text-xs font-bold">✏️ تغيير اسمي</button><button onclick="switchView('home')" class="pill-btn px-4 py-2 rounded-xl text-xs font-bold">⬅️ عودة</button></div>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full" id="scoreboard-four-lists"></div>
@@ -1100,21 +1396,40 @@ function toggleAdhkarDrawer() {
         </div>
     </div>
 
-    <div id="live-cohort-toast" dir="rtl" class="bg-[var(--bg-card)] border-2 border-[var(--gold-primary)] rounded-2xl p-3.5 shadow-2xl flex items-center gap-3">
-        <div id="cohort-toast-icon" class="w-10 h-10 rounded-xl gold-btn flex items-center justify-center text-lg shrink-0">🔥</div>
-        <div class="flex-1 min-w-0">
-            <div class="flex items-center justify-between gap-2"><span class="text-[10px] font-black text-emerald-400">نبض الدفعة الحي</span><button onclick="hideCohortToast()" class="text-[10px] text-[var(--text-muted)] font-black">✕</button></div>
-            <p id="cohort-toast-text" class="text-xs font-extrabold text-[var(--text-main)] truncate mt-0.5"></p>
+    <div id="live-cohort-toast" dir="rtl" role="status" aria-live="polite">
+        <div class="flex items-start gap-3">
+            <div id="cohort-toast-icon" class="w-9 h-9 rounded-xl gold-btn flex items-center justify-center text-base shrink-0 mt-0.5 shadow-md">👑</div>
+            <div class="flex-1 min-w-0 space-y-0.5">
+                <div class="flex items-center justify-between gap-3">
+                    <span class="inline-flex items-center gap-1.5 text-[10.5px] font-black text-emerald-400 tracking-wide">
+                        <span class="cohort-live-dot"></span><span>نبض الدفعة الحي</span>
+                    </span>
+                    <button type="button" onclick="hideCohortToast()" aria-label="إغلاق التنبيه" class="w-5 h-5 rounded-full bg-white/10 hover:bg-white/20 text-[10px] text-[var(--text-muted)] hover:text-white font-black inline-flex items-center justify-center transition shrink-0">✕</button>
+                </div>
+                <p id="cohort-toast-text" class="text-xs sm:text-[13px] font-extrabold text-[var(--text-main)] leading-relaxed break-words"></p>
+            </div>
         </div>
+        <div class="cohort-toast-bar"></div>
     </div>
 
-    <footer class="border-t border-[var(--border-color)] bg-[var(--bg-secondary)] pt-3 pb-5 mt-10 relative z-10 space-y-3">
-        <div class="footer-marquee-wrap"><div class="footer-marquee-track"><div class="flex items-center whitespace-nowrap">${marqueeHtml}</div><div class="flex items-center whitespace-nowrap">${marqueeHtml}</div></div></div>
-        <div class="max-w-[1440px] w-[95%] mx-auto flex flex-col sm:flex-row justify-between items-center gap-3 text-center sm:text-right pt-1">
-            <div class="flex items-center gap-2.5"><img data-logo alt="MED26 Logo" class="h-8 sm:h-10 object-contain"><span class="text-xs sm:text-sm font-black text-[var(--text-muted)]">MED26 JAZAN UNIVERSITY • FOUNDATION 2 OSPE</span></div>
+    <footer class="border-t border-[var(--border-color)]/60 bg-[var(--bg-secondary)]/85 pt-5 pb-6 mt-12 relative z-10 backdrop-blur-md">
+        <!-- شريط الذكر والآية الهادئ بتلاشي ناعم (بديل أنيق غير مشتّت للشريط المتحرك) -->
+        <div class="med26-footer-ribbon" onclick="rotateFooterRibbonVerse()" title="اضغط للذكر التالي" style="cursor:pointer;">
+            <span class="hidden sm:inline-flex items-center gap-1.5 text-[10px] font-black tracking-wider text-[var(--text-muted)] shrink-0">
+                <span>🌿</span><span>ذِكْرٌ وَطُمَأْنِينَة</span>
+            </span>
+            <div class="med26-footer-verse-wrap">
+                <span class="med26-footer-ornament hidden sm:inline">❖</span>
+                <span id="med26-footer-verse" class="med26-footer-verse">${initDhikr}</span>
+                <span class="med26-footer-ornament hidden sm:inline">❖</span>
+            </div>
+            <button type="button" onclick="event.stopPropagation();rotateFooterRibbonVerse();" class="med26-slim-pill !py-1 !px-2.5 text-[10px] shrink-0" title="الذكر التالي">↻</button>
+        </div>
+        <div class="max-w-[1320px] w-[96%] mx-auto flex flex-col sm:flex-row justify-between items-center gap-3 text-center sm:text-right pt-2">
+            <div class="flex items-center gap-2.5"><img data-logo alt="MED26 Logo" class="h-7 sm:h-8 object-contain opacity-90"><span class="text-[11px] sm:text-xs font-black text-[var(--text-muted)] tracking-wide">MED26 JAZAN UNIVERSITY • FOUNDATION 2</span></div>
             <div class="flex flex-wrap justify-center items-center gap-3">
-                <a href="https://t.me/Med26JU_bot" target="_blank" class="pill-btn px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5"><span>بوت الدفعة:</span><span dir="ltr" class="kw-highlight">@Med26JU_bot</span></a>
-                <div dir="ltr" class="text-xs sm:text-sm font-black text-[var(--text-main)]">Done by <span class="kw-highlight">Lester Crest</span></div>
+                <a href="https://t.me/Med26JU_bot" target="_blank" class="med26-slim-pill flex items-center gap-1.5 text-[11px]"><span>✈️ بوت الدفعة:</span><span dir="ltr">@Med26JU_bot</span></a>
+                <div dir="ltr" class="text-[11px] sm:text-xs font-black text-[var(--text-muted)]">Done by <span class="text-[var(--gold-bright)]">Lester Crest</span></div>
             </div>
         </div>
     </footer>`;
@@ -1122,24 +1437,63 @@ function toggleAdhkarDrawer() {
     updateThemeLabelsUI(localStorage.getItem('med26_theme_mode') || 'dark');
     updateBgMotionLabelsUI(getBgMotionEnabled());
 })();
-// ================= 2. المؤثرات الصوتية والنطق الطبي =================
-function playToneSequence(freqs, type = 'sine', vol = 0.14, step = 0.08, dur = 0.24) {
+// ================= 2. محرك الأصوات الهادئة (Warm Acoustic Ambient Chimes) + النطق الطبي =================
+var _med26AudioCtx = null;
+function isSoundMuted() { return localStorage.getItem('med26_sound_muted') === '1'; }
+function updateSoundMuteLabelsUI() {
+    const muted = isSoundMuted();
+    const txt = muted ? '🔇 الأصوات: مكتومة' : '🔊 الأصوات الهادئة: مفعّلة';
+    ['desktop-sound-label', 'mob-sound-label'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerText = txt;
+    });
+}
+function toggleSoundMute() {
+    const nextMuted = !isSoundMuted();
+    localStorage.setItem('med26_sound_muted', nextMuted ? '1' : '0');
+    updateSoundMuteLabelsUI();
+    if (!nextMuted) playToneSequence([440, 523.25], 'sine', 0.036, 0.09, 0.34);
+}
+function getMed26AudioCtx() {
     try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (!_med26AudioCtx) _med26AudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (_med26AudioCtx.state === 'suspended') _med26AudioCtx.resume();
+        return _med26AudioCtx;
+    } catch (e) { return null; }
+}
+function playToneSequence(freqs, type = 'sine', vol = 0.042, step = 0.11, dur = 0.42) {
+    if (isSoundMuted()) return;
+    try {
+        const ctx = getMed26AudioCtx();
+        if (!ctx) return;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1550, ctx.currentTime);
+        filter.Q.setValueAtTime(0.6, ctx.currentTime);
+        filter.connect(ctx.destination);
+
+        const safeVol = Math.min(0.065, Math.max(0.015, vol));
         freqs.forEach((f, i) => {
-            const osc = ctx.createOscillator(), gain = ctx.createGain();
-            osc.type = type; osc.frequency.setValueAtTime(f, ctx.currentTime + i * step);
-            gain.gain.setValueAtTime(vol, ctx.currentTime + i * step);
-            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * step + dur);
-            osc.connect(gain); gain.connect(ctx.destination);
-            osc.start(ctx.currentTime + i * step); osc.stop(ctx.currentTime + i * step + dur + 0.02);
+            const t0 = ctx.currentTime + i * step;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, t0);
+            gain.gain.setValueAtTime(0.0001, t0);
+            // بداية ناعمة جداً (32ms attack) بدون أي طقطقة أو حدة
+            gain.gain.linearRampToValueAtTime(safeVol, t0 + 0.032);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            osc.connect(gain);
+            gain.connect(filter);
+            osc.start(t0);
+            osc.stop(t0 + dur + 0.04);
         });
     } catch (e) {}
 }
-function playOspeBell() { playToneSequence([880, 1318.5], 'sine', 0.3, 0.12, 0.9); }
-function playExamStartSound() { playToneSequence([523.25, 659.25, 783.99, 1046.5], 'triangle', 0.13, 0.08, 0.22); }
-function playExamFinishSound() { playToneSequence([523.25, 659.25, 783.99, 1046.5, 1318.5], 'sine', 0.15, 0.09, 0.35); }
-function playPomoStartSound() { playToneSequence([440, 659.25, 880], 'sine', 0.12, 0.09, 0.22); }
+function playOspeBell() { playToneSequence([523.25, 659.25], 'sine', 0.052, 0.18, 0.95); }
+function playExamStartSound() { playToneSequence([392.0, 523.25], 'sine', 0.04, 0.11, 0.45); }
+function playExamFinishSound() { playToneSequence([392.0, 493.88, 587.33], 'sine', 0.045, 0.13, 0.68); }
+function playPomoStartSound() { playToneSequence([440.0, 523.25], 'sine', 0.036, 0.10, 0.40); }
 
 function speakMedicalText(rawHtml) {
     if (!('speechSynthesis' in window)) return;
@@ -1183,7 +1537,20 @@ function rotateGlobalAdhkar() {
      if (el.parentElement) el.parentElement.title = text;
  });
 }
-setInterval(rotateGlobalAdhkar, 7000);
+setInterval(rotateGlobalAdhkar, 9500);
+
+var footerVerseIdx = (currentDhikrIdx + 3) % MED26_ADHKAR_LIST.length;
+function rotateFooterRibbonVerse() {
+    const el = document.getElementById('med26-footer-verse');
+    if (!el) return;
+    footerVerseIdx = (footerVerseIdx + 1) % MED26_ADHKAR_LIST.length;
+    el.classList.add('is-fading');
+    setTimeout(() => {
+        el.innerText = MED26_ADHKAR_LIST[footerVerseIdx];
+        el.classList.remove('is-fading');
+    }, 420);
+}
+setInterval(rotateFooterRibbonVerse, 12000);
 
 function incrementTasbeehCounter(btnEl, key) {
     const span = btnEl.querySelector('.tasbeeh-count');
@@ -1359,7 +1726,12 @@ function getMyDeviceToken() {
 }
 function getTotalSolvedCount() {
     const saved = parseInt(localStorage.getItem('med26_total_solved_count') || '0', 10);
-    const actual = Math.max(saved, masteredIds.length);
+    let ankiCount = 0;
+    try {
+        const mqM = JSON.parse(localStorage.getItem('med26_mq_mastered') || '[]');
+        if (Array.isArray(mqM)) ankiCount = mqM.length;
+    } catch (e) {}
+    const actual = Math.max(saved, masteredIds.length + ankiCount);
     if (actual !== saved) localStorage.setItem('med26_total_solved_count', String(actual));
     return actual;
 }
@@ -1368,26 +1740,89 @@ function incrementTotalSolvedCount() {
     localStorage.setItem('med26_total_solved_count', String(next));
     return next;
 }
+var MED26_RANK_TIERS = [
+    { tier: 0, min: 0,   next: 100, title: 'بداية المسار',   icon: '✦', sheen: false, desc: 'انطلاقتك الأولى نحو التميّز' },
+    { tier: 1, min: 100, next: 200, title: 'متمكّن',         icon: '◆', sheen: false, desc: 'أتممت 100 سؤال بنجاح' },
+    { tier: 2, min: 200, next: 300, title: 'متألّق',         icon: '❖', sheen: false, desc: 'تجاوزت حاجز الـ 200 سؤال' },
+    { tier: 3, min: 300, next: 400, title: 'خبير المديول',   icon: '✧', sheen: true,  desc: 'إتقان عميق بتجاوز 300 سؤال' },
+    { tier: 4, min: 400, next: 500, title: 'طبيب المستقبل',  icon: '★', sheen: true,  desc: 'مستوى استثنائي بـ 400 سؤال' },
+    { tier: 5, min: 500, next: null, title: 'أسطورة MED26',  icon: '👑', sheen: true,  desc: 'أعلى وسام شرف بـ 500+ سؤال' }
+];
 function getStudentRankInfo(n) {
-    if (n >= 60) return { title: 'أسطورة الـ OSPE', icon: '👑', color: 'text-amber-300 border-amber-400/60 bg-amber-500/20' };
-    if (n >= 30) return { title: 'متألق', icon: '🔥', color: 'text-orange-300 border-orange-400/50 bg-orange-500/15' };
-    if (n >= 10) return { title: 'متمكن', icon: '⚡', color: 'text-emerald-300 border-emerald-400/50 bg-emerald-500/15' };
-    return { title: 'مبتدئ', icon: '🌱', color: 'text-sky-300 border-sky-400/40 bg-sky-500/15' };
+    const count = Math.max(0, parseInt(n, 10) || 0);
+    for (let i = MED26_RANK_TIERS.length - 1; i >= 0; i--) {
+        if (count >= MED26_RANK_TIERS[i].min) return MED26_RANK_TIERS[i];
+    }
+    return MED26_RANK_TIERS[0];
+}
+function openRankRoadmapModal() {
+    let m = document.getElementById('med26-rank-modal');
+    if (!m) {
+        m = document.createElement('div');
+        m.id = 'med26-rank-modal';
+        m.dir = 'rtl';
+        m.onclick = (e) => { if (e.target === m) m.classList.remove('open'); };
+        document.body.appendChild(m);
+    }
+    const solved = getTotalSolvedCount();
+    const cur = getStudentRankInfo(solved);
+    const nextGoal = cur.next;
+    const remain = nextGoal ? Math.max(0, nextGoal - solved) : 0;
+    const segPct = nextGoal ? Math.min(100, Math.round(((solved - cur.min) / (nextGoal - cur.min)) * 100)) : 100;
+
+    const rowsHtml = MED26_RANK_TIERS.map(t => {
+        const unlocked = solved >= t.min;
+        const isCurrent = t.tier === cur.tier;
+        return `<div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl border ${isCurrent ? 'border-[var(--gold-primary)] bg-white/5' : unlocked ? 'border-emerald-500/30 bg-emerald-950/15' : 'border-white/10 bg-black/25 opacity-65'}">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <span class="med26-rank-badge rank-tier-${t.tier} ${t.sheen ? 'has-sheen' : ''} !cursor-default"><span class="rank-crest">${t.icon}</span><span>${t.title}</span></span>
+                <span class="text-[11px] font-bold text-[var(--text-muted)] truncate hidden sm:inline">${t.desc}</span>
+            </div>
+            <span class="text-[11px] font-black shrink-0 ${unlocked ? 'text-emerald-400' : 'text-[var(--text-muted)]'}" dir="ltr">${t.min === 0 ? '0+' : `${t.min}+`} ${unlocked ? '✓' : '🔒'}</span>
+        </div>`;
+    }).join('');
+
+    m.innerHTML = `<div class="med26-obsidian-card med26-modal-panel !max-w-lg space-y-4 text-right" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
+            <div>
+                <div class="text-[10.5px] font-black text-[var(--gold-bright)] tracking-wider">✦ سُلّم الألقاب والأوسمة • MED26</div>
+                <h3 class="text-base sm:text-lg font-black text-white mt-0.5">رتبتك الحالية: ${cur.title}</h3>
+            </div>
+            <button type="button" onclick="document.getElementById('med26-rank-modal').classList.remove('open')" class="med26-slim-pill !px-3 !py-1 text-xs">✕</button>
+        </div>
+        <div class="bg-black/35 border border-white/10 rounded-2xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between text-xs font-extrabold">
+                <span class="text-[var(--text-muted)]">${document.body.dataset.track === 'theory' ? 'إجمالي الأسئلة المحلولة:' : 'إجمالي المحطات المحلولة:'} <strong class="text-white">${solved}</strong></span>
+                <span class="text-[var(--gold-bright)]">${nextGoal ? `متبقي ${remain} ${document.body.dataset.track === 'theory' ? 'سؤال' : 'محطة'} للرتبة التالية` : 'بلغت القمّة 👑'}</span>
+            </div>
+            <div class="w-full h-2 bg-black/50 rounded-full overflow-hidden border border-white/10">
+                <div class="h-full transition-all duration-500" style="width:${segPct}%; background:linear-gradient(90deg, var(--gold-primary), var(--gold-bright));"></div>
+            </div>
+        </div>
+        <div class="space-y-2">${rowsHtml}</div>
+    </div>`;
+    m.classList.add('open');
 }
 function updateStatsUI() {
     const setT = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
     const trackMistakeCnt = getTrackMistakeQuestions().length;
     setT('stat-total', questionsDB.length); setT('stat-mastered', masteredIds.length);
     setT('stat-mistakes', trackMistakeCnt); setT('stat-bookmarks', bookmarkIds.length);
+    setT('home-mini-total', questionsDB.length); setT('home-mini-mastered', masteredIds.length);
+    setT('home-mini-mistakes', trackMistakeCnt);
     setT('mistake-count-btn', trackMistakeCnt); setT('fav-count-btn', bookmarkIds.length); setT('mob-fav-count', bookmarkIds.length);
     setT('nav-mistakes-badge', trackMistakeCnt); setT('mob-top-mistake-count', trackMistakeCnt);
 
     const solved = getTotalSolvedCount(), rank = getStudentRankInfo(solved), user = localStorage.getItem('med26_username') || 'طالب MED26';
     const topB = document.getElementById('top-user-badge');
-    if (topB) topB.innerHTML = `<span>👤</span><span id="top-username-text" class="text-[var(--gold-bright)] font-black">${user}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-black border ${rank.color}">${rank.icon} ${rank.title}</span>`;
+    if (topB) topB.innerHTML = `<span>👤</span><span id="top-username-text" class="text-[var(--gold-bright)] font-extrabold max-w-[115px] truncate">${user}</span>`;
     setT('bento-welcome-name', user);
     const hr = document.getElementById('bento-welcome-rank');
-    if (hr) { hr.className = `px-2.5 py-0.5 rounded-full text-[11px] font-black border ${rank.color}`; hr.innerText = `${rank.icon} ${rank.title}`; }
+    if (hr) {
+        hr.className = `med26-rank-badge rank-tier-${rank.tier}${rank.sheen ? ' has-sheen' : ''}`;
+        const progressTag = rank.next ? `${solved}/${rank.next}` : `${solved}+`;
+        hr.innerHTML = `<span class="rank-crest">${rank.icon}</span><span>${rank.title}</span><span class="rank-tier-tag" dir="ltr">${progressTag}</span>`;
+    }
 
     const bestS = Math.max(parseInt(localStorage.getItem('med26_best_streak') || '0', 10), currentStreak);
     setT('hero-quick-streak', `🔥 ${bestS} متتالية`);
@@ -1397,11 +1832,7 @@ function updateStatsUI() {
     const rIdx = players.findIndex(p => (p.name || '').toLowerCase() === uLow);
     setT('hero-quick-rank', rIdx !== -1 ? `🏆 المركز #${rIdx + 1}` : (solved > 0 ? '🏆 المركز #1' : '🏆 ابدأ لتتصدر'));
 
-    const times = players.map(p => p.bestTime).filter(t => typeof t === 'number' && t > 0);
-    const myT = parseInt(localStorage.getItem('med26_best_sim_time') || '0', 10);
-    if (myT > 0) times.push(myT);
-    const bestT = times.length ? Math.min(...times) : 135;
-    setT('gamemode-fastest-time', `⚡ أسرع وقت مسجل في الدفعة: ${String(Math.floor(bestT / 60)).padStart(2, '0')}:${String(bestT % 60).padStart(2, '0')} دقيقة`);
+
 }
 function updateSubjectCardsLabColors() { fixTheorySubjectCardTopBorders(); }
 function updateStreakUI() {
@@ -1464,16 +1895,17 @@ function pickRandomSpotOfTheDay(forceRandom = false) {
 }
 
 // ================= 6. التنقل والروابط الذكية (يدعم روابط 1v1 المشفّرة) =================
-function getCurrentFileName() { return (window.location.pathname.split('/').pop() || 'index.html').toLowerCase(); }
+function getCurrentFileName() { return (window.location.pathname.split('/').pop() || 'practical.html').toLowerCase(); }
 function switchView(view, skipHistoryPush = false) {
     if (window.MED26_MULTIPAGE_MODE && !skipHistoryPush && MULTI_PAGE_FILES[view]) {
         const target = MULTI_PAGE_FILES[view], cur = getCurrentFileName();
-        if (cur !== target && !(cur === '' && target === 'index.html')) { window.location.href = target; return; }
+        if (cur !== target && !(cur === '' && target === 'practical.html')) { window.location.href = target; return; }
     }
     if (view === 'anki' || view === 'anki-player') { openAnkiPage(); return; }
     const isTrainer = view === 'trainer';
     if (!isTrainer) toggleZenFocusMode(false);
     document.body.classList.toggle('in-trainer-view', isTrainer);
+    if (typeof syncBgStagePlaybackRate === 'function') syncBgStagePlaybackRate(isTrainer);
     document.getElementById('trainer-top-progress-wrap')?.classList.toggle('hidden', !isTrainer);
     document.getElementById('mobile-trainer-sticky-bar')?.classList.toggle('hidden', !isTrainer);
 
@@ -1481,7 +1913,15 @@ function switchView(view, skipHistoryPush = false) {
     document.getElementById('f2-checklist-modal')?.classList.add('hidden');
     ['exam-timer-box', 'timeout-toast', 'srs-toast', 'smart-mistake-toast'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
     ['home', 'atlas', 'report', 'custom', 'trainer', 'no-practice', 'scoreboard'].forEach(v => {
-        document.getElementById(`view-${v}`)?.classList.toggle('hidden', view !== v);
+        const secEl = document.getElementById(`view-${v}`);
+        if (secEl) {
+            secEl.classList.toggle('hidden', view !== v);
+            if (view === v) {
+                secEl.classList.remove('med26-view-enter');
+                void secEl.offsetWidth;
+                secEl.classList.add('med26-view-enter');
+            }
+        }
         document.getElementById(`nav-${v}`)?.classList.toggle('active', view === v);
         document.getElementById(`mob-${v}`)?.classList.toggle('active', view === v);
     });
@@ -1547,11 +1987,34 @@ function acceptDisclaimer() {
 
 // ================= 7. الأطلس والتدريب والمحاكي والتحدي =================
 function getSubjectBadgeClass(sub) { return sub === 'MICROBIOLOGY' ? 'sub-micro' : sub === 'PATHOLOGY' ? 'sub-patho' : sub === 'HISTOLOGY' ? 'sub-histo' : 'sub-surg'; }
+var _med26PreloadedSrcs = new Set();
+function preloadSingleImageSrc(src) {
+    if (!src || _med26PreloadedSrcs.has(src)) return;
+    _med26PreloadedSrcs.add(src);
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = src;
+}
+function preloadNextStationImages(fromIdx) {
+    if (!Array.isArray(currentList) || !currentList.length) return;
+    [fromIdx + 1, fromIdx + 2].forEach(i => {
+        const nextQ = currentList[i];
+        if (!nextQ || nextQ.noSample) return;
+        const src = nextQ.customImage || (nextQ.page ? `slides/p${nextQ.page}_s${nextQ.slot || 0}.png` : '');
+        if (src) preloadSingleImageSrc(src);
+    });
+}
 function setSlideSource(imgEl, page, slot, isFull) {
     if (!imgEl) return;
     imgEl.style.display = '';
+    const targetSrc = isFull ? `slides/p${page}_full.png` : `slides/p${page}_s${slot}.png`;
+    if (imgEl.id === 'q-image' && !imgEl.src.endsWith(targetSrc)) {
+        imgEl.classList.add('img-preloading');
+        imgEl.onload = function() { this.classList.remove('img-preloading'); };
+    }
     imgEl.onerror = function() {
         this.onerror = null;
+        this.classList.remove('img-preloading');
         if (this.id === 'q-image') {
             document.getElementById('img-wrapper')?.classList.add('hidden');
             document.getElementById('no-sample-badge')?.classList.remove('hidden');
@@ -1559,7 +2022,8 @@ function setSlideSource(imgEl, page, slot, isFull) {
             this.style.display = 'none';
         }
     };
-    imgEl.src = isFull ? `slides/p${page}_full.png` : `slides/p${page}_s${slot}.png`;
+    imgEl.src = targetSrc;
+    if (imgEl.complete) imgEl.classList.remove('img-preloading');
 }
 
 function toggleBuzzwordsSubView(showBuzz) {
@@ -1589,8 +2053,7 @@ function renderAtlasGrid() {
     const filtered = questionsDB.filter(q => {
         if (q.noSample || (currentAtlasFilter !== 'ALL' && String(q.subject || '').trim().toLowerCase() !== String(currentAtlasFilter).trim().toLowerCase())) return false;
         const key = `${q.page}_${q.slot}`; if (seen.has(key)) return false;
-        const n = (personalNotes[q.id] || '').toLowerCase();
-        if (query && !q.a.toLowerCase().includes(query) && !q.lab.toLowerCase().includes(query) && !q.q.toLowerCase().includes(query) && !n.includes(query)) return false;
+        if (query && !q.a.toLowerCase().includes(query) && !q.lab.toLowerCase().includes(query) && !q.q.toLowerCase().includes(query)) return false;
         seen.add(key); return true;
     });
     grid.innerHTML = filtered.map(q => `
@@ -1599,7 +2062,6 @@ function renderAtlasGrid() {
                 <div class="flex justify-between items-center gap-1"><span class="px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase ${getSubjectBadgeClass(q.subject)}">${q.subject}</span><span class="text-[11px] text-[var(--text-muted)] font-bold truncate">${q.lab} (${q.year})</span></div>
                 <div class="bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl p-2 flex items-center justify-center"><img src="${q.customImage || `slides/p${q.page}_s${q.slot || 0}.png`}" loading="lazy" decoding="async" onclick="openZoomModal(this.src)" class="w-full h-44 object-contain rounded-lg cursor-zoom-in"></div>
                 <div class="bg-emerald-950/30 border border-emerald-500/40 rounded-xl p-3 text-left text-xs sm:text-sm font-bold leading-relaxed" dir="ltr">${q.a}</div>
-                ${personalNotes[q.id] ? `<div class="bg-amber-500/15 border border-amber-400/40 rounded-xl p-2 text-xs text-amber-200 font-bold">📝 ربطتي: ${personalNotes[q.id]}</div>` : ''}
             </div>
             <div class="flex justify-between items-center gap-2 pt-2 border-t border-[var(--border-color)]">
                 <button onclick="speakMedicalText(\`${q.a.replace(/`/g, "'")}\`)" class="pill-btn px-3 py-1.5 rounded-xl text-xs font-extrabold text-[var(--gold-bright)]">🔊 نطق المصطلح</button>
@@ -1641,7 +2103,7 @@ function updateCustomCount() { const el = document.getElementById('custom-match-
 
 function launchCustomTraining() {
     let list = getCustomFilteredList();
-    if (!list.length) { alert('يرجى اختيار مادة واحدة على الأقل لتوليد الأسئلة.'); return; }
+    if (!list.length) { med26Toast('يرجى اختيار مادة واحدة على الأقل لتوليد الأسئلة.'); return; }
     if (document.getElementById('custom-shuffle')?.checked) list = [...list].sort(() => Math.random() - 0.5);
     activeVsOpponent = null; is1v1CreatorMode = false;
     currentList = list.slice(0, parseInt(document.getElementById('custom-limit')?.value || '999', 10));
@@ -1655,7 +2117,7 @@ function launchCustomTraining() {
 }
 function launchCustomFriendChallenge() {
     let list = getCustomFilteredList();
-    if (!list.length) { alert('يرجى اختيار مادة واحدة على الأقل لإنشاء التحدي.'); return; }
+    if (!list.length) { med26Toast('يرجى اختيار مادة واحدة على الأقل لإنشاء التحدي.'); return; }
     if (document.getElementById('custom-shuffle')?.checked) list = [...list].sort(() => Math.random() - 0.5);
     const lim = parseInt(document.getElementById('custom-limit')?.value || '18', 10);
     const sel = list.slice(0, Math.min(lim === 999 ? 18 : lim, 25));
@@ -1680,7 +2142,7 @@ function startTraining(opts = {}) {
             return true;
         });
     }
-    if (!currentList.length) { alert(opts.source === 'bookmarks' ? 'قائمة المفضلة فارغة حالياً!' : opts.source === 'mistakes' ? '🎉 قسم «مراجعة أخطائي» فارغ حالياً — أحسنت!' : 'لا توجد محطات مطابقة حالياً.'); return; }
+    if (!currentList.length) { med26Toast(opts.source === 'bookmarks' ? 'قائمة المفضلة فارغة حالياً!' : opts.source === 'mistakes' ? '🎉 قسم «مراجعة أخطائي» فارغ حالياً — أحسنت!' : 'لا توجد محطات مطابقة حالياً.'); return; }
     currentIndex = 0;
     document.getElementById('trainer-title').innerText = opts.subject ? `${opts.subject} (${opts.lab || 'بالكامل'})` : opts.source === 'mistakes' ? '🎯 مراجعة أخطائي (التثبيت المزدوج 2×)' : opts.source === 'bookmarks' ? '⭐ المفضلة' : opts.highYield ? '🔥 الأكثر تكراراً' : 'التدريب الشامل';
     switchView('trainer'); updateVsLiveBanner(); playExamStartSound(); renderQuestion();
@@ -1773,7 +2235,6 @@ function renderQuestion() {
     const lens = document.getElementById('magnifier-lens'); if (lens) lens.style.display = 'none';
     document.getElementById('user-typed-answer').value = '';
     document.getElementById('typing-feedback').classList.add('hidden');
-    document.getElementById('station-personal-note').value = personalNotes[q.id] || '';
     document.getElementById('question-counter').innerText = `${currentIndex + 1} / ${currentList.length}`;
 
     const subEl = document.getElementById('q-subject');
@@ -1811,6 +2272,7 @@ function renderQuestion() {
         const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
         (q.options || []).forEach((opt, i) => {
             const b = document.createElement('button');
+            b.type = 'button';
             b.className = 'mcq-option-btn p-3 sm:p-3.5 rounded-xl pill-btn font-bold text-sm sm:text-base md:text-lg';
             const badge = document.createElement('span');
             badge.className = 'mcq-letter-badge';
@@ -1821,12 +2283,29 @@ function renderQuestion() {
             const rawOpt = String(opt || '').trim();
             txtSpan.textContent = rawOpt.replace(/^[A-Fa-f][\.\)\-\:]\s+/, '') || rawOpt;
 
+            const strikeBtn = document.createElement('span');
+            strikeBtn.className = 'mcq-strike-btn';
+            strikeBtn.setAttribute('role', 'button');
+            strikeBtn.setAttribute('aria-label', 'استبعاد الخيار');
+            strikeBtn.title = 'استبعاد / شطب الخيار (أو كليك يمين)';
+            strikeBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4H9a3 3 0 0 0-2.83 4"/><path d="M14 12a4 4 0 0 1 0 8H6"/><line x1="4" y1="12" x2="20" y2="12"/></svg>';
+            strikeBtn.onclick = (ev) => {
+                ev.stopPropagation(); ev.preventDefault();
+                if (!b.disabled) b.classList.toggle('mcq-opt-struck');
+            };
+
             const iconSpan = document.createElement('span');
             iconSpan.className = 'mcq-status-icon';
 
             b.appendChild(badge);
             b.appendChild(txtSpan);
+            b.appendChild(strikeBtn);
             b.appendChild(iconSpan);
+            b.oncontextmenu = (ev) => {
+                if (b.disabled) return;
+                ev.preventDefault();
+                b.classList.toggle('mcq-opt-struck');
+            };
             b.onclick = () => checkMcq(i, q.correct);
             mcqBox.appendChild(b);
         });
@@ -1839,7 +2318,7 @@ function renderQuestion() {
     document.getElementById('flashcard-srs-controls')?.classList.toggle('hidden', q.type === 'mcq');
     updateStationMistakeBadge(q.id);
     updateTopProgressBar();
-    saveLastSessionState(); rotateGlobalAdhkar(); renderStationNavigator();
+    saveLastSessionState(); rotateGlobalAdhkar(); renderStationNavigator(); preloadNextStationImages(currentIndex);
 }
 
 function checkMcq(selected, correct) {
@@ -1851,9 +2330,11 @@ function checkMcq(selected, correct) {
             btn.disabled = true;
             const iconEl = btn.querySelector('.mcq-status-icon');
             if (i === correct) {
+                btn.classList.remove('mcq-opt-struck');
                 btn.classList.add('mcq-opt-correct');
                 if (iconEl) iconEl.textContent = '✓';
             } else if (i === selected) {
+                btn.classList.remove('mcq-opt-struck');
                 btn.classList.add('mcq-opt-wrong');
                 if (iconEl) iconEl.textContent = '✕';
             }
@@ -1888,7 +2369,7 @@ function levenshteinDistance(a, b) {
 }
 function checkTypedAnswer() {
     const userText = (document.getElementById('user-typed-answer')?.value || '').trim().toLowerCase();
-    if (!userText) { alert('اكتب التشخيص أولاً للتحقق منه.'); return; }
+    if (!userText) { med26Toast('اكتب التشخيص أولاً للتحقق منه.'); return; }
     const tmp = document.createElement('div'); tmp.innerHTML = currentList[currentIndex].a;
     const kws = Array.from(tmp.querySelectorAll('.kw-highlight')).map(e => e.innerText.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim()).filter(Boolean);
     const uWords = userText.replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(w => w.length > 2);
@@ -1967,14 +2448,6 @@ function markQuestion(isMastered, autoAdvance = true) {
     if (autoAdvance) nextQuestion();
 }
 
-function savePersonalNote() {
-    const q = currentList[currentIndex]; if (!q) return;
-    const v = document.getElementById('station-personal-note').value;
-    if (v.trim()) personalNotes[q.id] = v; else delete personalNotes[q.id];
-    localStorage.setItem('med26_f2_notes', JSON.stringify(personalNotes));
-    const ind = document.getElementById('note-saved-indicator'); ind.style.opacity = '1';
-    clearTimeout(noteSaveTimeout); noteSaveTimeout = setTimeout(() => ind.style.opacity = '0', 1400);
-}
 function updateBookmarkBtnUI(id) {
     const fav = bookmarkIds.includes(id);
     const bi = document.getElementById('bookmark-icon'); if (bi) bi.innerText = fav ? '⭐' : '☆';
@@ -2053,7 +2526,7 @@ function copyVsTelegramMessage() {
         ? `⚔️ تحدي 1v1 في منصة MED26!\nنتيجتي: ${ok}/${total} في وقت ${formatSecMMSS(sec)} ضد ${activeVsOpponent.n} (${activeVsOpponent.s}/${activeVsOpponent.t || total})\nتقدر تكسر رقمي على نفس الأسئلة؟ 👇\n${url}`
         : `⚔️ اتحداك 1v1 على نفس المحطات في منصة MED26!\nأنا (${myName}) جبت ${ok}/${total} في وقت ${formatSecMMSS(sec)} ⏱️\nادخل وجرب تهزمني 👇\n${url}`;
     navigator.clipboard.writeText(msg)
-        .then(() => alert('📋 تم نسخ رسالة التحدي + الرابط! الصقها مباشرة في التلقرام أو الواتساب 🔥'))
+        .then(() => med26Toast('📋 تم نسخ رسالة التحدي + الرابط! الصقها مباشرة في التلقرام أو الواتساب 🔥'))
         .catch(() => prompt('انسخ الرسالة والرابط:', msg));
 }
 
@@ -2146,17 +2619,13 @@ function renderVsArenaResult(summary) {
 }
 
 function recordScoreboardStats() {
-    const entries = Object.values(sessionResults), ok = entries.filter(e => e.correct).length;
-    const sec = Math.max(5, Math.floor((Date.now() - sessionStartTime) / 1000));
-    if (maxSessionStreak > parseInt(localStorage.getItem('med26_best_streak') || '0', 10)) localStorage.setItem('med26_best_streak', String(maxSessionStreak));
-    if (isExamSimulator && !isBlitzMode && ok >= 12 && sec < parseInt(localStorage.getItem('med26_best_sim_time') || '9999', 10)) localStorage.setItem('med26_best_sim_time', String(sec));
-
-    const won1v1 = activeVsOpponent
-        ? (ok > activeVsOpponent.s || (ok === activeVsOpponent.s && sec < activeVsOpponent.sec))
-        : ((window.location.search.includes('challenge=') || (document.getElementById('trainer-title')?.innerText || '').includes('تحدي')) && ok >= Math.ceil(currentList.length * 0.6));
-    if (won1v1) {
-        localStorage.setItem('med26_challenge_wins', String(parseInt(localStorage.getItem('med26_challenge_wins') || '0', 10) + 1));
-    }
+    const bestPrev = Math.max(
+        parseInt(localStorage.getItem('med26_best_streak') || '0', 10),
+        parseInt(localStorage.getItem('med26_mq_best_streak') || '0', 10)
+    );
+    if (maxSessionStreak > bestPrev) localStorage.setItem('med26_best_streak', String(maxSessionStreak));
+    localStorage.removeItem('med26_best_sim_time');
+    localStorage.removeItem('med26_challenge_wins');
     if (typeof window.syncLiveScoreboard === 'function') window.syncLiveScoreboard(true);
 }
 
@@ -2221,7 +2690,7 @@ function shareCurrentChallengeLink(includeMyScore = false) {
         ? `⚔️ تم نسخ رابط تحدي 1v1 (${count} محطة) متضمّناً اسمك ودرجتك (${lastFinishedSessionSummary.ok}/${lastFinishedSessionSummary.total}) ووقتك (${formatSecMMSS(lastFinishedSessionSummary.sec)})!\nأرسله لصاحبك الآن لمقارنة النتائج وجهاً لوجه 🔥`
         : `⚔️ تم نسخ رابط تحدي 1v1 (${count} محطة)! (ولمقارنة الدرجة والوقت تلقائياً، أنهِ الجلسة وانسخ الرابط من شاشة النتيجة).`;
     navigator.clipboard.writeText(url)
-        .then(() => alert(msg))
+        .then(() => med26Toast(msg))
         .catch(() => prompt('انسخ رابط تحدي 1v1:', url));
 }
 
@@ -2230,7 +2699,7 @@ function createDirectFriendChallenge() {
     const trackPool = getTrackVisibleQuestions();
     const pool = [...trackPool].sort(() => Math.random() - 0.5).slice(0, Math.min(10, trackPool.length));
     if (!pool.length) {
-        alert(isTheory ? 'لا توجد أسئلة نظري منشورة حالياً لبدء تحدي 1v1.' : 'لا توجد محطات عملي متاحة حالياً لبدء تحدي 1v1.');
+        med26Toast(isTheory ? 'لا توجد أسئلة نظري منشورة حالياً لبدء تحدي 1v1.' : 'لا توجد محطات عملي متاحة حالياً لبدء تحدي 1v1.');
         return;
     }
     const unit = isTheory ? 'سؤال' : 'محطة';
@@ -2240,63 +2709,134 @@ function createDirectFriendChallenge() {
 function printCustomPDF(mode = 'both') {
     const ids = mode === 'mistakes' ? [...mistakeIds] : mode === 'bookmarks' ? [...bookmarkIds] : Array.from(new Set([...mistakeIds, ...bookmarkIds]));
     const list = questionsDB.filter(q => ids.includes(q.id));
-    if (!list.length) { alert('سلة الأخطاء والمفضلة فارغة حالياً!'); return; }
+    if (!list.length) { med26Toast('سلة الأخطاء والمفضلة فارغة حالياً!'); return; }
     document.getElementById('print-pdf-container').innerHTML = `<div style="text-align:center;border-bottom:3px solid #b88f4d;padding-bottom:12px;margin-bottom:20px;"><h1 style="font-size:22px;font-weight:900;margin:0;">ملف المراجعة الشخصي | MED26 (${list.length})</h1></div>` + list.map((q, i) => `
         <div class="print-station-box"><div style="display:flex;justify-content:space-between;border-bottom:1px solid #ddd;padding-bottom:5px;margin-bottom:8px;font-size:12px;font-weight:bold;"><span>#${i + 1} • ${q.subject} (${q.lab})</span><span>${q.year || ''}</span></div>
         <div style="text-align:left;" dir="ltr"><div style="font-weight:800;font-size:14px;margin-bottom:6px;white-space:pre-line;">${q.q}</div><div style="padding:8px;background:#eefaf4;border:1px solid #10b981;border-radius:8px;font-size:13px;font-weight:bold;">${q.a}</div></div>
-        ${personalNotes[q.id] ? `<div style="margin-top:6px;font-size:12px;"><strong>📝 ملاحظتي:</strong> ${personalNotes[q.id]}</div>` : ''}</div>`).join('');
+        </div>`).join('');
     setTimeout(() => window.print(), 300);
 }
 
 // ================= 10. جدول الختم (Checklist) + مؤقت بومودورو =================
 function getChecklistData() { try { return JSON.parse(localStorage.getItem('med26_f2_lab_checklist') || '{}'); } catch (e) { return {}; } }
+var activeChecklistSubjectFilter = 'ALL';
 function triggerChecklistCelebration(evt) {
-    playToneSequence([587.33, 880, 1174.66], 'triangle', 0.12, 0.07, 0.18);
+    playToneSequence([440.0, 587.33], 'sine', 0.036, 0.09, 0.36);
     const r = evt?.target?.getBoundingClientRect() || { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 10, height: 10 };
-    const cols = ['#fbbf24', '#10b981', '#f43f5e', '#8b5cf6', '#38bdf8'];
-    for (let i = 0; i < 20; i++) {
+    const isTheory = document.body.dataset.track === 'theory';
+    const cols = isTheory ? ['#fb7185', '#ffe4e6', '#f43f5e', '#34d399'] : ['#ebd2a4', '#cfa96b', '#fff5dc', '#34d399'];
+    for (let i = 0; i < 12; i++) {
         const p = document.createElement('div');
-        p.style.cssText = `position:fixed;left:${r.left + r.width/2}px;top:${r.top + r.height/2}px;width:7px;height:7px;background:${cols[i % cols.length]};border-radius:50%;pointer-events:none;z-index:9999;`;
+        p.style.cssText = `position:fixed;left:${r.left + r.width/2}px;top:${r.top + r.height/2}px;width:5px;height:5px;background:${cols[i % cols.length]};border-radius:50%;pointer-events:none;z-index:9999;`;
         document.body.appendChild(p);
-        const ang = Math.random() * Math.PI * 2, v = 45 + Math.random() * 85;
-        p.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(ang)*v}px,${Math.sin(ang)*v+40}px) scale(0.2)`, opacity: 0 }], { duration: 650 }).onfinish = () => p.remove();
+        const ang = Math.random() * Math.PI * 2, v = 30 + Math.random() * 55;
+        p.animate([{ transform: 'translate(0,0) scale(1)', opacity: 0.9 }, { transform: `translate(${Math.cos(ang)*v}px,${Math.sin(ang)*v+28}px) scale(0.2)`, opacity: 0 }], { duration: 540, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }).onfinish = () => p.remove();
     }
 }
 function saveChecklistItem(labId, field, value, evt) {
     const d = getChecklistData(); if (!d[labId]) d[labId] = {}; d[labId][field] = value;
     localStorage.setItem('med26_f2_lab_checklist', JSON.stringify(d));
     if (field !== 'notes' && value === true) triggerChecklistCelebration(evt);
+    const tr = evt?.target?.closest?.('tr.med26-cl-row');
+    if (tr && field === 'study1') tr.classList.toggle('is-studied', !!value);
     updateChecklistProgressUI();
+}
+function filterChecklistBySubject(sub) {
+    activeChecklistSubjectFilter = sub || 'ALL';
+    openLabChecklistModal();
 }
 function updateChecklistProgressUI() {
     const d = getChecklistData(), labs = window.F2_OSPE_LABS || [];
     let checks = 0, studied = 0;
     labs.forEach(l => { const r = d[l.id] || {}; if (r.study1) studied++; ['study1','rev1','rev2','rev3','qs'].forEach(f => { if (r[f]) checks++; }); });
     const pct = labs.length ? Math.round((checks / (labs.length * 5)) * 100) : 0;
-    const bar = document.getElementById('cl-progress-bar'), txt = document.getElementById('cl-progress-text'), b = document.getElementById('nav-cl-badge'), mb = document.getElementById('mob-cl-badge'), hl = document.getElementById('hero-quick-labs');
+    const bar = document.getElementById('cl-progress-bar'), txt = document.getElementById('cl-progress-text'), pctPill = document.getElementById('cl-progress-pct'), b = document.getElementById('nav-cl-badge'), mb = document.getElementById('mob-cl-badge'), hl = document.getElementById('hero-quick-labs');
     if (bar) bar.style.width = `${pct}%`;
-    if (txt) txt.innerText = `أنجزت مذاكرة ${studied} من ${labs.length} (${pct}%) 🎉`;
+    if (pctPill) pctPill.innerText = `${pct}%`;
+    if (txt) txt.innerText = `أنجزت مذاكرة ${studied} من ${labs.length} (${pct}%)`;
     if (b) b.innerText = `${studied}/${labs.length}`;
     if (mb) mb.innerText = `${studied}/${labs.length}`;
     if (hl) hl.innerText = `✅ ${studied}/${labs.length} (${labs.length ? Math.round((studied / labs.length) * 100) : 0}%)`;
 }
 function openLabChecklistModal() {
     let m = document.getElementById('f2-checklist-modal');
-    if (!m) { m = document.createElement('div'); m.id = 'f2-checklist-modal'; m.className = 'fixed inset-0 z-[120] bg-black/85 flex items-center justify-center p-2 sm:p-4 overflow-y-auto'; document.body.appendChild(m); }
-    const d = getChecklistData(), labs = window.F2_OSPE_LABS || [];
-    const rows = labs.map(l => {
-        const r = d[l.id] || {}, cb = f => `<td class="p-2 text-center border-b border-slate-700/60"><input type="checkbox" ${r[f] ? 'checked' : ''} onchange="saveChecklistItem('${l.id}','${f}',this.checked,event)" class="w-5 h-5 rounded accent-emerald-500 cursor-pointer"></td>`;
-        return `<tr class="hover:bg-slate-800/60"><td class="p-2 text-center font-black text-xs border-b border-slate-700/60 text-amber-400">${l.num}</td><td class="p-2 border-b border-slate-700/60"><span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold text-white inline-block" style="background:${l.color}">${l.subject}</span></td><td class="p-2 font-bold text-xs text-slate-100 border-b border-slate-700/60" dir="ltr" style="text-align:left">${l.title}</td>${cb('study1')}${cb('rev1')}${cb('rev2')}${cb('rev3')}${cb('qs')}<td class="p-2 border-b border-slate-700/60 min-w-[140px]"><input type="text" value="${(r.notes || '').replace(/"/g, '&quot;')}" placeholder="ملاحظة..." oninput="saveChecklistItem('${l.id}','notes',this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white"></td></tr>`;
+    if (!m) {
+        m = document.createElement('div');
+        m.id = 'f2-checklist-modal';
+        m.className = 'fixed inset-0 z-[120] flex items-center justify-center p-2.5 sm:p-5 overflow-y-auto';
+        m.onclick = (e) => { if (e.target === m) m.classList.add('hidden'); };
+        document.body.appendChild(m);
+    }
+    const isTheory = document.body.dataset.track === 'theory';
+    const d = getChecklistData(), allLabs = window.F2_OSPE_LABS || [];
+    const subjects = Array.from(new Set(allLabs.map(l => l.subject)));
+    if (activeChecklistSubjectFilter !== 'ALL' && !subjects.includes(activeChecklistSubjectFilter)) {
+        activeChecklistSubjectFilter = 'ALL';
+    }
+    const visibleLabs = activeChecklistSubjectFilter === 'ALL' ? allLabs : allLabs.filter(l => l.subject === activeChecklistSubjectFilter);
+
+    const filterTabsHtml = subjects.length > 1 ? `
+        <div class="flex flex-wrap items-center gap-1.5 pt-2">
+            <button type="button" onclick="filterChecklistBySubject('ALL')" class="comp-filter-tab ${activeChecklistSubjectFilter === 'ALL' ? 'is-active' : ''}">الكل (${allLabs.length})</button>
+            ${subjects.map(s => {
+                const cnt = allLabs.filter(l => l.subject === s).length;
+                const safeS = s.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                return `<button type="button" onclick="filterChecklistBySubject('${safeS}')" class="comp-filter-tab ${activeChecklistSubjectFilter === s ? 'is-active' : ''}">${s} (${cnt})</button>`;
+            }).join('')}
+        </div>` : '';
+
+    const rows = visibleLabs.map(l => {
+        const r = d[l.id] || {};
+        const cb = f => `<td class="text-center"><input type="checkbox" ${r[f] ? 'checked' : ''} onchange="saveChecklistItem('${l.id}','${f}',this.checked,event)" class="med26-cl-cb"></td>`;
+        const col = l.color || (isTheory ? '#f43f5e' : '#cfa96b');
+        return `<tr class="med26-cl-row ${r.study1 ? 'is-studied' : ''}">
+            <td class="text-center font-black text-xs text-[var(--gold-bright)]" style="font-family:'Oswald','Cairo',sans-serif">${String(l.num).padStart(2, '0')}</td>
+            <td><span class="px-2.5 py-1 rounded-full text-[10.5px] font-black inline-flex items-center gap-1 border" style="background:${hexToRgbaGlow(col, 0.16)}; color:${col}; border-color:${hexToRgbaGlow(col, 0.42)};">${l.subject}</span></td>
+            <td class="font-extrabold text-xs sm:text-[13px] text-[var(--text-main)]" dir="ltr" style="text-align:left">${l.title}</td>
+            ${cb('study1')}${cb('rev1')}${cb('rev2')}${cb('rev3')}${cb('qs')}
+            <td class="min-w-[140px]"><input type="text" value="${(r.notes || '').replace(/"/g, '&quot;')}" placeholder="ملاحظة..." oninput="saveChecklistItem('${l.id}','notes',this.value)" class="med26-cl-note-input"></td>
+        </tr>`;
     }).join('');
-    m.innerHTML = `<div class="bg-slate-900 border-2 border-amber-500/40 rounded-2xl w-full max-w-6xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden text-right" dir="rtl">
-        <div class="p-4 bg-slate-800 border-b border-slate-700 flex flex-wrap justify-between items-center gap-3">
-            <div><h2 class="text-lg font-black text-amber-400">✅ خطة وChecklist لابات F2 OSPE (${labs.length} Labs)</h2><p id="cl-progress-text" class="text-xs text-slate-300 mt-1 font-bold"></p></div>
-            <div class="flex gap-2"><button onclick="if(confirm('تصفير الجدول؟')){localStorage.removeItem('med26_f2_lab_checklist');openLabChecklistModal();}" class="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 text-xs font-bold">🗑️ تصفير</button><button onclick="document.getElementById('f2-checklist-modal').classList.add('hidden')" class="px-4 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-black">✖ إغلاق</button></div>
-            <div class="w-full bg-slate-950 h-2.5 rounded-full overflow-hidden"><div id="cl-progress-bar" class="bg-gradient-to-r from-emerald-500 to-amber-400 h-full" style="width:0%"></div></div>
+
+    const barGrad = isTheory ? 'linear-gradient(90deg, #9f1239, #fb7185)' : 'linear-gradient(90deg, #9a7133, #ebd2a4)';
+    m.innerHTML = `<div class="med26-obsidian-card med26-cl-dialog text-right" dir="rtl" onclick="event.stopPropagation()">
+        <div class="med26-cl-head space-y-3">
+            <div class="flex flex-wrap justify-between items-start gap-3">
+                <div class="space-y-1">
+                    <span class="med26-luxury-badge"><span>✦</span><span>${isTheory ? 'THEORY CHECKLIST • ختم المحاضرات' : 'F2 OSPE CHECKLIST • ختم اللابات'}</span></span>
+                    <h2 class="text-base sm:text-xl font-black text-white">${isTheory ? `✅ خطة وChecklist محاضرات النظري (${allLabs.length} Lectures)` : `✅ خطة وChecklist لابات F2 OSPE (${allLabs.length} Labs)`}</h2>
+                    <p id="cl-progress-text" class="text-xs text-[var(--text-muted)] font-bold"></p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <span id="cl-progress-pct" class="px-3 py-1 rounded-full bg-black/45 border border-[var(--border-color)] text-xs font-black text-[var(--gold-bright)]">0%</span>
+                    <button type="button" onclick="resetLabChecklistWithConfirm()" class="med26-slim-pill text-[11px] !text-rose-300">🗑️ تصفير</button>
+                    <button type="button" onclick="document.getElementById('f2-checklist-modal').classList.add('hidden')" class="gold-btn px-4 py-1.5 rounded-full text-xs font-black">✖ إغلاق</button>
+                </div>
+            </div>
+            <div class="w-full bg-black/45 h-2 rounded-full overflow-hidden border border-white/10"><div id="cl-progress-bar" class="h-full transition-all duration-500" style="width:0%; background:${barGrad};"></div></div>
+            ${filterTabsHtml}
         </div>
-        <div class="overflow-auto p-3 sm:p-5"><table class="w-full border-collapse text-right"><thead><tr class="bg-slate-800 text-amber-300 text-xs font-black"><th class="p-2 text-center">#</th><th class="p-2 text-center">Subject</th><th class="p-2 text-left" dir="ltr">Lab Title</th><th class="p-2 text-center">Study 1</th><th class="p-2 text-center">Rev 1</th><th class="p-2 text-center">Rev 2</th><th class="p-2 text-center">Rev 3</th><th class="p-2 text-center">Qs</th><th class="p-2">Notes</th></tr></thead><tbody>${rows}</tbody></table></div>
+        <div class="overflow-auto p-3 sm:p-5 flex-1">
+            <table class="med26-cl-table text-right">
+                <thead>
+                    <tr>
+                        <th class="text-center">#</th>
+                        <th class="text-center">المادة</th>
+                        <th class="text-left" dir="ltr">${isTheory ? 'Lecture Title' : 'Lab Title'}</th>
+                        <th class="text-center">Study 1</th>
+                        <th class="text-center">Rev 1</th>
+                        <th class="text-center">Rev 2</th>
+                        <th class="text-center">Rev 3</th>
+                        <th class="text-center">Qs</th>
+                        <th>ملاحظات</th>
+                    </tr>
+                </thead>
+                <tbody>${rows || `<tr><td colspan="9" class="p-8 text-center text-xs font-bold text-[var(--text-muted)]">لا توجد عناصر مضافة بعد.</td></tr>`}</tbody>
+            </table>
+        </div>
     </div>`;
-    m.classList.remove('hidden'); updateChecklistProgressUI();
+    m.classList.remove('hidden');
+    updateChecklistProgressUI();
 }
 function updatePomoUI() {
     const s = formatPomoTime(pomoTimeLeft);
@@ -2310,7 +2850,7 @@ function togglePomoTimer() {
         pomoIsRunning = true; playPomoStartSound();
         pomoInterval = setInterval(() => {
             if (pomoTimeLeft > 0) { pomoTimeLeft--; updatePomoUI(); }
-            else { clearInterval(pomoInterval); pomoIsRunning = false; playOspeBell(); updatePomoUI(); alert(pomoMode === 'focus' ? '🎉 انتهى وقت المذاكرة!' : '⚡ انتهت الاستراحة!'); }
+            else { clearInterval(pomoInterval); pomoIsRunning = false; playOspeBell(); updatePomoUI(); med26Toast(pomoMode === 'focus' ? '🎉 انتهى وقت المذاكرة!' : '⚡ انتهت الاستراحة!'); }
         }, 1000);
     }
     updatePomoUI();
@@ -2331,27 +2871,34 @@ function togglePomodoroVisibility() {
 
 // ================= 11. لوحة المتصدرين (مع هياكل تحميل نابضة) + المناضل AI + نبض الدفعة =================
 function renderScoreboardSkeleton(con) {
-    con.innerHTML = Array.from({ length: 4 }).map(() => `
+    con.innerHTML = Array.from({ length: 2 }).map(() => `
         <div class="bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl p-4 space-y-3">
             <div class="med26-skel h-5 w-48"></div>
-            <div class="space-y-2">${Array.from({ length: 4 }).map(() => `<div class="med26-skel h-10 w-full"></div>`).join('')}</div>
+            <div class="space-y-2">${Array.from({ length: 5 }).map(() => `<div class="med26-skel h-10 w-full"></div>`).join('')}</div>
         </div>`).join('');
 }
 
 function buildScoreboardHTML() {
     const user = localStorage.getItem('med26_username') || 'طالب MED26', sbU = document.getElementById('sb-current-user'), con = document.getElementById('scoreboard-four-lists');
     if (sbU) sbU.innerText = user; if (!con) return;
-    const mySolved = getTotalSolvedCount(), myBestT = parseInt(localStorage.getItem('med26_best_sim_time') || '0', 10), myBestS = Math.max(parseInt(localStorage.getItem('med26_best_streak') || '0', 10), currentStreak), myW = parseInt(localStorage.getItem('med26_challenge_wins') || '0', 10);
+    const isTheory = document.body.dataset.track === 'theory';
+    const solvedUnit = isTheory ? 'سؤال' : 'محطة';
+    const solvedTitle = isTheory ? '🏆 أكثر 15 طالب حلّوا أسئلة' : '🏆 أكثر 15 طالب حلّوا محطات';
+    const mySolved = getTotalSolvedCount();
+    const myBestS = Math.max(
+        parseInt(localStorage.getItem('med26_best_streak') || '0', 10),
+        parseInt(localStorage.getItem('med26_mq_best_streak') || '0', 10),
+        parseInt(localStorage.getItem('med26_isl2_best_streak') || '0', 10),
+        currentStreak
+    );
     const boards = [
-        { title: '🏆 أكثر 10 طلاب حلّوا أسئلة', unit: 'محطة', desc: true, f: 'solved', my: mySolved },
-        { title: '⚡ أسرع 10 في المحاكي', unit: 'ثانية', desc: false, f: 'bestTime', my: myBestT > 0 ? myBestT : null },
-        { title: '🔥 أعلى 10 في الـ Streak', unit: 'متتالية', desc: true, f: 'bestStreak', my: myBestS },
-        { title: '⚔️ أكثر 10 فوزاً بالتحديات', unit: 'فوز', desc: true, f: 'wins', my: myW }
+        { title: solvedTitle, unit: solvedUnit, desc: true, f: 'solved', my: mySolved },
+        { title: '🔥 أعلى 15 في الـ Streak', unit: 'متتالية', desc: true, f: 'bestStreak', my: myBestS }
     ];
     con.innerHTML = boards.map(b => {
         let list = (Array.isArray(globalLivePlayers) ? globalLivePlayers : []).filter(p => p && p.name && p[b.f] > 0).map(p => ({ name: p.name, val: p[b.f], me: p.name.toLowerCase() === user.toLowerCase() }));
         if (b.my > 0 && !list.some(i => i.me)) list.push({ name: user, val: b.my, me: true });
-        list.sort((a, z) => b.desc ? z.val - a.val : a.val - z.val); list = list.slice(0, 10);
+        list.sort((a, z) => b.desc ? z.val - a.val : a.val - z.val); list = list.slice(0, 15);
         const rows = !list.length ? `<div class="text-center py-5 text-xs text-[var(--text-muted)] font-bold">لا توجد نتائج مسجلة بعد 🚀</div>` : list.map((it, idx) => {
             const rb = idx === 0 ? '👑 🥇' : idx === 1 ? '⚡ 🥈' : idx === 2 ? '🔥 🥉' : `#${idx + 1}`;
             const st = idx === 0 ? 'rank-1-fx border-2' : idx === 1 ? 'rank-2-fx border-2' : idx === 2 ? 'rank-3-fx border-2' : it.me ? 'bg-amber-500/25 border-amber-400 text-amber-200' : 'bg-[var(--bg-card)] border-[var(--border-color)]';
@@ -2399,12 +2946,16 @@ function changeUsernamePrompt() {}
 function syncLiveScoreboard() {}
 
 function hideCohortToast() { document.getElementById('live-cohort-toast')?.classList.remove('toast-visible'); }
-function showCohortToast(msg, icon = '🔥') {
+function showCohortToast(msg, icon = '👑') {
     if (document.body.classList.contains('med26-zen-mode')) return;
     const t = document.getElementById('live-cohort-toast'); if (!t) return;
     document.getElementById('cohort-toast-text').innerText = msg;
     document.getElementById('cohort-toast-icon').innerText = icon;
-    t.classList.add('toast-visible'); clearTimeout(cohortToastTimer); cohortToastTimer = setTimeout(hideCohortToast, 6000);
+    t.classList.remove('toast-visible');
+    void t.offsetWidth;
+    t.classList.add('toast-visible');
+    clearTimeout(cohortToastTimer);
+    cohortToastTimer = setTimeout(hideCohortToast, 6000);
 }
 async function pollLiveCohortActivity() {
     // تم إيقاف سحب scores.json الدوري كل 90 ثانية لتوفير 95%+ من باندويث Firebase
@@ -2417,7 +2968,8 @@ async function pollLiveCohortActivity() {
         initialPulseShown = true;
         const me = (localStorage.getItem('med26_username') || '').toLowerCase();
         const top = cached.filter(p => p?.name && p.name.toLowerCase() !== me && p.solved > 0).sort((a, b) => b.solved - a.solved)[0];
-        if (top) setTimeout(() => showCohortToast(`يتصدر الدفعة حالياً ${top.name} بـ ${top.solved} محطة! نافسه الآن 💪`, '👑'), 8000);
+        const unitLbl = document.body.dataset.track === 'theory' ? 'سؤال' : 'محطة';
+        if (top) setTimeout(() => showCohortToast(`يتصدر الدفعة حالياً ${top.name} بـ ${top.solved} ${unitLbl}! نافسه الآن 💪`, '👑'), 8000);
     } catch (e) {}
 }
 setTimeout(pollLiveCohortActivity, 4500);
@@ -2428,22 +2980,38 @@ function openAnkiPage(opts = {}) {
     if (document.body.dataset.track === 'theory') params.set('track', 'theory');
     if (opts.kind && opts.kind !== 'all') params.set('kind', opts.kind);
     if (opts.source) params.set('source', opts.source);
+    if (opts.custom) params.set('custom', '1');
     const qs = params.toString();
     window.location.href = qs ? `anki.html?${qs}` : 'anki.html';
+}
+
+function getMedQuestDueCount() {
+    try {
+        const srs = JSON.parse(localStorage.getItem('med26_mq_srs_v1') || '{}');
+        if (!srs || typeof srs !== 'object') return 0;
+        const now = Date.now();
+        return Object.values(srs).filter(r => r && (r.interval === 0 || (typeof r.dueDate === 'number' && r.dueDate > 0 && r.dueDate <= now))).length;
+    } catch (e) { return 0; }
 }
 
 function updateMedQuestStatsUI() {
     try {
         const getLen = (k) => { const a = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(a) ? a.length : 0; };
         const setT = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+        const dueCnt = getMedQuestDueCount();
+        setT('home-mq-due', dueCnt);
         setT('home-mq-mastered', getLen('med26_mq_mastered'));
         setT('home-mq-bookmarks', getLen('med26_mq_bookmarks'));
         setT('home-mq-mistakes', getLen('med26_mq_mistakes'));
+        const dueBanner = document.getElementById('home-mq-due-banner');
+        if (dueBanner) dueBanner.classList.toggle('due-active-highlight', dueCnt > 0);
     } catch (e) {}
 }
 
 window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+        const rm = document.getElementById('med26-rank-modal');
+        if (rm && rm.classList.contains('open')) { rm.classList.remove('open'); return; }
         const zm = document.getElementById('zoom-modal');
         if (zm && !zm.classList.contains('hidden')) { closeZoomModal(); return; }
         if (document.body.classList.contains('med26-zen-mode')) { toggleZenFocusMode(false); return; }
@@ -2455,12 +3023,499 @@ window.addEventListener('keydown', (e) => {
 });
 
 window.addEventListener('DOMContentLoaded', () => {
-    updateStatsUI(); updateMedQuestStatsUI(); updateContinueSessionBtnUI(); pickRandomSpotOfTheDay(false); updateMistakeToastMenuLabel(); fixTheorySubjectCardTopBorders();
+    updateStatsUI(); updateMedQuestStatsUI(); updateSoundMuteLabelsUI(); updateContinueSessionBtnUI(); pickRandomSpotOfTheDay(false); updateMistakeToastMenuLabel(); fixTheorySubjectCardTopBorders(); applyReaderFontScale(getReaderFontScale()); applyTrainerLayout(getTrainerLayoutMode());
     const params = new URLSearchParams(window.location.search);
     if ((params.get('challenge') || params.get('station')) && sessionStorage.getItem('med26_session_agreed') === '1') { acceptDisclaimer(); return; }
     if (window.location.hash === '#/anki') { openAnkiPage(); return; }
-    const def = document.body.dataset.defaultView || 'home';
+    const hashView = (window.location.hash || '').replace(/^#\/?/, '').trim();
+    const def = ['home', 'atlas', 'custom', 'scoreboard'].includes(hashView) ? hashView : (document.body.dataset.defaultView || 'home');
+    if (hashView && hashView !== (document.body.dataset.defaultView || 'home') && ['home', 'atlas', 'custom', 'scoreboard'].includes(hashView)) {
+        switchView(hashView, true);
+    }
     if (def === 'atlas') renderAtlasGrid();
     if (def === 'scoreboard') renderScoreboardLists();
     if (def === 'custom') updateCustomCount();
+});
+
+// ================= 13. محرك الانسيابية الفائقة + ستارة الدخول لكل صفحة + إضاءة البطاقات + أنيميشن التمرير الثنائي =================
+(function initMed26ButterMotionEngine() {
+    if (window._med26ButterEngineLoaded) return;
+    window._med26ButterEngineLoaded = true;
+
+    // 0. ستارة الدخول السينمائية المخصّصة حسب ثيم الصفحة (العملي ذهبي / النظري قرمزي)
+    function mountThemedPageCurtain() {
+        const defView = document.body.dataset.defaultView || 'home';
+        if (defView !== 'home') return;
+        if (document.getElementById('med26-page-curtain')) return;
+
+        const isTheory = (document.body.dataset.track || '').toLowerCase() === 'theory';
+        const letters = isTheory
+            ? [
+                { ch: 'T', acc: false }, { ch: 'H', acc: false },
+                { ch: 'E', acc: true  }, { ch: 'O', acc: true  },
+                { ch: 'R', acc: false }, { ch: 'Y', acc: false }
+            ]
+            : [
+                { ch: 'F', acc: true  }, { ch: '2', acc: true  },
+                { ch: 'O', acc: false }, { ch: 'S', acc: false },
+                { ch: 'P', acc: true  }, { ch: 'E', acc: true  }
+            ];
+
+        const curtain = document.createElement('div');
+        curtain.id = 'med26-page-curtain';
+        curtain.className = `med26-page-curtain cols-6 ${isTheory ? 'theme-theory' : 'theme-practical'} is-counting`;
+        curtain.title = 'اضغط للتجاوز الفوري';
+        curtain.innerHTML = `
+            <div class="med26-pc-crest">
+                <img src="${isTheory ? 'logo-theory.png' : 'logo.png'}" onerror="this.onerror=null;this.src='logo.png';" alt="MED26">
+                <span class="med26-pc-crest-sub">${isTheory ? 'THEORY QUESTION BANK • MED26' : 'PRACTICAL F2 OSPE • MED26'}</span>
+            </div>
+            ${letters.map((it, i) => `<div class="med26-pc-col ${it.acc ? 'is-accent' : ''}"><span class="med26-pc-letter" style="animation-delay:${i * 45}ms">${it.ch}</span></div>`).join('')}
+            <div class="med26-pc-bottom">
+                <div class="med26-pc-bar-track"><div class="med26-pc-bar-fill"></div></div>
+                <div class="med26-pc-hint">${isTheory ? '✦ جاري تهيئة بنك النظري • اضغط للتجاوز ✦' : '✦ جاري تهيئة بنك العملي OSPE • اضغط للتجاوز ✦'}</div>
+            </div>
+        `;
+
+        let splitDone = false;
+        const doSplit = () => {
+            if (splitDone) return;
+            splitDone = true;
+            clearTimeout(timer);
+            curtain.classList.add('is-splitting');
+            setTimeout(() => { curtain.classList.add('is-done'); }, 1050);
+        };
+        curtain.addEventListener('click', doSplit);
+        document.body.appendChild(curtain);
+        const timer = setTimeout(doSplit, 1380);
+    }
+
+    // 1. شريط تقدّم التمرير العلوي + هيدر زجاجي متجاوب + بارالاكس ناعم للخلفية (60fps)
+    let scrollTicking = false;
+    window.addEventListener('scroll', () => {
+        if (scrollTicking) return;
+        scrollTicking = true;
+        requestAnimationFrame(() => {
+            scrollTicking = false;
+            const sy = window.scrollY || 0;
+            const bar = document.getElementById('med26-scroll-progress');
+            const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+            const pct = Math.min(1, Math.max(0, sy / docH));
+            if (bar) bar.style.transform = `scaleX(${pct})`;
+            const hdr = document.getElementById('main-header');
+            if (hdr) hdr.classList.toggle('is-scrolled', sy > 14);
+
+            // بارالاكس سلس ثنائي الاتجاه للخلفية المتحركة (أعلى ⇄ أسفل)
+            if (!document.body.classList.contains('no-bg-motion')) {
+                const wm = document.querySelector('#bg-Stage .med26-site-watermark');
+                if (wm) wm.style.transform = `translate(-50%, calc(-50% + ${(sy * 0.08).toFixed(1)}px))`;
+                const silkA = document.querySelector('#bg-Stage .med26-silk-bg');
+                if (silkA) silkA.style.transform = `translate3d(0, ${(-sy * 0.06).toFixed(1)}px, 0)`;
+            }
+        });
+    }, { passive: true });
+
+    window.addEventListener('DOMContentLoaded', () => {
+        mountThemedPageCurtain();
+
+        const glow = document.getElementById('med26-site-cursor-glow');
+        const isFinePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+        // 2. هالة المؤشر + إضاءة المؤشر التفاعلية الفخمة على البطاقات الرئيسية
+        if (isFinePointer) {
+            let raf = false, gx = -999, gy = -999;
+            window.addEventListener('mousemove', (e) => {
+                if (document.body.classList.contains('no-bg-motion')) { if (glow) glow.style.opacity = '0'; return; }
+                if (glow) {
+                    gx = e.clientX - 270;
+                    gy = e.clientY - 270;
+                    glow.style.opacity = '1';
+                    if (!raf) {
+                        raf = true;
+                        requestAnimationFrame(() => {
+                            raf = false;
+                            glow.style.transform = `translate3d(${gx}px, ${gy}px, 0)`;
+                        });
+                    }
+                }
+                const card = e.target && e.target.closest ? e.target.closest('.med26-obsidian-card, .comp-preview-frame') : null;
+                if (card) {
+                    const r = card.getBoundingClientRect();
+                    card.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(1)}px`);
+                    card.style.setProperty('--my', `${(e.clientY - r.top).toFixed(1)}px`);
+                }
+            }, { passive: true });
+            document.addEventListener('mouseleave', () => { if (glow) glow.style.opacity = '0'; });
+        }
+
+        // 3. أنيميشن التمرير الناعم المريح للعين عند النزول في جميع الصفحات (الرئيسية، الأطلس، المخصص، المتصدرين، والفوتر)
+        if ('IntersectionObserver' in window) {
+            const io = new IntersectionObserver((entries) => {
+                entries.forEach(en => {
+                    if (en.isIntersecting) {
+                        en.target.classList.add('is-visible');
+                    } else if (en.boundingClientRect.top > window.innerHeight * 0.95) {
+                        // تهيئة ناعمة فقط للعناصر أسفل الشاشة لتنزلق بسلاسة مريحة عند النزول دون أي وميض مزعج
+                        en.target.dataset.revealDir = 'from-bottom';
+                        en.target.classList.remove('is-visible');
+                    }
+                });
+            }, { threshold: 0.07, rootMargin: '0px 0px -28px 0px' });
+
+            const observeScrollTargets = () => {
+                const targets = document.querySelectorAll(
+                    '.med26-reveal, footer .med26-footer-ribbon, #view-custom .med26-obsidian-card, #atlas-grid > div, #scoreboard-four-lists > div'
+                );
+                targets.forEach((el, idx) => {
+                    if (el.dataset.med26RevealBound) return;
+                    el.dataset.med26RevealBound = '1';
+                    el.classList.add('med26-reveal');
+                    if (!el.style.getPropertyValue('--reveal-delay')) {
+                        el.style.setProperty('--reveal-delay', `${Math.min((idx % 4) * 55, 165)}ms`);
+                    }
+                    const rect = el.getBoundingClientRect();
+                    if (rect.top < window.innerHeight * 0.92 && rect.bottom > 0) {
+                        el.classList.add('is-visible');
+                    }
+                    io.observe(el);
+                });
+            };
+            observeScrollTargets();
+            if (typeof MutationObserver !== 'undefined' && document.body) {
+                let obsTimer = null;
+                new MutationObserver(() => {
+                    if (obsTimer) return;
+                    obsTimer = setTimeout(() => { obsTimer = null; observeScrollTargets(); }, 80);
+                }).observe(document.body, { childList: true, subtree: true });
+            }
+        } else {
+            document.querySelectorAll('.med26-reveal').forEach(el => el.classList.add('is-visible'));
+        }
+
+        // 4. تمرير انسيابي ناعم لعجلة الفأرة على سطح المكتب (Lenis-style inertia)
+        if (isFinePointer) {
+            let targetY = window.scrollY;
+            let currentY = window.scrollY;
+            let running = false;
+
+            const isScrollableChild = (node, deltaY) => {
+                let el = node;
+                while (el && el !== document.body && el !== document.documentElement) {
+                    const st = window.getComputedStyle(el);
+                    const oy = st.overflowY;
+                    if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 2) {
+                        if (deltaY > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1) return true;
+                        if (deltaY < 0 && el.scrollTop > 1) return true;
+                    }
+                    el = el.parentElement;
+                }
+                return false;
+            };
+
+            const step = () => {
+                const diff = targetY - currentY;
+                if (Math.abs(diff) < 0.45) {
+                    window.scrollTo(0, targetY);
+                    currentY = targetY;
+                    running = false;
+                    return;
+                }
+                currentY += diff * 0.092;
+                window.scrollTo(0, currentY);
+                requestAnimationFrame(step);
+            };
+
+            window.addEventListener('wheel', (e) => {
+                if (e.ctrlKey || document.body.classList.contains('no-bg-motion') || document.body.classList.contains('modal-open')) return;
+                if (document.getElementById('zoom-modal') && !document.getElementById('zoom-modal').classList.contains('hidden')) return;
+                if (isScrollableChild(e.target, e.deltaY)) return;
+
+                e.preventDefault();
+                const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+                if (!running) {
+                    currentY = window.scrollY;
+                    targetY = currentY;
+                }
+                const delta = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY;
+                targetY = Math.max(0, Math.min(maxScroll, targetY + delta * 1.05));
+                if (!running) {
+                    running = true;
+                    requestAnimationFrame(step);
+                }
+            }, { passive: false });
+
+            window.addEventListener('scroll', () => {
+                if (!running) {
+                    currentY = window.scrollY;
+                    targetY = window.scrollY;
+                }
+            }, { passive: true });
+        }
+    });
+})();
+
+// ================= إبطاء حركة الخلفية بسلاسة إلى 25% عند حل الأسئلة لمنع التشتت =================
+window.syncBgStagePlaybackRate = function(isSolving) {
+    const stage = document.getElementById('bg-Stage');
+    const targetRate = isSolving ? 0.25 : 1;
+    if (stage && typeof stage.getAnimations === 'function') {
+        try {
+            const anims = stage.getAnimations({ subtree: true });
+            if (anims && anims.length) {
+                anims.forEach(a => { try { a.playbackRate = targetRate; } catch (e) {} });
+                document.body.classList.remove('bg-slow-fallback');
+                return;
+            }
+        } catch (e) {}
+    }
+    document.body.classList.toggle('bg-slow-fallback', !!isSolving);
+};
+
+
+// ================= نظام أيقونات MED26 الفاخر الموحّد (Bespoke Duotone Vector Pack بلون كل صفحة) =================
+(function initMed26LuxuryIconSystem() {
+    if (window._med26IconsReady) return;
+    window._med26IconsReady = true;
+
+    const PATHS = {
+        portal: '<path d="M12 3L3 8h18L12 3z" fill="currentColor" fill-opacity="0.16"/><path d="M3 8h18M5.5 8v9.5M9.8 8v9.5M14.2 8v9.5M18.5 8v9.5M3 17.5h18M2 20.5h20"/>',
+        home: '<path d="M5 10.5V19.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9L12 4.5 5 10.5z" fill="currentColor" fill-opacity="0.13"/><path d="M3 11l9-7.5L21 11"/><path d="M5 9.8V19.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.8"/><path d="M9.5 20.5v-5.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v5.5"/>',
+        gear: '<circle cx="12" cy="12" r="3.2" fill="currentColor" fill-opacity="0.18"/><path d="M12 2.8v2.2M12 19v2.2M4.8 4.8l1.6 1.6M17.6 17.6l1.6 1.6M2.8 12H5M19 12h2.2M4.8 19.2l1.6-1.6M17.6 6.4l1.6-1.6"/><circle cx="12" cy="12" r="6.2" stroke-dasharray="3.2 2.2"/>',
+        user: '<circle cx="12" cy="8" r="3.8" fill="currentColor" fill-opacity="0.16"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/>',
+        cards: '<rect x="4" y="5.5" width="12" height="15" rx="2.5" fill="currentColor" fill-opacity="0.15"/><path d="M8.5 3h9A2.5 2.5 0 0 1 20 5.5v12.5"/><path d="M7.5 10.5h5M7.5 14h3.5"/>',
+        puzzle: '<rect x="3.5" y="3.5" width="7" height="7" rx="2" fill="currentColor" fill-opacity="0.16"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2" fill="currentColor" fill-opacity="0.16"/>',
+        target: '<circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity="0.10"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>',
+        stopwatch: '<circle cx="12" cy="13.2" r="7.6" fill="currentColor" fill-opacity="0.13"/><path d="M12 9.2v4l2.6 1.8"/><path d="M9.2 2.6h5.6M12 2.6v3M17.8 6.8l1.4-1.4"/>',
+        alarm: '<circle cx="12" cy="13" r="7.4" fill="currentColor" fill-opacity="0.13"/><path d="M12 9.2V13l2.5 1.8"/><path d="M5.2 4.5L3 6.8M18.8 4.5L21 6.8M7 19.5L5.5 21M17 19.5L18.5 21"/>',
+        hourglass: '<path d="M6.5 3h11M6.5 21h11"/><path d="M8 3v3.2a4 4 0 0 0 1.8 3.3L12 11l2.2-1.5A4 4 0 0 0 16 6.2V3" fill="currentColor" fill-opacity="0.15"/><path d="M8 21v-3.2a4 4 0 0 1 1.8-3.3L12 13l2.2 1.5a4 4 0 0 1 1.8 3.3V21" fill="currentColor" fill-opacity="0.15"/>',
+        bolt: '<path d="M13.2 2.5L4.8 13h6.4l-1.2 8.5 9.2-10.8h-6.4l.4-8.2z" fill="currentColor" fill-opacity="0.18"/>',
+        swords: '<path d="M14.5 17.5L4 7V4h3l10.5 10.5"/><path d="M13 19l6-6M16.2 16.2l3.8 3.8M18.8 20.8l1.8-1.8"/><path d="M9.5 17.5L20 7V4h-3L6.5 14.5"/><path d="M11 19l-6-6M7.8 16.2L4 20"/>',
+        atlas: '<rect x="3" y="4.5" width="18" height="15" rx="2.5" fill="currentColor" fill-opacity="0.11"/><circle cx="8.5" cy="9.5" r="1.6" fill="currentColor" stroke="none"/><path d="M21 15.2l-4.8-4.5-6.2 6-2.4-2.3L3 18.8"/>',
+        flame: '<path d="M12.2 2.5c2.9 3.1 6.3 6.2 6.3 10.7a6.5 6.5 0 1 1-13 0c0-2.5 1.4-4.8 3-6.4 0 1.7 1 2.9 2.2 3.1-.5-2.4-.1-5 1.5-7.4z" fill="currentColor" fill-opacity="0.18"/>',
+        trophy: '<path d="M7 4h10v5a5 5 0 0 1-10 0V4z" fill="currentColor" fill-opacity="0.18"/><path d="M7 6H4v1.8a3.2 3.2 0 0 0 3 3.2M17 6h3v1.8a3.2 3.2 0 0 1-3 3.2M12 14v5.5M8 20.5h8"/>',
+        medal: '<circle cx="12" cy="14.5" r="5" fill="currentColor" fill-opacity="0.18"/><path d="M8.5 3.5h7L13.5 9.5h-3L8.5 3.5z"/><path d="M12 12.2v4.6"/>',
+        crown: '<path d="M3 17.5h18l-1.5-9.5-4.5 3.8-3-5.8-3 5.8-4.5-3.8L3 17.5z" fill="currentColor" fill-opacity="0.18"/><path d="M4.5 20.5h15"/>',
+        starFill: '<path d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3z" fill="currentColor" fill-opacity="0.88"/>',
+        star: '<path d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3z" fill="currentColor" fill-opacity="0.10"/>',
+        pin: '<path d="M9 4h6l-1 5.5 3 2.8v1.2H7v-1.2l3-2.8L9 4z" fill="currentColor" fill-opacity="0.18"/><path d="M12 13.5V21"/>',
+        flask: '<path d="M9.5 3h5M10.5 3v5.4L5.5 17a2.2 2.2 0 0 0 1.9 3.3h9.2a2.2 2.2 0 0 0 1.9-3.3l-5-8.6V3" fill="currentColor" fill-opacity="0.13"/><path d="M7.6 15.2h8.8"/>',
+        micro: '<path d="M6 19.5h12M10 19.5v-2.5M14.5 17a5.5 5.5 0 0 0-1-10.9"/><path d="M9.5 4.5l3 1.5-2.5 5-3-1.5 2.5-5z" fill="currentColor" fill-opacity="0.18"/><path d="M7 13.5h6"/>',
+        bookOpen: '<path d="M2.5 5.5C5 4.5 9 4.5 12 6.8c3-2.3 7-2.3 9.5-1.3v13c-2.5-1-6.5-1-9.5 1.2-3-2.2-7-2.2-9.5-1.2v-13z" fill="currentColor" fill-opacity="0.13"/><path d="M12 6.8v12.9"/>',
+        books: '<rect x="4" y="4" width="4.5" height="16" rx="1" fill="currentColor" fill-opacity="0.14"/><rect x="9.5" y="5.5" width="4.5" height="14.5" rx="1"/><path d="M15 5.2l4.2 14.3"/>',
+        calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="currentColor" fill-opacity="0.12"/><path d="M3.5 9.8h17M8 3v3.5M16 3v3.5M8.5 14h.01M12 14h.01M15.5 14h.01"/>',
+        clipboard: '<rect x="5" y="4.5" width="14" height="16.5" rx="2.2" fill="currentColor" fill-opacity="0.12"/><path d="M9 3h6v3H9V3zM9 11.5h6M9 15.5h4"/>',
+        check: '<circle cx="12" cy="12" r="8.8" fill="currentColor" fill-opacity="0.15"/><path d="M8.5 12.2l2.3 2.4 4.8-5.1"/>',
+        uncheck: '<rect x="4.5" y="4.5" width="15" height="15" rx="3.2" fill="currentColor" fill-opacity="0.06"/>',
+        crossCircle: '<circle cx="12" cy="12" r="8.8" fill="currentColor" fill-opacity="0.14"/><path d="M9 9l6 6M15 9l-6 6"/>',
+        print: '<path d="M6.5 9V3.5h11V9"/><rect x="4" y="9" width="16" height="7.5" rx="2" fill="currentColor" fill-opacity="0.14"/><path d="M7.5 14h9v6.5h-9z"/>',
+        doc: '<path d="M6 3.5h8.5L19.5 8.5V20.5H6z" fill="currentColor" fill-opacity="0.13"/><path d="M14.5 3.5V8.5h5M9 13h6M9 16.5h4"/>',
+        folder: '<path d="M3.5 6.5a2 2 0 0 1 2-2h4.2l2 2.2h6.8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-11.2z" fill="currentColor" fill-opacity="0.14"/>',
+        search: '<circle cx="11" cy="11" r="6.8" fill="currentColor" fill-opacity="0.10"/><path d="M19.8 19.8l-3.9-3.9"/>',
+        moon: '<path d="M20.2 14.4A8.4 8.4 0 1 1 9.6 3.8a6.7 6.7 0 0 0 10.6 10.6z" fill="currentColor" fill-opacity="0.18"/>',
+        sun: '<circle cx="12" cy="12" r="4" fill="currentColor" fill-opacity="0.18"/><path d="M12 2.2v2.4M12 19.4v2.4M5.1 5.1l1.7 1.7M17.2 17.2l1.7 1.7M2.2 12h2.4M19.4 12h2.4M5.1 18.9l1.7-1.7M17.2 6.8l1.7-1.7"/>',
+        amoled: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>',
+        orbit: '<circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(-28 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(28 12 12)"/>',
+        soundOn: '<path d="M11 5.5L6.5 9H3.5v6h3L11 18.5v-13z" fill="currentColor" fill-opacity="0.18"/><path d="M15.2 8.8a4.6 4.6 0 0 1 0 6.4M18.2 6a8.5 8.5 0 0 1 0 12"/>',
+        soundOff: '<path d="M11 5.5L6.5 9H3.5v6h3L11 18.5v-13z" fill="currentColor" fill-opacity="0.14"/><path d="M15.8 9.2l4.8 5.6M20.6 9.2l-4.8 5.6"/>',
+        music: '<path d="M9.5 17.5V5.2l10.5-1.8v12.2"/><circle cx="7" cy="17.5" r="2.5" fill="currentColor" fill-opacity="0.18"/><circle cx="17.5" cy="15.8" r="2.5" fill="currentColor" fill-opacity="0.18"/>',
+        bell: '<path d="M17.8 8.5a5.8 5.8 0 1 0-11.6 0c0 5.5-2 7.5-2 7.5h15.6s-2-2-2-7.5z" fill="currentColor" fill-opacity="0.15"/><path d="M10 19.8a2 2 0 0 0 4 0"/>',
+        bellOff: '<path d="M13.7 20.5a2 2 0 0 1-3.4 0"/><path d="M6.4 6.6A5.8 5.8 0 0 0 6.2 8.5c0 5.5-2 7.5-2 7.5h11.5"/><path d="M17.8 8.5a5.8 5.8 0 0 0-8.8-5"/><path d="M3 3l18 18"/>',
+        megaphone: '<path d="M4 11v2a1 1 0 0 0 1 1h2.5l7.5 4V6L7.5 10H5a1 1 0 0 0-1 1z" fill="currentColor" fill-opacity="0.16"/><path d="M18.5 9.2a4 4 0 0 1 0 5.6"/>',
+        send: '<path d="M21 3.5L10.2 14.2"/><path d="M21 3.5l-6.4 17.2-3.6-7.5L3.5 9.6 21 3.5z" fill="currentColor" fill-opacity="0.16"/>',
+        chat: '<path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5c-1.3 0-2.5-.3-3.6-.9L4 20l1.4-4.2A7.5 7.5 0 1 1 20 11.5z" fill="currentColor" fill-opacity="0.14"/>',
+        dhikr: '<path d="M12 3l2.1 4.9L19 10l-4.9 2.1L12 17l-2.1-4.9L5 10l4.9-2.1L12 3z" fill="currentColor" fill-opacity="0.18"/><circle cx="18.2" cy="18.2" r="1.4" fill="currentColor" stroke="none"/>',
+        leaf: '<path d="M5 19.5c8 0 14-5.8 14-13.8V4h-2C9 4 4.2 8.8 4.2 16.8v2.7H5z" fill="currentColor" fill-opacity="0.16"/><path d="M5 19.5l8.8-8.8"/>',
+        trash: '<path d="M4.5 7h15M9 7V4.2h6V7"/><path d="M6.5 7l1 13h9l1-13" fill="currentColor" fill-opacity="0.12"/><path d="M10.2 11v5.5M13.8 11v5.5"/>',
+        play: '<path d="M7.5 5.2L19 12l-11.5 6.8V5.2z" fill="currentColor" fill-opacity="0.88"/>',
+        pause: '<rect x="6.5" y="5" width="3.8" height="14" rx="1.2" fill="currentColor" fill-opacity="0.88"/><rect x="13.7" y="5" width="3.8" height="14" rx="1.2" fill="currentColor" fill-opacity="0.88"/>',
+        refresh: '<path d="M19.8 12a7.8 7.8 0 1 1-2.2-5.4"/><path d="M19.8 4.2v4.8H15"/>',
+        shuffle: '<path d="M16 4.5h3.8v3.8M4.2 19.2L19.8 4.5M19.8 15.8v3.8H16M14.2 14.2l5.6 5.4M4.2 4.8l5 5"/>',
+        rocket: '<path d="M19 5c-4.4.3-8 2.4-10.8 5.9l4.9 4.9C16.6 13 18.7 9.4 19 5z" fill="currentColor" fill-opacity="0.18"/><path d="M14.2 9.8L4.5 19.5M6.2 12.2l-2.8 1 2 2M11.8 17.8l-1 2.8-2-2"/>',
+        ai: '<rect x="4.5" y="7" width="15" height="11" rx="3.5" fill="currentColor" fill-opacity="0.15"/><path d="M12 3.2V7M9.2 12.2h.01M14.8 12.2h.01M9.5 15.2c.8.6 1.6.8 2.5.8s1.7-.2 2.5-.8"/><circle cx="12" cy="3" r="1" fill="currentColor" stroke="none"/>',
+        flag: '<path d="M5.5 21V4.2"/><path d="M5.5 4.5h12.2l-2.2 4.3 2.2 4.3H5.5" fill="currentColor" fill-opacity="0.18"/>',
+        shield: '<path d="M12 3l7 2.8v6.2c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V5.8L12 3z" fill="currentColor" fill-opacity="0.15"/><path d="M9.2 12l2 2 3.8-4"/>',
+        chart: '<path d="M4 20h16"/><rect x="6" y="11.5" width="3" height="8.5" rx="0.8" fill="currentColor" fill-opacity="0.16"/><rect x="10.5" y="7" width="3" height="13" rx="0.8" fill="currentColor" fill-opacity="0.22"/><rect x="15" y="9.5" width="3" height="10.5" rx="0.8" fill="currentColor" fill-opacity="0.16"/>',
+        map: '<path d="M3.5 6.2L9 4.2l6 2 5.5-2v13.6L15 19.8l-6-2-5.5 2V6.2z" fill="currentColor" fill-opacity="0.12"/><path d="M9 4.2v13.6M15 6.2v13.6"/>',
+        edit: '<path d="M16.2 3.8l4 4L8.2 19.8H4.2v-4L16.2 3.8z" fill="currentColor" fill-opacity="0.16"/>',
+        link: '<path d="M10 13.2a4.8 4.8 0 0 0 6.8 0l2.1-2.1a4.8 4.8 0 0 0-6.8-6.8L10.8 5.6"/><path d="M14 10.8a4.8 4.8 0 0 0-6.8 0l-2.1 2.1a4.8 4.8 0 0 0 6.8 6.8l1.3-1.3"/>',
+        steth: '<path d="M6 3.5v4.8a4 4 0 0 0 8 0V3.5M10 12.3v3.7a4 4 0 0 0 8 0v-2.2"/><circle cx="18" cy="11.8" r="2" fill="currentColor" fill-opacity="0.18"/>',
+        order: '<path d="M9.5 6.5h10.5M9.5 12h10.5M9.5 17.5h10.5"/><circle cx="5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="5" cy="17.5" r="1.2" fill="currentColor" stroke="none"/>',
+        eye: '<path d="M2.2 12s3.8-6.2 9.8-6.2 9.8 6.2 9.8 6.2-3.8 6.2-9.8 6.2-9.8-6.2-9.8-6.2z" fill="currentColor" fill-opacity="0.12"/><circle cx="12" cy="12" r="2.8" fill="currentColor" fill-opacity="0.22"/>',
+        zen: '<circle cx="12" cy="12" r="8.2" fill="currentColor" fill-opacity="0.10"/><circle cx="12" cy="12" r="3.4" fill="currentColor" fill-opacity="0.24"/>',
+        lock: '<rect x="5" y="10.8" width="14" height="9.4" rx="2.2" fill="currentColor" fill-opacity="0.16"/><path d="M8.2 10.8V7.4a3.8 3.8 0 0 1 7.6 0v3.4"/>',
+        key: '<circle cx="8" cy="12" r="3.6" fill="currentColor" fill-opacity="0.16"/><path d="M11.6 12h9M17.5 12v3M20 12v2.2"/>',
+        bulb: '<path d="M12 3a6 6 0 0 0-3.5 10.8c.7.6 1 1.3 1 2.1h5c0-.8.3-1.5 1-2.1A6 6 0 0 0 12 3z" fill="currentColor" fill-opacity="0.16"/><path d="M9.5 18.5h5M10.5 21h3"/>',
+        warn: '<path d="M12 3.2L2.6 19.5h18.8L12 3.2z" fill="currentColor" fill-opacity="0.16"/><path d="M12 10v4.4M12 17.3h.01"/>',
+        camera: '<path d="M4 8.2h3l1.8-2.4h6.4l1.8 2.4h3a1.5 1.5 0 0 1 1.5 1.5v8.8a1.5 1.5 0 0 1-1.5 1.5H4a1.5 1.5 0 0 1-1.5-1.5V9.7A1.5 1.5 0 0 1 4 8.2z" fill="currentColor" fill-opacity="0.14"/><circle cx="12" cy="13.8" r="3.2"/>',
+        spark: '<path d="M12 2.5l1.9 5.5 5.5 1.9-5.5 1.9L12 17.3l-1.9-5.5-5.5-1.9 5.5-1.9L12 2.5z" fill="currentColor" fill-opacity="0.22"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z" fill="currentColor" stroke="none"/>',
+        arrowLeft: '<path d="M19 12H5.5M11 6.5L5.5 12 11 17.5"/>',
+        arrowRight: '<path d="M5 12h13.5M13 6.5L18.5 12 13 17.5"/>',
+        arrowDown: '<path d="M12 5v13.5M6.5 13L12 18.5 17.5 13"/>',
+        plus: '<path d="M12 5v14M5 12h14"/>',
+        minus: '<path d="M5 12h14"/>',
+        coffee: '<path d="M4.5 9h11.5v5.5a4.5 4.5 0 0 1-4.5 4.5H9a4.5 4.5 0 0 1-4.5-4.5V9z" fill="currentColor" fill-opacity="0.16"/><path d="M16 10.5h2a2 2 0 0 1 0 4h-2M8 5.2c0 1 1 1.2 1 2M12 5.2c0 1 1 1.2 1 2"/>',
+        medical: '<rect x="9.5" y="4" width="5" height="16" rx="1.2" fill="currentColor" fill-opacity="0.18"/><rect x="4" y="9.5" width="16" height="5" rx="1.2" fill="currentColor" fill-opacity="0.18"/>',
+        palette: '<circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity="0.12"/><circle cx="8.8" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="12.5" cy="8.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.6" cy="11.2" r="1.1" fill="currentColor" stroke="none"/>',
+        diamond: '<path d="M6.2 4.5h11.6L21.5 9.8 12 20 2.5 9.8 6.2 4.5z" fill="currentColor" fill-opacity="0.18"/><path d="M2.5 9.8h19"/>',
+        dotGreen: '<circle cx="12" cy="12" r="6.5" fill="#10b981" fill-opacity="0.28" stroke="#34d399"/><circle cx="12" cy="12" r="2.8" fill="#34d399" stroke="none"/>',
+        dotAmber: '<circle cx="12" cy="12" r="6.5" fill="#f59e0b" fill-opacity="0.28" stroke="#fbbf24"/><circle cx="12" cy="12" r="2.8" fill="#fbbf24" stroke="none"/>',
+        dotRed: '<circle cx="12" cy="12" r="6.5" fill="#ef4444" fill-opacity="0.28" stroke="#f87171"/><circle cx="12" cy="12" r="2.8" fill="#f87171" stroke="none"/>'
+    };
+
+    const MAP = {
+        '🏛️': 'portal', '🏛': 'portal',
+        '🏠': 'home',
+        '⚙️': 'gear', '⚙': 'gear',
+        '👤': 'user',
+        '🃏': 'cards',
+        '🧩': 'puzzle',
+        '🎯': 'target',
+        '⏱️': 'stopwatch', '⏱': 'stopwatch', '🍅': 'stopwatch',
+        '⏰': 'alarm',
+        '⏳': 'hourglass',
+        '⚡': 'bolt',
+        '⚔️': 'swords', '⚔': 'swords',
+        '🖼️': 'atlas', '🖼': 'atlas',
+        '🔥': 'flame',
+        '🏆': 'trophy',
+        '👑': 'crown',
+        '🥇': 'medal', '🥈': 'medal', '🥉': 'medal',
+        '⭐': 'starFill', '🌟': 'starFill', '☆': 'star',
+        '📌': 'pin',
+        '🧪': 'flask',
+        '🔬': 'micro',
+        '📖': 'bookOpen', '📚': 'books', '📅': 'calendar',
+        '✅': 'check', '✔️': 'check', '✔': 'check', '☑️': 'check', '☑': 'check',
+        '☐': 'uncheck',
+        '❌': 'crossCircle',
+        '🖨️': 'print', '🖨': 'print',
+        '📄': 'doc', '📋': 'clipboard',
+        '📂': 'folder',
+        '🔍': 'search',
+        '🌙': 'moon',
+        '☀️': 'sun', '☀': 'sun', '🔆': 'sun',
+        '🖤': 'amoled',
+        '🌌': 'orbit',
+        '🔊': 'soundOn',
+        '🔇': 'soundOff',
+        '🎵': 'music',
+        '🔔': 'bell',
+        '🔕': 'bellOff',
+        '📢': 'megaphone',
+        '✈️': 'send', '✈': 'send', '📤': 'send',
+        '💬': 'chat',
+        '📿': 'dhikr', '🤲': 'dhikr', '🕋': 'dhikr',
+        '🌿': 'leaf', '🌱': 'leaf', '🤍': 'spark',
+        '🗑️': 'trash', '🗑': 'trash',
+        '▶️': 'play', '▶': 'play',
+        '⏸️': 'pause', '⏸': 'pause',
+        '🔄': 'refresh', '🔁': 'refresh',
+        '🔀': 'shuffle',
+        '🚀': 'rocket',
+        '🤖': 'ai',
+        '🚩': 'flag',
+        '🛡️': 'shield', '🛡': 'shield',
+        '📊': 'chart',
+        '🗺️': 'map', '🗺': 'map',
+        '📝': 'edit', '✍️': 'edit', '✍': 'edit', '✏️': 'edit', '✏': 'edit',
+        '🔗': 'link',
+        '🩺': 'steth',
+        '🔢': 'order',
+        '👁️': 'eye', '👁': 'eye',
+        '🧘': 'zen',
+        '🔒': 'lock',
+        '🔑': 'key',
+        '💡': 'bulb',
+        '⚠️': 'warn', '⚠': 'warn',
+        '📸': 'camera',
+        '✨': 'spark', '🎉': 'spark', '💪': 'bolt', '🤝': 'spark',
+        '🎨': 'palette',
+        '💎': 'diamond',
+        '☕': 'coffee',
+        '⚕️': 'medical', '⚕': 'medical',
+        '➕': 'plus', '➖': 'minus',
+        '👇': 'arrowDown',
+        '🟢': 'dotGreen', '🟡': 'dotAmber', '🔴': 'dotRed',
+        '⬅️': 'arrowLeft', '⬅': 'arrowLeft',
+        '➡️': 'arrowRight', '➡': 'arrowRight'
+    };
+
+    const keys = Object.keys(MAP).sort((a, b) => b.length - a.length);
+    const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const EMOJI_RE = new RegExp(keys.map(escRe).join('|'), 'g');
+    const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'SELECT', 'OPTION', 'SVG', 'PATH', 'CODE', 'PRE']);
+    const SKIP_SELECTORS = '#q-text, #q-answer, #mcq-container, #mq-q-text, #mq-ans-content, #mq-why-content, [data-med26-no-ico]';
+
+    function makeIcoNode(name) {
+        const sp = document.createElement('span');
+        sp.className = 'med26-ico';
+        sp.setAttribute('aria-hidden', 'true');
+        sp.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${PATHS[name] || PATHS.spark}</svg>`;
+        return sp;
+    }
+
+    function upgradeNodeTree(root) {
+        if (!root) return;
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        const toReplace = [];
+        let n;
+        while ((n = walker.nextNode())) {
+            const p = n.parentElement;
+            if (!p || SKIP_TAGS.has(p.tagName)) continue;
+            if (p.closest(SKIP_SELECTORS) || p.closest('.med26-ico')) continue;
+            const v = n.nodeValue;
+            if (!v) continue;
+            EMOJI_RE.lastIndex = 0;
+            if (EMOJI_RE.test(v)) toReplace.push(n);
+        }
+        toReplace.forEach(textNode => {
+            const val = textNode.nodeValue;
+            if (!val || !textNode.parentNode) return;
+            EMOJI_RE.lastIndex = 0;
+            const frag = document.createDocumentFragment();
+            let last = 0, m;
+            while ((m = EMOJI_RE.exec(val)) !== null) {
+                if (m.index > last) frag.appendChild(document.createTextNode(val.slice(last, m.index)));
+                frag.appendChild(makeIcoNode(MAP[m[0]]));
+                last = m.index + m[0].length;
+            }
+            if (last < val.length) frag.appendChild(document.createTextNode(val.slice(last)));
+            textNode.parentNode.replaceChild(frag, textNode);
+        });
+    }
+
+    window.upgradeMed26Icons = upgradeNodeTree;
+
+    let pendingTimer = null;
+    const scheduleUpgrade = () => {
+        if (pendingTimer) return;
+        pendingTimer = setTimeout(() => {
+            pendingTimer = null;
+            upgradeNodeTree(document.body);
+        }, 40);
+    };
+
+    const boot = () => {
+        upgradeNodeTree(document.body);
+        if (typeof MutationObserver !== 'undefined' && document.body) {
+            new MutationObserver(muts => {
+                for (const m of muts) {
+                    if (m.type === 'childList' && m.addedNodes.length) { scheduleUpgrade(); break; }
+                    if (m.type === 'characterData') { scheduleUpgrade(); break; }
+                }
+            }).observe(document.body, { childList: true, subtree: true, characterData: true });
+        }
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+})();
+
+// ================= دعم زر الرجوع في المتصفح للتبديل الداخلي بين الأقسام =================
+window.addEventListener('popstate', (e) => {
+    const hashView = (window.location.hash || '').replace(/^#\/?/, '').trim();
+    const target = (e.state && e.state.view) || hashView || (document.body.dataset.defaultView || 'home');
+    if (['home', 'atlas', 'custom', 'scoreboard', 'report', 'trainer'].includes(target)) {
+        isHandlingRouteChange = true;
+        try { switchView(target, true); } finally { isHandlingRouteChange = false; }
+    }
 });
