@@ -3,10 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>مركز تحكم المشرف العام | MED26 Admin Console</title>
-    <link rel="icon" type="image/png" href="logo.png">
+    <title>مركز تحكم المنصة الشامل | MED26 Admin Console</title>
+    <link rel="icon" type="image/png" href="favicon.png?v=2">
+    <link rel="apple-touch-icon" href="favicon.png?v=2">
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Oswald:wght@700&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <script>
@@ -15,41 +16,368 @@
         }
     </script>
     <style>
+        /* ================= MED26 LUXURY OBSIDIAN IDENTITY (DYNAMIC 5-TRACK THEME) ================= */
         :root {
-            --admin-bg: #080d1a;
-            --admin-sec: #0f172a;
-            --admin-card: rgba(23, 33, 54, 0.94);
-            --admin-border: rgba(56, 189, 248, 0.32);
-            --admin-text: #f8fafc;
-            --admin-muted: #94a3b8;
+            --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+            --adm-bg: #090807;
+            --adm-bg-deep: #14100b;
+            --adm-sec: rgba(18, 15, 12, 0.86);
+            --adm-card-top: rgba(24, 19, 14, 0.78);
+            --adm-card-bot: rgba(10, 9, 8, 0.91);
+            --adm-accent: #cfa96b;
+            --adm-bright: #ebd2a4;
+            --adm-glow: rgba(207, 169, 107, 0.28);
+            --adm-glow-soft: rgba(207, 169, 107, 0.11);
+            --adm-border: rgba(235, 210, 164, 0.28);
+            --adm-border-strong: rgba(235, 210, 164, 0.50);
+            --adm-btn-grad: linear-gradient(135deg, #ebd2a4 0%, #cfa96b 55%, #b28742 100%);
+            --adm-btn-ink: #14100a;
+            --adm-text: #f7f4ef;
+            --adm-muted: #b8ae9c;
+            --adm-grid: rgba(235, 210, 164, 0.075);
+            --adm-beam: rgba(248, 224, 170, 0.78);
+            --adm-orb-1: rgba(235, 210, 164, 0.30);
+            --adm-orb-2: rgba(184, 134, 52, 0.22);
+            --adm-silk-1: #fff2cc;
+            --adm-silk-2: #cfa96b;
         }
-        * { box-sizing: border-box; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
-        body { background-color: var(--admin-bg); color: var(--admin-text); margin: 0; overflow-x: hidden; position: relative; }
 
+        /* 2) النظري — Royal Obsidian & Crimson Ruby */
+        body[data-admin-track="theory"] {
+            --adm-bg: #0c0407;
+            --adm-bg-deep: #220810;
+            --adm-sec: rgba(28, 10, 15, 0.86);
+            --adm-card-top: rgba(34, 11, 18, 0.80);
+            --adm-card-bot: rgba(13, 5, 8, 0.92);
+            --adm-accent: #e11d48;
+            --adm-bright: #fecdd3;
+            --adm-glow: rgba(225, 29, 72, 0.34);
+            --adm-glow-soft: rgba(244, 63, 94, 0.13);
+            --adm-border: rgba(251, 113, 133, 0.32);
+            --adm-border-strong: rgba(253, 164, 175, 0.56);
+            --adm-btn-grad: linear-gradient(135deg, #f43f5e 0%, #e11d48 56%, #9f1239 100%);
+            --adm-btn-ink: #ffffff;
+            --adm-text: #fff5f6;
+            --adm-muted: #d4a6b0;
+            --adm-grid: rgba(251, 113, 133, 0.075);
+            --adm-beam: rgba(253, 164, 175, 0.80);
+            --adm-orb-1: rgba(225, 29, 72, 0.30);
+            --adm-orb-2: rgba(159, 18, 57, 0.22);
+            --adm-silk-1: #ffe4e6;
+            --adm-silk-2: #e11d48;
+        }
+
+        /* 3) بطاقات النظري Anki — Obsidian & Sapphire Blue */
+        body[data-admin-track="anki"] {
+            --adm-bg: #040912;
+            --adm-bg-deep: #0b203b;
+            --adm-sec: rgba(9, 20, 38, 0.86);
+            --adm-card-top: rgba(11, 24, 44, 0.80);
+            --adm-card-bot: rgba(5, 11, 22, 0.92);
+            --adm-accent: #38bdf8;
+            --adm-bright: #e0f2fe;
+            --adm-glow: rgba(56, 189, 248, 0.34);
+            --adm-glow-soft: rgba(56, 189, 248, 0.13);
+            --adm-border: rgba(125, 211, 252, 0.30);
+            --adm-border-strong: rgba(125, 211, 252, 0.54);
+            --adm-btn-grad: linear-gradient(135deg, #38bdf8 0%, #0284c7 58%, #0369a1 100%);
+            --adm-btn-ink: #ffffff;
+            --adm-text: #f0f9ff;
+            --adm-muted: #9cb8d4;
+            --adm-grid: rgba(56, 189, 248, 0.08);
+            --adm-beam: rgba(125, 211, 252, 0.82);
+            --adm-orb-1: rgba(56, 189, 248, 0.30);
+            --adm-orb-2: rgba(2, 132, 199, 0.22);
+            --adm-silk-1: #bae6fd;
+            --adm-silk-2: #0284c7;
+        }
+
+        /* 4) ثقافة إسلامية 2 — Obsidian & Calm Sage Emerald */
+        body[data-admin-track="islamic2"] {
+            --adm-bg: #050c09;
+            --adm-bg-deep: #0b241a;
+            --adm-sec: rgba(10, 25, 19, 0.86);
+            --adm-card-top: rgba(12, 30, 22, 0.80);
+            --adm-card-bot: rgba(5, 14, 10, 0.92);
+            --adm-accent: #10b981;
+            --adm-bright: #d1fae5;
+            --adm-glow: rgba(16, 185, 129, 0.32);
+            --adm-glow-soft: rgba(52, 211, 153, 0.12);
+            --adm-border: rgba(110, 231, 183, 0.30);
+            --adm-border-strong: rgba(110, 231, 183, 0.54);
+            --adm-btn-grad: linear-gradient(135deg, #10b981 0%, #059669 58%, #047857 100%);
+            --adm-btn-ink: #ffffff;
+            --adm-text: #ecfdf5;
+            --adm-muted: #98bfb0;
+            --adm-grid: rgba(52, 211, 153, 0.075);
+            --adm-beam: rgba(110, 231, 183, 0.80);
+            --adm-orb-1: rgba(52, 211, 153, 0.28);
+            --adm-orb-2: rgba(5, 150, 105, 0.20);
+            --adm-silk-1: #a7f3d0;
+            --adm-silk-2: #059669;
+        }
+
+        /* 5) Artificial Intelligence — Obsidian & Rose-Pink */
+        body[data-admin-track="ai"] {
+            --adm-bg: #0d060a;
+            --adm-bg-deep: #290b1b;
+            --adm-sec: rgba(27, 11, 20, 0.86);
+            --adm-card-top: rgba(32, 13, 24, 0.80);
+            --adm-card-bot: rgba(14, 6, 11, 0.92);
+            --adm-accent: #f472b6;
+            --adm-bright: #fce7f3;
+            --adm-glow: rgba(236, 72, 153, 0.34);
+            --adm-glow-soft: rgba(244, 114, 182, 0.13);
+            --adm-border: rgba(249, 168, 212, 0.32);
+            --adm-border-strong: rgba(249, 168, 212, 0.56);
+            --adm-btn-grad: linear-gradient(135deg, #ec4899 0%, #db2777 58%, #be185d 100%);
+            --adm-btn-ink: #ffffff;
+            --adm-text: #fdf2f8;
+            --adm-muted: #caa3b7;
+            --adm-grid: rgba(244, 114, 182, 0.08);
+            --adm-beam: rgba(249, 168, 212, 0.80);
+            --adm-orb-1: rgba(244, 114, 182, 0.30);
+            --adm-orb-2: rgba(219, 39, 119, 0.22);
+            --adm-silk-1: #fbcfe8;
+            --adm-silk-2: #db2777;
+        }
+
+        * { box-sizing: border-box; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+        html {
+            background-color: #090807;
+            overflow-x: clip;
+            overflow-y: scroll;
+            scrollbar-gutter: stable;
+            -webkit-font-smoothing: antialiased;
+        }
+        body {
+            background-color: var(--adm-bg);
+            background-image:
+                radial-gradient(ellipse at 50% -6%, var(--adm-glow) 0%, transparent 52%),
+                radial-gradient(ellipse at 18% 84%, var(--adm-glow-soft) 0%, transparent 56%),
+                radial-gradient(ellipse at 50% 0%, var(--adm-bg-deep) 0%, var(--adm-bg) 58%, #050404 100%);
+            background-attachment: fixed;
+            color: var(--adm-text);
+            margin: 0;
+            overflow-x: clip;
+            position: relative;
+            transition: background-color 0.35s ease;
+        }
+
+        /* شريط التقدّم العلوي 2px */
+        #admin-scroll-progress {
+            position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 160;
+            transform-origin: right center; transform: scaleX(0);
+            background: linear-gradient(90deg, var(--adm-accent) 0%, var(--adm-bright) 60%, #ffffff 100%);
+            box-shadow: 0 0 12px var(--adm-glow);
+            pointer-events: none;
+        }
+
+        /* المسرح المعماري المطابق 100% لهوية الموقع */
         #admin-art-bg {
             position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 0; overflow: hidden;
-            background-image: linear-gradient(rgba(56, 189, 248, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(56, 189, 248, 0.045) 1px, transparent 1px);
-            background-size: 44px 44px;
         }
-        .admin-glow-orb-1 { position: absolute; top: -120px; right: -100px; width: 650px; height: 650px; border-radius: 50%; background: radial-gradient(circle, rgba(16, 185, 129, 0.16) 0%, transparent 70%); filter: blur(55px); }
-        .admin-glow-orb-2 { position: absolute; bottom: -150px; left: -100px; width: 700px; height: 700px; border-radius: 50%; background: radial-gradient(circle, rgba(56, 189, 248, 0.16) 0%, transparent 70%); filter: blur(60px); }
+        .adm-gridlines {
+            position: absolute; inset: 0;
+            background-image: linear-gradient(to right, var(--adm-grid) 1px, transparent 1px);
+            background-size: calc(100% / 7) 100%;
+        }
+        .adm-beam {
+            position: absolute; top: -35%; width: 1.5px; height: 36%;
+            background: linear-gradient(180deg, transparent 0%, var(--adm-beam) 55%, transparent 100%);
+            animation: admBeamDrop 7.5s linear infinite;
+            opacity: 0.7;
+        }
+        .adm-beam-1 { left: calc(100% / 7 * 2); }
+        .adm-beam-2 { left: calc(100% / 7 * 5); animation-delay: -3.5s; animation-duration: 9s; }
+        @keyframes admBeamDrop {
+            0%   { transform: translate3d(0, 0, 0); opacity: 0; }
+            15%  { opacity: 0.75; }
+            85%  { opacity: 0.75; }
+            100% { transform: translate3d(0, 420%, 0); opacity: 0; }
+        }
+        .admin-glow-orb-1 {
+            position: absolute; top: -140px; right: -100px; width: 680px; height: 680px; border-radius: 50%;
+            background: radial-gradient(circle, var(--adm-orb-1) 0%, transparent 70%);
+            filter: blur(72px);
+            animation: admOrbBreath 11s ease-in-out infinite alternate;
+        }
+        .admin-glow-orb-2 {
+            position: absolute; bottom: -160px; left: -100px; width: 700px; height: 700px; border-radius: 50%;
+            background: radial-gradient(circle, var(--adm-orb-2) 0%, transparent 72%);
+            filter: blur(76px);
+            animation: admOrbBreath 13s ease-in-out infinite alternate-reverse;
+        }
+        @keyframes admOrbBreath {
+            0%   { transform: translate3d(0, 0, 0) scale(0.94); opacity: 0.55; }
+            100% { transform: translate3d(-24px, 24px, 0) scale(1.10); opacity: 0.90; }
+        }
+        .adm-watermark {
+            position: absolute; left: 50%; top: 52%; width: min(440px, 62vw);
+            transform: translate(-50%, -50%);
+            opacity: 0.032; pointer-events: none; object-fit: contain;
+        }
+        .adm-silk-wrap { position: absolute; inset: 0; overflow: hidden; opacity: 0.75; }
+        .adm-silk-svg {
+            position: absolute; top: -10%; left: -10%; width: 120%; height: 120%;
+            animation: admSilkDrift 11s ease-in-out infinite alternate;
+        }
+        @keyframes admSilkDrift {
+            0%   { transform: translate3d(-3%, -2%, 0) rotate(-1deg) scale(1); }
+            100% { transform: translate3d(3%, 4%, 0) rotate(1.4deg) scale(1.06); }
+        }
 
-        #toast-container { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 1000010; display: flex; flex-direction: column; gap: 10px; pointer-events: none; width: min(92vw, 480px); }
-        .admin-toast { pointer-events: auto; background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(10px); border: 1.5px solid #38bdf8; color: #f8fafc; padding: 12px 18px; border-radius: 16px; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55); display: flex; align-items: center; gap: 12px; font-size: 0.85rem; font-weight: 800; animation: toastIn 0.3s ease forwards; }
-        .admin-toast.toast-green { border-color: #10b981; }
-        .admin-toast.toast-red { border-color: #f43f5e; }
-        .admin-toast.toast-gold { border-color: #f59e0b; }
-        @keyframes toastIn { from { opacity: 0; transform: translateY(-20px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        /* الشريط العلوي الفاخر والهيدر الزجاجي */
+        .med26-site-topstrip {
+            width: 100%;
+            background: linear-gradient(90deg, rgba(8,7,6,0.95) 0%, var(--adm-bg-deep) 50%, rgba(8,7,6,0.95) 100%);
+            color: var(--adm-bright);
+            font-size: 9.5px; font-weight: 800; letter-spacing: 1.4px; text-align: center;
+            padding: 5px 12px; position: relative;
+            border-bottom: 1px solid var(--adm-border);
+        }
+        .med26-site-topstrip::after {
+            content: ""; position: absolute; bottom: -1px; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--adm-bright), transparent);
+            opacity: 0.72; pointer-events: none;
+        }
+        .med26-luxury-header {
+            background: rgba(10, 9, 8, 0.72) !important;
+            border-bottom: 1px solid var(--adm-border) !important;
+            backdrop-filter: blur(20px) saturate(150%);
+            -webkit-backdrop-filter: blur(20px) saturate(150%);
+        }
+        .med26-luxury-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 3.5px 12px; border-radius: 999px;
+            background: var(--adm-glow-soft);
+            border: 1px solid var(--adm-border-strong);
+            color: var(--adm-bright);
+            font-size: 10.5px; font-weight: 900; letter-spacing: 0.5px;
+        }
+        .med26-hero-logo-box {
+            width: 68px; height: 68px; border-radius: 20px;
+            background: radial-gradient(circle at 30% 20%, var(--adm-glow) 0%, rgba(14, 12, 10, 0.94) 72%);
+            border: 1.5px solid var(--adm-border-strong);
+            box-shadow: 0 14px 36px -10px var(--adm-glow), inset 0 1px 1px rgba(255, 255, 255, 0.22);
+            display: flex; align-items: center; justify-content: center; padding: 9px; flex-shrink: 0;
+        }
 
-        .admin-card { background-color: var(--admin-card); border: 1.5px solid var(--admin-border); border-radius: 22px; box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.55); position: relative; z-index: 10; }
-        .emerald-btn { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #ffffff; font-weight: 900; transition: 0.15s ease; cursor: pointer; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); }
-        .emerald-btn:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
-        .emerald-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-        .cyan-pill { background-color: var(--admin-sec); border: 1.5px solid var(--admin-border); color: var(--admin-text); font-weight: 800; transition: 0.15s ease; cursor: pointer; }
-        .cyan-pill:hover, .cyan-pill.active { background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%); color: #ffffff; border-color: transparent; }
-        .drop-zone-active { border-color: #10b981 !important; background-color: rgba(16, 185, 129, 0.16) !important; }
+        /* الإشعارات العلوية الفاخرة */
+        #toast-container { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 1000010; display: flex; flex-direction: column; gap: 10px; pointer-events: none; width: min(92vw, 500px); }
+        .admin-toast {
+            pointer-events: auto;
+            background: linear-gradient(145deg, rgba(22, 18, 14, 0.95) 0%, rgba(10, 9, 8, 0.98) 100%);
+            backdrop-filter: blur(18px);
+            border: 1.5px solid var(--adm-border-strong);
+            color: var(--adm-text);
+            padding: 12px 18px; border-radius: 18px;
+            box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            display: flex; align-items: center; gap: 12px; font-size: 0.84rem; font-weight: 800;
+            animation: toastIn 0.3s var(--ease-expo) forwards;
+        }
+        .admin-toast.toast-green { border-color: rgba(52, 211, 153, 0.70); }
+        .admin-toast.toast-red { border-color: rgba(244, 63, 94, 0.72); }
+        .admin-toast.toast-gold { border-color: var(--adm-border-strong); }
+        @keyframes toastIn { from { opacity: 0; transform: translateY(-18px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
-        .box-mode-btn { padding: 6px 11px; border-radius: 10px; font-size: 12px; font-weight: 800; border: 1.5px solid rgba(148, 163, 184, 0.3); background: #0f172a; color: #94a3b8; cursor: pointer; transition: 0.15s; }
+        /* البطاقات الزجاجية الأوبسيديانية */
+        .admin-card {
+            background: linear-gradient(155deg, var(--adm-card-top) 0%, var(--adm-card-bot) 100%) !important;
+            border: 1px solid var(--adm-border) !important;
+            border-radius: 24px;
+            box-shadow: 0 26px 60px -22px rgba(0, 0, 0, 0.86), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(22px) saturate(145%);
+            -webkit-backdrop-filter: blur(22px) saturate(145%);
+            position: relative; z-index: 10;
+            overflow: hidden;
+        }
+        .admin-card::before {
+            content: ""; position: absolute; top: 0; left: 12%; right: 12%; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--adm-bright), transparent);
+            opacity: 0.55; pointer-events: none; z-index: 2;
+        }
+
+        /* الأزرار الفاخرة الموحّدة مع ألوان المسار */
+        .emerald-btn {
+            background: var(--adm-btn-grad) !important;
+            color: var(--adm-btn-ink) !important;
+            font-weight: 900;
+            transition: transform 0.18s var(--ease-spring), filter 0.18s ease, box-shadow 0.2s ease;
+            cursor: pointer;
+            box-shadow: 0 10px 26px -10px var(--adm-glow), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+            border: 1px solid transparent;
+        }
+        .emerald-btn * { color: var(--adm-btn-ink) !important; }
+        .emerald-btn:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1.5px); box-shadow: 0 14px 32px -8px var(--adm-glow); }
+        .emerald-btn:disabled { opacity: 0.48; cursor: not-allowed; }
+
+        .cyan-pill {
+            background: rgba(255, 255, 255, 0.042);
+            border: 1px solid var(--adm-border);
+            color: var(--adm-text);
+            font-weight: 800;
+            transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s var(--ease-spring);
+            cursor: pointer;
+        }
+        .cyan-pill:hover {
+            background: var(--adm-glow-soft);
+            border-color: var(--adm-border-strong);
+            color: var(--adm-bright);
+            transform: translateY(-1px);
+        }
+        .cyan-pill.active {
+            background: var(--adm-btn-grad) !important;
+            color: var(--adm-btn-ink) !important;
+            border-color: transparent !important;
+            box-shadow: 0 8px 22px -8px var(--adm-glow);
+        }
+        .cyan-pill.active * { color: var(--adm-btn-ink) !important; }
+
+        /* شريط التبديل بين صفحات الموقع الـ 5 */
+        .track-pill-btn {
+            display: inline-flex; align-items: center; gap: 7px;
+            padding: 8px 14px; border-radius: 14px; font-size: 12px; font-weight: 900;
+            background: rgba(0, 0, 0, 0.38); border: 1px solid rgba(255, 255, 255, 0.10);
+            color: var(--adm-muted); cursor: pointer; white-space: nowrap;
+            transition: all 0.22s var(--ease-spring);
+        }
+        .track-pill-btn:hover { color: #ffffff; border-color: var(--pill-c, var(--adm-border-strong)); background: rgba(255,255,255,0.06); transform: translateY(-1px); }
+        .track-pill-btn.is-active {
+            background: var(--pill-bg, var(--adm-btn-grad));
+            color: var(--pill-ink, #ffffff) !important;
+            border-color: transparent;
+            box-shadow: 0 8px 22px -8px var(--pill-glow, var(--adm-glow));
+        }
+        .track-pill-btn .trk-cnt {
+            padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 900;
+            background: rgba(0, 0, 0, 0.32); color: inherit;
+        }
+
+        /* مواءمة ألوان الإدخالات والخلفيات الداخلية مع الأوبسيديان الدافئ */
+        .bg-slate-900, .bg-slate-900\/90, .bg-slate-900\/95, .bg-slate-900\/80, .bg-slate-900\/70, .bg-slate-900\/75, .bg-slate-900\/60 {
+            background-color: rgba(12, 10, 9, 0.68) !important;
+        }
+        .bg-slate-950, .bg-slate-950\/90 {
+            background-color: rgba(7, 6, 5, 0.84) !important;
+        }
+        .bg-slate-800, .bg-slate-800\/60 {
+            background-color: rgba(255, 255, 255, 0.05) !important;
+        }
+        .border-slate-700, .border-slate-800, .border-slate-600, .border-slate-700\/80 {
+            border-color: rgba(255, 255, 255, 0.11) !important;
+        }
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--adm-accent) !important;
+            box-shadow: 0 0 0 2px var(--adm-glow-soft);
+        }
+        select option { background: #12100e; color: #f7f4ef; }
+
+        .drop-zone-active { border-color: var(--adm-accent) !important; background-color: var(--adm-glow-soft) !important; }
+
+        .box-mode-btn { padding: 6px 11px; border-radius: 10px; font-size: 12px; font-weight: 800; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(0, 0, 0, 0.45); color: var(--adm-muted); cursor: pointer; transition: 0.15s; }
         .box-mode-btn.active-q { background: rgba(16, 185, 129, 0.22); color: #34d399; border-color: #10b981; }
         .box-mode-btn.active-img { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; border-color: #38bdf8; }
         .box-mode-btn.active-ans { background: rgba(245, 158, 11, 0.22); color: #fcd34d; border-color: #f59e0b; }
@@ -58,90 +386,89 @@
 
         .pdf-mapper-wrapper {
             position: relative; width: 100%; line-height: 0; cursor: crosshair; user-select: none; touch-action: none;
-            border-radius: 14px; overflow: hidden; border: 2px solid rgba(56, 189, 248, 0.4); background: #000;
+            border-radius: 14px; overflow: hidden; border: 1.5px solid var(--adm-border-strong); background: #000;
         }
         .pdf-mapper-wrapper.scroll-mode { touch-action: pan-y pinch-zoom; cursor: grab; }
         .pdf-mapper-wrapper.text-select-mode { cursor: text !important; user-select: text !important; touch-action: auto !important; border-color: #ec4899 !important; box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.28); }
         .pdf-mapper-wrapper canvas { width: 100%; height: auto; display: block; pointer-events: none; }
         .pdf-mapper-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 8; }
 
-        /* قارئ الـ PDF المحسّن 100% بمطابقة البكسل عبر ResizeObserver */
         .pdf-text-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; user-select: none; z-index: 15; direction: ltr; }
         .pdf-mapper-wrapper.text-select-mode .pdf-text-layer { pointer-events: auto !important; user-select: text !important; }
         .pdf-text-layer-inner { position: absolute; top: 0; left: 0; transform-origin: 0 0; line-height: 1; }
         .pdf-text-line {
             position: absolute; display: block; white-space: pre; color: transparent;
             font-family: Arial, Helvetica, sans-serif; cursor: text; transform-origin: 0 0;
-            padding: 3px 18px 3px 0;
-            box-sizing: content-box;
+            padding: 3px 18px 3px 0; box-sizing: content-box;
         }
-        .pdf-text-line::selection, .pdf-text-line *::selection { background: rgba(56, 189, 248, 0.44); color: transparent; }
+        .pdf-text-line::selection, .pdf-text-line *::selection { background: rgba(207, 169, 107, 0.44); color: transparent; }
 
         #pdf-selection-toolbar {
             position: fixed; z-index: 1000008; display: none;
-            background: rgba(15, 23, 42, 0.98); border: 1.5px solid #ec4899;
-            border-radius: 14px; padding: 6px 8px; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75);
-            backdrop-filter: blur(10px); align-items: center; gap: 5px; flex-wrap: wrap;
+            background: rgba(14, 12, 10, 0.96); border: 1.5px solid var(--adm-accent);
+            border-radius: 14px; padding: 6px 8px; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(12px); align-items: center; gap: 5px; flex-wrap: wrap;
         }
-        .sel-tool-btn { padding: 4px 9px; border-radius: 8px; font-size: 11px; font-weight: 900; background: #1e293b; color: #f8fafc; border: 1px solid rgba(148, 163, 184, 0.35); cursor: pointer; transition: 0.12s; }
-        .sel-tool-btn:hover { background: #0284c7; border-color: #38bdf8; }
+        .sel-tool-btn { padding: 4px 9px; border-radius: 8px; font-size: 11px; font-weight: 900; background: rgba(255,255,255,0.08); color: #f8fafc; border: 1px solid rgba(255,255,255,0.16); cursor: pointer; transition: 0.12s; }
+        .sel-tool-btn:hover { background: var(--adm-accent); color: var(--adm-btn-ink); border-color: transparent; }
 
         #pdf-box-marquee { position: fixed; pointer-events: none; z-index: 1000005; display: none; border: 3px dashed #10b981; background: rgba(16, 185, 129, 0.22); border-radius: 6px; box-shadow: 0 0 18px rgba(0, 0, 0, 0.5); will-change: left, top, width, height; }
 
-        .modal-backdrop { position: fixed; inset: 0; background: rgba(6, 10, 20, 0.90); backdrop-filter: blur(8px); z-index: 99990; display: none; align-items: center; justify-content: center; padding: 12px; }
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(5, 4, 4, 0.88); backdrop-filter: blur(10px); z-index: 99990; display: none; align-items: center; justify-content: center; padding: 12px; }
         .modal-backdrop.open { display: flex; }
-        .zoom-editor-card { background: #0f172a; border: 2px solid #38bdf8; border-radius: 20px; width: 97vw; height: 94vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8); }
-        .zoom-toolbar { padding: 10px 16px; background: #1e293b; border-bottom: 1.5px solid rgba(56, 189, 248, 0.3); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-        .zoom-viewport { flex: 1; overflow: auto; background: #060a14; display: flex; padding: 20px; position: relative; direction: ltr; -webkit-overflow-scrolling: touch; }
+        .zoom-editor-card { background: #0c0a09; border: 1.5px solid var(--adm-border-strong); border-radius: 22px; width: 97vw; height: 94vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 28px 70px rgba(0, 0, 0, 0.9); }
+        .zoom-toolbar { padding: 10px 16px; background: rgba(18, 15, 12, 0.95); border-bottom: 1px solid var(--adm-border); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+        .zoom-viewport { flex: 1; overflow: auto; background: #050404; display: flex; padding: 20px; position: relative; direction: ltr; -webkit-overflow-scrolling: touch; }
         .zoom-stage-inner { position: relative; margin: auto; background: #ffffff; box-shadow: 0 12px 35px rgba(0, 0, 0, 0.7); border-radius: 8px; overflow: hidden; line-height: 0; flex-shrink: 0; }
 
-        .custom-scroll::-webkit-scrollbar { width: 7px; }
-        .custom-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); border-radius: 8px; }
-        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.4); border-radius: 8px; }
-        .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(16, 185, 129, 0.65); }
+        /* شريط التمرير الفاخر المطابق لهوية الموقع */
+        ::-webkit-scrollbar { width: 6.5px; height: 6.5px; }
+        ::-webkit-scrollbar-track { background: rgba(8, 7, 6, 0.7); border-radius: 999px; }
+        ::-webkit-scrollbar-thumb { background: var(--adm-border-strong); border-radius: 999px; }
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.35); border-radius: 8px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: var(--adm-border-strong); border-radius: 8px; }
 
-        .student-sim-card { background-color: #24201b; border: 2px solid rgba(207, 169, 107, 0.45); border-radius: 26px; color: #f7f4ef; }
-        .student-sim-inner { background-color: #1e1b17; border: 1.5px solid rgba(207, 169, 107, 0.35); border-radius: 18px; }
-        .student-gold-btn { background: linear-gradient(135deg, #e5c68e 0%, #b88f4d 100%); color: #181512; font-weight: 900; cursor: pointer; }
-		/* هوية معاينة واجهة الطالب لقسم النظري (أحمر قرمزي + نصوص بيضاء مطابقة لموقع طلاب النظري) */
+        /* معاينة واجهة الطالب للعملي والنظري */
+        .student-sim-card {
+            background: linear-gradient(155deg, rgba(28, 23, 18, 0.92) 0%, rgba(14, 12, 10, 0.96) 100%);
+            border: 1.5px solid rgba(207, 169, 107, 0.45);
+            border-radius: 26px; color: #f7f4ef;
+            box-shadow: 0 24px 54px -20px rgba(0, 0, 0, 0.85);
+        }
+        .student-sim-inner { background-color: rgba(14, 12, 10, 0.78); border: 1px solid rgba(207, 169, 107, 0.30); border-radius: 18px; }
+        .student-gold-btn { background: linear-gradient(135deg, #ebd2a4 0%, #b88f4d 100%); color: #181512; font-weight: 900; cursor: pointer; }
+
         #sec-student-editor.theory-sim .student-sim-card {
-            background-color: #260c11 !important;
-            background-image: radial-gradient(circle at 12% 10%, rgba(225, 29, 72, 0.22) 0%, transparent 55%) !important;
-            border-color: rgba(225, 29, 72, 0.55) !important;
-            color: #fff5f6 !important;
+            background: linear-gradient(155deg, rgba(38, 12, 18, 0.94) 0%, rgba(16, 6, 9, 0.97) 100%) !important;
+            border-color: rgba(244, 63, 94, 0.48) !important; color: #fff5f6 !important;
         }
-        #sec-student-editor.theory-sim .student-sim-inner {
-            background-color: #1c080c !important;
-            border-color: rgba(225, 29, 72, 0.38) !important;
-        }
-        #sec-student-editor.theory-sim .student-gold-btn {
-            background: linear-gradient(135deg, #e11d38 0%, #991b1b 100%) !important;
-            color: #ffffff !important;
-        }
+        #sec-student-editor.theory-sim .student-sim-inner { background-color: rgba(22, 7, 11, 0.82) !important; border-color: rgba(244, 63, 94, 0.34) !important; }
+        #sec-student-editor.theory-sim .student-gold-btn { background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%) !important; color: #ffffff !important; }
         #sec-student-editor.theory-sim .student-sim-card [class*="bg-[#24201b]"],
-        #sec-student-editor.theory-sim .student-sim-card [class*="bg-[#181512]"] {
-            background-color: #160609 !important;
+        #sec-student-editor.theory-sim .student-sim-card [class*="bg-[#181512]"] { background-color: #160609 !important; }
+        #sec-student-editor.theory-sim .student-sim-card [class*="border-[#cfa96b]"] { border-color: rgba(244, 63, 94, 0.42) !important; }
+        #sec-student-editor.theory-sim .student-sim-card [class*="text-[#ebd2a4]"] { color: #fecdd3 !important; }
+
+        /* معاينة محرر بطاقات أنكي / ثقافة إسلامية 2 / AI */
+        .fc-sim-card {
+            background: linear-gradient(155deg, var(--adm-card-top) 0%, var(--adm-card-bot) 100%);
+            border: 1.5px solid var(--adm-border-strong);
+            border-radius: 26px;
+            box-shadow: 0 26px 60px -22px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 255, 255, 0.16);
         }
-        #sec-student-editor.theory-sim .student-sim-card [class*="border-[#cfa96b]"] {
-            border-color: rgba(244, 63, 94, 0.45) !important;
+        .fc-sim-inner {
+            background: rgba(0, 0, 0, 0.36);
+            border: 1px solid var(--adm-border);
+            border-radius: 18px;
         }
-        #sec-student-editor.theory-sim .student-sim-card [class*="text-[#ebd2a4]"],
-        #sec-student-editor.theory-sim .student-sim-card .text-amber-200,
-        #sec-student-editor.theory-sim .student-sim-card .text-amber-300 {
-            color: #ffffff !important;
-        }
-        #sec-student-editor.theory-sim .student-sim-card [class*="text-[#c4baa8]"] {
-            color: #e5b8be !important;
-        }
-        #sec-student-editor.theory-sim .student-sim-card [class*="bg-amber-500/10"] {
-            background-color: rgba(225, 29, 72, 0.14) !important;
-            border-color: rgba(244, 63, 94, 0.45) !important;
-        }
+
         .crop-stage-box { position: relative; display: inline-block; user-select: none; touch-action: none; cursor: crosshair; max-width: 100%; }
         .crop-marquee-box { position: absolute; border: 2.5px dashed #10b981; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.68); background: rgba(16, 185, 129, 0.15); pointer-events: none; display: none; z-index: 10; }
     </style>
 </head>
-<body class="min-h-screen pb-16">
+<body data-admin-track="practical" class="min-h-screen pb-16">
+    <div id="admin-scroll-progress" aria-hidden="true"></div>
 
     <div id="toast-container"></div>
     <div id="pdf-box-marquee"></div>
@@ -158,19 +485,31 @@
         <button type="button" onclick="applySelectedPdfText('opt3')" class="sel-tool-btn text-amber-300">D</button>
     </div>
 
-    <div id="admin-art-bg">
+    <div id="admin-art-bg" aria-hidden="true">
+        <div class="adm-gridlines"></div>
+        <div class="adm-beam adm-beam-1"></div>
+        <div class="adm-beam adm-beam-2"></div>
         <div class="admin-glow-orb-1"></div>
         <div class="admin-glow-orb-2"></div>
-        <svg class="w-full h-full opacity-25" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
-            <g fill="none" stroke="#38bdf8" stroke-width="1.2">
-                <path d="M-120 80 C 260 10, 520 220, 920 80 C 1180 -10, 1360 160, 1600 50" opacity="0.6"/>
-                <path d="M-120 130 C 280 60, 540 270, 940 130 C 1200 40, 1380 210, 1600 100" opacity="0.8"/>
-                <path d="M-120 450 C 260 590, 690 310, 1090 490 C 1320 590, 1470 400, 1600 480" stroke="#10b981" opacity="0.7"/>
-                <path d="M-120 750 C 410 630, 830 850, 1230 710 C 1390 650, 1500 790, 1600 730" opacity="0.75"/>
-                <circle cx="1280" cy="180" r="150" stroke-dasharray="6 8" stroke="#10b981" opacity="0.45"/>
-                <circle cx="160" cy="720" r="190" stroke-dasharray="5 9" opacity="0.4"/>
-            </g>
-        </svg>
+        <img id="adm-bg-watermark" src="logo.png" onerror="this.style.display='none'" alt="" class="adm-watermark">
+        <div class="adm-silk-wrap">
+            <svg class="adm-silk-svg" viewBox="0 0 1440 820" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="admSilkFill" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:var(--adm-silk-1);stop-opacity:0.22"/>
+                        <stop offset="50%" style="stop-color:var(--adm-silk-2);stop-opacity:0.14"/>
+                        <stop offset="100%" style="stop-color:#000000;stop-opacity:0.01"/>
+                    </linearGradient>
+                    <linearGradient id="admSilkStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" style="stop-color:var(--adm-silk-2);stop-opacity:0.04"/>
+                        <stop offset="50%" style="stop-color:var(--adm-silk-1);stop-opacity:0.46"/>
+                        <stop offset="100%" style="stop-color:var(--adm-silk-2);stop-opacity:0.04"/>
+                    </linearGradient>
+                </defs>
+                <path d="M-120,180 C240,20 510,410 880,210 C1160,50 1350,250 1580,110 L1580,330 C1300,460 1090,240 830,400 C450,610 210,235 -120,395 Z" fill="url(#admSilkFill)"/>
+                <path d="M-100,275 C270,115 520,475 900,280 C1190,130 1370,305 1580,180" fill="none" stroke="url(#admSilkStroke)" stroke-width="2"/>
+            </svg>
+        </div>
     </div>
 
     <!-- ================= نافذة التكبير الكامل (Fullscreen Zoom + PDF Reader) ================= -->
@@ -264,13 +603,13 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
     </div>
 
     <!-- ================= 1. بوابة الأمان (قفل جهاز واحد + صلاحيات عملي/نظري) ================= -->
-    <div id="admin-login-screen" class="fixed inset-0 z-50 bg-[#060a14]/95 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div id="admin-login-screen" class="fixed inset-0 z-50 bg-[#070605]/95 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto">
         <div class="admin-card max-w-md w-full p-6 sm:p-8 space-y-4 border-2 border-sky-500/50 shadow-2xl">
             <div class="flex justify-between items-center border-b border-slate-700 pb-3">
                 <div class="flex items-center gap-2.5">
-                    <span class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-xl">🛡️</span>
+                    <div class="med26-hero-logo-box !w-12 !h-12 !rounded-2xl !p-2"><img src="logo.png" onerror="this.style.display='none'" alt="MED26" class="w-full h-full object-contain"></div>
                     <div>
-                        <h1 class="font-black text-base sm:text-lg text-sky-300">بوابة الأمان | MED26 Admin</h1>
+                        <h1 class="font-black text-base sm:text-lg text-[#ebd2a4]">بوابة الأمان | MED26 Admin</h1>
                         <p class="text-[11px] text-slate-400 font-bold" id="auth-device-badge" dir="ltr">Device: Checking...</p>
                     </div>
                 </div>
@@ -352,31 +691,55 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
         </div>
     </div>
 
-    <!-- ================= 2. الهيدر + مبدّل المسار (العملي / النظري) ================= -->
-    <header class="sticky top-0 z-30 bg-slate-900/90 border-b border-sky-500/30 backdrop-blur-md shadow-lg">
-        <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
-            <div class="flex items-center gap-3">
-                <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-sky-600 flex items-center justify-center text-xl font-black text-white shadow-md">⚡</span>
-                <div>
+    <!-- ================= 2. الهيدر الفاخر المطابق لهوية MED26 + مبدّل الصفحات الـ 5 ================= -->
+    <header class="sticky top-0 z-30 med26-luxury-header shadow-2xl">
+        <div class="med26-site-topstrip">MED26 JAZAN UNIVERSITY • UNIFIED ADMIN COMMAND CONSOLE • مركز تحكم المنصة الشامل</div>
+        <div class="max-w-[1600px] mx-auto px-4 py-2.5 flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="med26-hero-logo-box !w-11 !h-11 !rounded-2xl !p-1.5">
+                    <img id="header-track-logo" src="logo.png" onerror="this.onerror=null;this.src='logo.png';" alt="MED26 Logo" class="w-full h-full object-contain">
+                </div>
+                <div class="min-w-0">
                     <div class="flex items-center gap-2 flex-wrap">
-                        <h1 class="font-black text-base sm:text-xl text-white">مركز تحكم الأدمن | MED26 Admin</h1>
-                        <span id="header-role-badge" class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-black px-2.5 py-0.5 rounded-full">SUPER ADMIN</span>
+                        <h1 class="font-black text-sm sm:text-lg text-[var(--adm-bright)] tracking-wide">مركز تحكم الأدمن | MED26 Console</h1>
+                        <span id="header-role-badge" class="med26-luxury-badge">SUPER ADMIN</span>
                     </div>
-                    <p class="text-[11px] text-slate-400 font-bold" id="header-owner-sub">قارئ PDF احترافي • استيراد جماعي • تحكم كامل بالصلاحيات</p>
+                    <p class="text-[11px] text-[var(--adm-muted)] font-bold truncate" id="header-owner-sub">إدارة جميع أسئلة الصفحات الـ 5 • قارئ PDF • تحكم كامل بالصلاحيات</p>
                 </div>
             </div>
 
-            <!-- مبدّل المسار النشط (العملي vs النظري) — يظهر للمالك أو من يملك صلاحية القسمين -->
-            <div id="track-switcher-wrap" class="flex items-center gap-1.5 bg-slate-950 p-1 rounded-2xl border border-slate-700">
-                <button type="button" id="track-btn-practical" onclick="switchActiveTrack('practical')" class="px-3.5 py-1.5 rounded-xl text-xs font-black bg-amber-500 text-slate-950 transition">🔬 قسم تجميعات العملي</button>
-                <button type="button" id="track-btn-theory" onclick="switchActiveTrack('theory')" class="px-3.5 py-1.5 rounded-xl text-xs font-black text-slate-300 hover:text-white transition">📖 قسم تجميعات النظري</button>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <a id="header-student-site-link" href="practical.html" class="cyan-pill px-3.5 py-2 rounded-full text-xs flex items-center gap-1.5"><span>🏛️</span><span id="header-student-site-label">فتح صفحة الطلاب</span></a>
+                <button id="header-export-datajs-btn" onclick="exportUpdatedDataJsFile()" class="cyan-pill px-3.5 py-2 rounded-full text-xs text-[var(--adm-bright)]">📥 <span id="header-export-file-label">تحميل data.js</span></button>
+                <button id="header-flush-cloud-btn" onclick="flushCloudStationsAfterExport()" class="cyan-pill px-3.5 py-2 rounded-full text-xs text-amber-300" title="يُضغط بعد رفع ملف البيانات الجديد إلى GitHub لتصفير استهلاك Firebase">🧹 تفريغ السحابة (<span id="cloud-stations-count-badge">0</span>)</button>
+                <button onclick="logoutAdminPage()" class="bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 px-3.5 py-2 rounded-full text-xs font-black transition cursor-pointer">🔒 خروج</button>
             </div>
+        </div>
 
-            <div class="flex flex-wrap items-center gap-2">
-				<a id="header-student-site-link" href="index.html" class="cyan-pill px-4 py-2 rounded-xl text-xs flex items-center gap-1.5"><span>🏠</span><span>العودة لموقع الطلاب</span></a>
-                <button id="header-export-datajs-btn" onclick="exportUpdatedDataJsFile()" class="cyan-pill px-3.5 py-2 rounded-xl text-xs text-emerald-300">📥 تحميل data.js</button>
-				<button id="header-flush-cloud-btn" onclick="flushCloudStationsAfterExport()" class="cyan-pill px-3.5 py-2 rounded-xl text-xs text-amber-300 border-amber-500/40" title="يُضغط بعد رفع data.js الجديد إلى GitHub لتصفير استهلاك Firebase">🧹 تفريغ السحابة (<span id="cloud-stations-count-badge">0</span>)</button>
-                <button onclick="logoutAdminPage()" class="bg-rose-500/20 border border-rose-500/40 text-rose-300 px-3.5 py-2 rounded-xl text-xs font-bold">🔒 خروج</button>
+        <!-- شريط التبديل الموحّد بين جميع صفحات الموقع الـ 5 -->
+        <div id="track-switcher-wrap" class="border-t border-white/10 bg-black/35">
+            <div class="max-w-[1600px] mx-auto px-4 py-2 flex items-center justify-between gap-2 overflow-x-auto custom-scroll">
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="track-btn-practical" onclick="switchActiveTrack('practical')" class="track-pill-btn is-active" style="--pill-c:#cfa96b;--pill-bg:linear-gradient(135deg,#ebd2a4,#b28742);--pill-ink:#14100a;--pill-glow:rgba(207,169,107,0.45);">
+                        <span>🔬 العملي (OSPE)</span><span id="trk-cnt-practical" class="trk-cnt">0</span>
+                    </button>
+                    <button type="button" id="track-btn-theory" onclick="switchActiveTrack('theory')" class="track-pill-btn" style="--pill-c:#f43f5e;--pill-bg:linear-gradient(135deg,#f43f5e,#be123c);--pill-ink:#ffffff;--pill-glow:rgba(244,63,94,0.45);">
+                        <span>📖 النظري (Theory)</span><span id="trk-cnt-theory" class="trk-cnt">0</span>
+                    </button>
+                    <button type="button" id="track-btn-anki" onclick="switchActiveTrack('anki')" class="track-pill-btn" style="--pill-c:#38bdf8;--pill-bg:linear-gradient(135deg,#38bdf8,#0284c7);--pill-ink:#ffffff;--pill-glow:rgba(56,189,248,0.45);">
+                        <span>🃏 بطاقات النظري (Anki)</span><span id="trk-cnt-anki" class="trk-cnt">0</span>
+                    </button>
+                    <button type="button" id="track-btn-islamic2" onclick="switchActiveTrack('islamic2')" class="track-pill-btn" style="--pill-c:#10b981;--pill-bg:linear-gradient(135deg,#10b981,#047857);--pill-ink:#ffffff;--pill-glow:rgba(16,185,129,0.45);">
+                        <span>🌿 ثقافة إسلامية 2</span><span id="trk-cnt-islamic2" class="trk-cnt">0</span>
+                    </button>
+                    <button type="button" id="track-btn-ai" onclick="switchActiveTrack('ai')" class="track-pill-btn" style="--pill-c:#f472b6;--pill-bg:linear-gradient(135deg,#ec4899,#be185d);--pill-ink:#ffffff;--pill-glow:rgba(236,72,153,0.45);">
+                        <span>🤖 الذكاء الاصطناعي (AI)</span><span id="trk-cnt-ai" class="trk-cnt">0</span>
+                    </button>
+                </div>
+                <div class="hidden xl:flex items-center gap-2 text-[11px] font-extrabold text-[var(--adm-muted)] shrink-0">
+                    <span>✦ إجمالي أسئلة المنصة:</span>
+                    <span id="adm-all-pages-total-badge" class="px-2.5 py-0.5 rounded-full bg-white/5 border border-[var(--adm-border)] text-[var(--adm-bright)] font-black">0 سؤال</span>
+                </div>
             </div>
         </div>
     </header>
@@ -393,9 +756,6 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
             </button>
             <button onclick="switchAdminSection('settings')" id="tab-btn-settings" class="cyan-pill px-4 py-2.5 rounded-xl text-xs sm:text-sm">📢 5. الإعلانات ونصوص الموقع</button>
             <button onclick="switchAdminSection('security')" id="tab-btn-security" class="cyan-pill px-4 py-2.5 rounded-xl text-xs sm:text-sm text-amber-300 border-amber-500/40">🛡️ 6. الأمان وحسابات الأدمن</button>
-            <button onclick="switchAdminSection('feedback')" id="tab-btn-feedback" class="cyan-pill px-4 py-2.5 rounded-xl text-xs sm:text-sm text-emerald-300 border-emerald-500/40">
-                📊 7. تقييمات الميد <span id="feedback-count-badge" class="hidden mr-1 px-1.5 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black">0</span>
-            </button>
         </div>
 
         <!-- ================= القسم 1: الرافع الذكي + الاستيراد الجماعي + قارئ PDF ================= -->
@@ -567,21 +927,52 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
             <div id="subjects-manager-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
         </section>
 
-        <!-- ================= القسم 3: إدارة وتعديل بنك الأسئلة + كاشف التكرار ================= -->
+        <!-- ================= القسم 3: إدارة وتعديل بنك الأسئلة الشامل لجميع صفحات الموقع ================= -->
         <section id="sec-qbank" class="hidden space-y-4">
             <div class="admin-card p-5 space-y-4">
-                <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
-                    <input type="text" id="qbank-search" oninput="renderQuestionBankList()" placeholder="🔍 ابحث برقم السؤال أو النص أو الإجابة أو اللاب..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-xs font-bold text-white">
-                    <select id="qbank-sub" onchange="renderQuestionBankList()" class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-bold text-white"></select>
-                    <select id="qbank-cat" onchange="renderQuestionBankList()" class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-bold text-white">
+                <div class="flex flex-wrap justify-between items-center gap-3 border-b border-white/10 pb-3.5">
+                    <div>
+                        <span class="med26-luxury-badge"><span>✦</span><span id="qbank-track-pill">بنك الأسئلة الموحّد • العملي (OSPE)</span></span>
+                        <h2 class="text-base sm:text-lg font-black text-white mt-1.5">🗂️ استعراض وتعديل جميع أسئلة المنصة (<span id="qbank-filtered-count" class="text-[var(--adm-bright)]">0</span> سؤال)</h2>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label class="cyan-pill px-3.5 py-2 rounded-xl text-xs flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="qbank-global-search-cb" onchange="onQbankGlobalToggle()" class="w-3.5 h-3.5 accent-amber-400">
+                            <span>🌐 بحث شامل في جميع الصفحات الـ 5</span>
+                        </label>
+                        <button type="button" onclick="createNewQuestionOrCard()" class="emerald-btn px-4 py-2 rounded-xl text-xs shadow-lg">➕ إضافة سؤال / بطاقة جديدة</button>
+                        <button type="button" onclick="openDuplicateDetectorModal()" class="cyan-pill px-3.5 py-2 rounded-xl text-xs text-amber-300">🔍 كاشف التكرار</button>
+                        <button type="button" id="wipe-theory-track-btn" onclick="wipeAllTheoryQuestionsAndSubjects()" class="hidden bg-rose-600/25 hover:bg-rose-600/40 border border-rose-400/60 text-rose-200 px-3.5 py-2 rounded-xl text-xs font-black">🧹 تصفير النظري</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
+                    <input type="text" id="qbank-search" oninput="qbankVisibleLimit=100;renderQuestionBankList()" placeholder="🔍 ابحث برقم السؤال أو ID أو النص أو الإجابة أو الدرس..." class="lg:col-span-5 bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-xs font-bold text-white">
+                    <select id="qbank-sub" onchange="qbankVisibleLimit=100;refreshQbankLectureDropdown();renderQuestionBankList()" class="lg:col-span-3 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-bold text-white"></select>
+                    <select id="qbank-lec" onchange="qbankVisibleLimit=100;renderQuestionBankList()" class="hidden lg:col-span-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-bold text-white">
+                        <option value="ALL">جميع المحاضرات / الدروس</option>
+                    </select>
+                    <select id="qbank-cat" onchange="qbankVisibleLimit=100;renderQuestionBankList()" class="lg:col-span-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-bold text-white">
                         <option value="ALL">التجميعات + التدريبات</option>
                         <option value="practice">🧪 التدريبات فقط</option>
                         <option value="compilation">📌 التجميعات فقط</option>
                     </select>
-                    <button type="button" onclick="openDuplicateDetectorModal()" class="cyan-pill px-4 py-2.5 rounded-xl text-xs text-amber-300 border-amber-500/40 shrink-0">🔍 كاشف الأسئلة المكررة</button>
-                    <button type="button" id="wipe-theory-track-btn" onclick="wipeAllTheoryQuestionsAndSubjects()" class="hidden bg-rose-600/25 hover:bg-rose-600/40 border border-rose-400/60 text-rose-200 px-4 py-2.5 rounded-xl text-xs font-black shrink-0">🧹 حذف جميع أسئلة ومواد النظري (نهاية الميد)</button>
+                    <select id="qbank-kind" onchange="qbankVisibleLimit=100;renderQuestionBankList()" class="hidden lg:col-span-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-bold text-white">
+                        <option value="ALL">جميع الأنواع</option>
+                        <option value="mcq">📝 اختيار من متعدد (MCQ)</option>
+                        <option value="tf">✅ صح وخطأ (T/F)</option>
+                        <option value="case">🩺 حالة / تطبيق (Case)</option>
+                        <option value="match">🔗 توصيل (Match)</option>
+                        <option value="wb">📚 مصطلحات وتعريفات (Word Bank)</option>
+                        <option value="order">🔢 ترتيب خطوات (Order)</option>
+                    </select>
                 </div>
-                <div id="qbank-list" class="space-y-2.5 max-h-[70vh] overflow-y-auto pr-1"></div>
+
+                <div id="qbank-list" class="space-y-2.5 max-h-[70vh] overflow-y-auto custom-scroll pr-1"></div>
+                <div id="qbank-load-more-wrap" class="hidden flex justify-center gap-2 pt-2">
+                    <button type="button" onclick="qbankVisibleLimit+=150;renderQuestionBankList()" class="cyan-pill px-5 py-2 rounded-xl text-xs">⬇️ عرض المزيد (+150)</button>
+                    <button type="button" onclick="qbankVisibleLimit=99999;renderQuestionBankList()" class="cyan-pill px-5 py-2 rounded-xl text-xs text-[var(--adm-bright)]">📋 عرض جميع النتائج</button>
+                </div>
             </div>
         </section>
 
@@ -596,57 +987,6 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
                     <button type="button" onclick="loadErrorReportsInbox()" class="cyan-pill px-4 py-2 rounded-xl text-xs text-sky-300">🔄 تحديث البلاغات</button>
                 </div>
                 <div id="reports-inbox-list" class="space-y-3 max-h-[68vh] overflow-y-auto custom-scroll"></div>
-            </div>
-        </section>
-
-        <!-- ================= القسم 7: نتائج استبيان تقييم المنصة بعد اختبار الميد ================= -->
-        <section id="sec-feedback" class="hidden space-y-4">
-            <div class="admin-card p-5 sm:p-6 space-y-5 border-2 border-emerald-500/40">
-                <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-700 pb-3.5">
-                    <div>
-                        <h2 class="text-base sm:text-xl font-black text-emerald-300">📊 تقييمات الطلاب والطالبات لأداء الموقع (بعد اختبار الميد)</h2>
-                        <p class="text-xs text-slate-300 font-bold mt-0.5">إحصائيات فورية + جميع الاقتراحات والتعديلات الواردة من صفحة <code class="text-amber-300">feedback.html</code></p>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        <button type="button" onclick="copyMidtermFeedbackInvite()" class="emerald-btn px-4 py-2 rounded-xl text-xs shadow">📋 نسخ رسالة ورابط الاستبيان للتلقرام</button>
-                        <button type="button" onclick="exportMidtermFeedbackCsv()" class="cyan-pill px-3.5 py-2 rounded-xl text-xs text-amber-300">📥 تصدير Excel (CSV)</button>
-                        <button type="button" onclick="loadMidtermFeedbackInbox()" class="cyan-pill px-3.5 py-2 rounded-xl text-xs text-sky-300">🔄 تحديث</button>
-                    </div>
-                </div>
-
-                <!-- بطاقات الإحصائيات السريعة -->
-                <div id="fb-analytics-summary" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
-
-                <!-- متوسط تقييم الأقسام + أكثر الميزات تصويتاً -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                    <div class="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-4 space-y-2.5">
-                        <h3 class="text-xs sm:text-sm font-black text-sky-300">⭐ متوسط تقييم الأقسام والأداء (من 5):</h3>
-                        <div id="fb-detailed-averages" class="space-y-2 text-xs"></div>
-                    </div>
-                    <div class="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-4 space-y-2.5">
-                        <h3 class="text-xs sm:text-sm font-black text-amber-300">🔥 أكثر الميزات فائدة للدفعة في الميد:</h3>
-                        <div id="fb-top-features" class="space-y-2 text-xs"></div>
-                    </div>
-                </div>
-
-                <!-- فلاتر البحث -->
-                <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <select id="fb-filter-section" onchange="renderMidtermFeedbackList()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white">
-                            <option value="all">الكل (الطلاب والطالبات)</option>
-                            <option value="شطر الطلاب">👨‍⚕️ شطر الطلاب فقط</option>
-                            <option value="شطر الطالبات">👩‍⚕️ شطر الطالبات فقط</option>
-                        </select>
-                        <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-amber-200 cursor-pointer">
-                            <input type="checkbox" id="fb-filter-has-text" onchange="renderMidtermFeedbackList()" class="w-3.5 h-3.5">
-                            <span>💡 بها اقتراحات أو مشاكل فقط</span>
-                        </label>
-                    </div>
-                    <input type="text" id="fb-search-input" oninput="renderMidtermFeedbackList()" placeholder="🔍 ابحث في الاقتراحات أو الأسماء..." class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs font-bold text-white w-full sm:w-72">
-                </div>
-
-                <!-- قائمة الردود -->
-                <div id="fb-responses-list" class="space-y-3 max-h-[68vh] overflow-y-auto custom-scroll"></div>
             </div>
         </section>
 
@@ -787,6 +1127,145 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
             </div>
         </section>
 
+
+        <!-- ================= القسم 5ب (الداخلي): محرر بطاقات أنكي / ثقافة إسلامية 2 / الذكاء الاصطناعي ================= -->
+        <section id="sec-fc-editor" class="hidden space-y-4">
+            <div class="admin-card p-4 sm:p-5 space-y-4">
+                <div class="flex flex-wrap justify-between items-center gap-3 border-b border-white/10 pb-3">
+                    <div class="flex items-center gap-3">
+                        <span class="w-10 h-10 rounded-2xl bg-black/40 border border-[var(--adm-border)] flex items-center justify-center text-xl">🃏</span>
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h3 class="font-black text-sm sm:text-base text-[var(--adm-bright)]">محرر البطاقات التفاعلية المباشر (Anki / ثقافة إسلامية 2 / AI)</h3>
+                                <span id="fc-ed-id-badge" class="px-2.5 py-0.5 rounded-full text-[10.5px] font-mono font-black bg-black/45 border border-[var(--adm-border)] text-[var(--adm-bright)]" dir="ltr">ID</span>
+                            </div>
+                            <p id="fc-ed-sub-hint" class="text-[11px] text-[var(--adm-muted)] font-bold mt-0.5">أي تعديل تحفظه هنا يُنشر فوراً في Firebase ويصل لجميع الطلاب تلقائياً</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="applySmartFormatToFcEditor()" class="cyan-pill px-3.5 py-2 rounded-xl text-xs">✨ تنسيق ذكي</button>
+                        <button type="button" onclick="saveFcEditorChanges()" id="fc-ed-save-btn" class="emerald-btn px-6 py-2 rounded-xl text-xs sm:text-sm shadow-lg">✅ حفظ وتحديث في موقع الطلاب فوراً</button>
+                        <button type="button" onclick="deleteCurrentFcCard()" id="fc-ed-del-btn" class="bg-rose-500/20 border border-rose-400/40 text-rose-200 px-3.5 py-2 rounded-xl text-xs font-black">🗑️ حذف</button>
+                        <button type="button" onclick="closeFcEditor()" class="cyan-pill px-4 py-2 rounded-xl text-xs">↩️ رجوع للبنك</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-bold">
+                    <div>
+                        <label class="block text-[11px] text-[var(--adm-bright)] mb-1">📚 المادة / الوحدة / الشابتر (s):</label>
+                        <input type="text" id="fc-subject" list="fc-subject-datalist" placeholder="اكتب أو اختر الوحدة / المادة..." class="w-full h-10 bg-slate-900 border border-slate-700 rounded-xl px-3 text-white font-black">
+                        <datalist id="fc-subject-datalist"></datalist>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-[var(--adm-bright)] mb-1">📖 المحاضرة / الدرس (l):</label>
+                        <input type="text" id="fc-lecture" list="fc-lecture-datalist" placeholder="اكتب أو اختر الدرس / المحاضرة..." class="w-full h-10 bg-slate-900 border border-slate-700 rounded-xl px-3 text-white font-black">
+                        <datalist id="fc-lecture-datalist"></datalist>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-[var(--adm-bright)] mb-1">🧩 نوع البطاقة (k):</label>
+                        <select id="fc-kind" onchange="onFcKindChange(this.value)" class="w-full h-10 bg-slate-900 border border-slate-700 rounded-xl px-3 text-[var(--adm-bright)] font-black">
+                            <option value="mcq">📝 اختيار من متعدد (MCQ)</option>
+                            <option value="tf">✅ صح وخطأ (True / False)</option>
+                            <option value="case">🩺 حالة / تطبيق (Case)</option>
+                            <option value="match">🔗 توصيل تفاعلي (Match)</option>
+                            <option value="wb">📚 مصطلحات وتعريفات (Word Bank)</option>
+                            <option value="order">🔢 ترتيب خطوات (Order)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-amber-300 mb-1">🏷️ تاق المصدر (التجميعات / التدريبات):</label>
+                        <select id="fc-tag" class="w-full h-10 bg-slate-900 border border-amber-400/50 rounded-xl px-3 text-amber-200 font-black">
+                            <option value="practice">✏️ تدريبات (Practice)</option>
+                            <option value="comp">🏆 تجميعات (Compilations)</option>
+                            <option value="final">🏆 تجميعات • فاينال (Final)</option>
+                            <option value="midterm">🔥 تجميعات • ميدتيرم (Midterm)</option>
+                            <option value="bb">⚡ تجميعات • بلاكبورد (Blackboard)</option>
+                            <option value="bank">✏️ تدريبات • بنك الشابتر (Bank)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="fc-sim-card p-5 sm:p-7 space-y-5">
+                <div class="fc-sim-inner p-4 space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label class="text-xs font-black text-[var(--adm-bright)]">✍️ نص السؤال (Question Stem):</label>
+                        <span class="text-[10.5px] text-[var(--adm-muted)] font-bold">يدعم العربية والإنجليزية تلقائياً</span>
+                    </div>
+                    <textarea id="fc-q-input" rows="3" dir="auto" placeholder="اكتب نص السؤال هنا..." class="w-full bg-black/45 border border-white/15 rounded-xl p-3.5 text-sm sm:text-base font-extrabold text-white leading-relaxed"></textarea>
+                </div>
+
+                <!-- 1. محرر خيارات MCQ / TF / Case -->
+                <div id="fc-mcq-editor-wrap" class="fc-sim-inner p-4 space-y-3">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <span class="text-xs font-black text-emerald-300">🔘 الخيارات (اضغط «تحديد» لتعيين الإجابة الصحيحة):</span>
+                        <div class="flex gap-1.5">
+                            <button type="button" onclick="addFcMcqOption()" class="emerald-btn px-3 py-1 rounded-lg text-xs">➕ إضافة خيار</button>
+                        </div>
+                    </div>
+                    <div id="fc-mcq-options-list" class="space-y-2"></div>
+                </div>
+
+                <!-- 2. محرر التوصيل (Match) -->
+                <div id="fc-match-editor-wrap" class="hidden fc-sim-inner p-4 space-y-3">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <span class="text-xs font-black text-purple-300">🔗 أزواج التوصيل (العمود الأول ⇄ العمود الثاني المطابق):</span>
+                        <button type="button" onclick="addFcMatchPair()" class="emerald-btn px-3 py-1 rounded-lg text-xs">➕ إضافة زوج</button>
+                    </div>
+                    <div id="fc-match-pairs-list" class="space-y-2"></div>
+                </div>
+
+                <!-- 3. محرر Word Bank (تعريفات ومصطلحات + مشتتات) -->
+                <div id="fc-wb-editor-wrap" class="hidden fc-sim-inner p-4 space-y-3.5">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <span class="text-xs font-black text-pink-300">📚 التعريفات والمصطلحات الصحيحة (Definition → Correct Term):</span>
+                        <button type="button" onclick="addFcWbPair()" class="emerald-btn px-3 py-1 rounded-lg text-xs">➕ إضافة تعريف</button>
+                    </div>
+                    <div id="fc-wb-pairs-list" class="space-y-2"></div>
+                    <div class="pt-2.5 border-t border-white/10 space-y-1.5">
+                        <label class="block text-xs font-black text-amber-300">🎭 المصطلحات المشتّتة الإضافية (Distractors — مصطلح في كل سطر):</label>
+                        <textarea id="fc-wb-distractors" rows="2" dir="auto" placeholder="اكتب كل مصطلح مشتت إضافي في سطر مستقل (اختياري)..." class="w-full bg-black/45 border border-white/15 rounded-xl p-2.5 text-xs font-bold text-white"></textarea>
+                    </div>
+                </div>
+
+                <!-- 4. محرر الترتيب (Order) -->
+                <div id="fc-order-editor-wrap" class="hidden fc-sim-inner p-4 space-y-3">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <span class="text-xs font-black text-amber-300">🔢 الخطوات بالترتيب الصحيح (من 1 إلى النهاية):</span>
+                        <button type="button" onclick="addFcOrderStep()" class="emerald-btn px-3 py-1 rounded-lg text-xs">➕ إضافة خطوة</button>
+                    </div>
+                    <div id="fc-order-steps-list" class="space-y-2"></div>
+                </div>
+
+                <!-- الشرح والتوضيح -->
+                <div class="bg-emerald-950/25 border border-emerald-500/40 rounded-2xl p-4 space-y-2">
+                    <label class="text-xs font-black text-emerald-300 block">💡 الشرح والتوضيح (Why / Explanation):</label>
+                    <textarea id="fc-why-input" rows="3" dir="auto" placeholder="اكتب الشرح الذي يظهر للطالب بعد الإجابة..." class="w-full bg-black/45 border border-emerald-500/35 rounded-xl p-3 text-xs sm:text-sm font-bold text-white leading-relaxed"></textarea>
+                </div>
+
+                <!-- المرجع والسلايد المرفق -->
+                <div class="fc-sim-inner p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                    <div class="lg:col-span-8 space-y-2.5 text-xs font-bold">
+                        <div class="text-xs font-black text-[var(--adm-bright)]">📄 مرجع السلايد / الصفحة المرفقة (اختياري):</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[11px] text-[var(--adm-muted)] mb-1">اسم ملف الصورة (sl):</label>
+                                <input type="text" id="fc-sl-input" oninput="updateFcSlidePreview()" dir="ltr" placeholder="مثال: ch1_p05.jpg" class="w-full h-9 bg-black/45 border border-white/15 rounded-xl px-3 text-xs font-mono text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-[var(--adm-muted)] mb-1">تسمية زر المرجع (sll):</label>
+                                <input type="text" id="fc-sll-input" dir="auto" placeholder="مثال: Slide 5 — Chapter 1" class="w-full h-9 bg-black/45 border border-white/15 rounded-xl px-3 text-xs font-bold text-white">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-4 flex flex-col items-center justify-center bg-black/40 border border-white/10 rounded-xl p-2 min-h-[100px]">
+                        <img id="fc-slide-preview-img" src="" alt="Slide Preview" class="hidden max-h-28 object-contain rounded-lg">
+                        <span id="fc-slide-preview-empty" class="text-[11px] text-[var(--adm-muted)] font-bold">لا توجد معاينة مرجع حالياً</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- ================= القسم 6: الإعلانات والمتصدرين (للمالك فقط) ================= -->
         <section id="sec-settings" class="hidden max-w-4xl mx-auto space-y-5">
 		
@@ -889,7 +1368,10 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
                             <select id="new-editor-track" class="w-full h-10 bg-slate-950 border border-amber-500/50 rounded-xl px-2.5 text-amber-300 font-black">
                                 <option value="practical">🔬 تجميعات العملي فقط</option>
                                 <option value="theory">📖 تجميعات النظري فقط</option>
-                                <option value="both">⚡ العملي والنظري معاً</option>
+                                <option value="anki">🃏 بطاقات النظري (Anki) فقط</option>
+                                <option value="islamic2">🌿 ثقافة إسلامية 2 فقط</option>
+                                <option value="ai">🤖 الذكاء الاصطناعي (AI) فقط</option>
+                                <option value="both">⚡ جميع أقسام المنصة الـ 5</option>
                             </select>
                         </div>
                         <button type="button" onclick="createNewEditorAccount()" class="emerald-btn h-10 rounded-xl text-xs">➕ إنشاء حساب أدمن</button>
@@ -903,9 +1385,12 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
             </div>
 <div class="admin-card p-5 space-y-3 border border-emerald-500/40">
                 <div class="flex flex-wrap justify-between items-center gap-2">
-                    <h3 class="font-black text-sm text-sky-300">🏆 إدارة أسماء لوحة المتصدرين</h3>
-                    <div class="flex flex-wrap gap-1.5">
-                        <button type="button" id="purge-sb-legacy-btn" onclick="purgeLegacyScoreboardFields()" class="cyan-pill px-3 py-1 rounded-lg text-xs text-amber-300 border-amber-500/40">🧹 حذف حقول (أسرع 10 والفوز) من الداتابيس</button>
+                    <div>
+                        <h3 class="font-black text-sm text-sky-300">🏆 إدارة لوحة المتصدرين الموحّدة (جميع صفحات المنصة)</h3>
+                        <p class="text-[11px] text-slate-400 font-bold mt-0.5">بيانات موحّدة في مسار <code class="text-amber-300">/scores</code> وتُعرض بتصميم مخصّص لكل صفحة.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 items-center">
+                        <button type="button" id="purge-sb-legacy-btn" onclick="purgeLegacyScoreboardFields()" class="cyan-pill px-3 py-1 rounded-lg text-xs text-amber-300 border-amber-500/40">🧹 تنظيف الحقول القديمة</button>
                         <button type="button" onclick="loadScoreboardAdminList()" class="cyan-pill px-3 py-1 rounded-lg text-xs">🔄 تحديث</button>
                     </div>
                 </div>
@@ -960,7 +1445,10 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
             </div>
         </div>
     </div>
-	<script src="data.js"></script>
+    <script src="data.js"></script>
+    <script src="medquest-data.js"></script>
+    <script src="islamic2-data.js"></script>
+    <script src="ai-data.js"></script>
     <script>
         if (typeof questionsDB === 'undefined') { window.questionsDB = []; }
 
@@ -1108,6 +1596,470 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
         let currentZoomFactor = 1.0;
         let lastSelectedPdfText = '';
         let activeReportResolveId = null;
+
+        // ================= محرك إدارة بطاقات جميع الصفحات (Anki • ثقافة إسلامية 2 • AI) =================
+        const FLASHCARD_TRACKS_META = {
+            anki:     { label: 'بطاقات النظري (Anki)',   short: 'بطاقات النظري', page: 'anki.html',     file: 'medquest-data.js', globalVar: 'MEDQUEST_CARDS', colorVar: 'MEDQUEST_SUBJECT_COLORS', slidesDir: 'medquest-slides', prefix: 'mq',   logo: 'logo-anki.png',    color: '#38bdf8' },
+            islamic2: { label: 'ثقافة إسلامية 2',        short: 'ثقافة إسلامية 2', page: 'islamic2.html', file: 'islamic2-data.js', globalVar: 'ISLAMIC2_CARDS', colorVar: 'ISLAMIC2_SUBJECT_COLORS', slidesDir: 'islamic2-slides', prefix: 'isl2', logo: 'logo-islamic.png', color: '#10b981' },
+            ai:       { label: 'Artificial Intelligence', short: 'الذكاء الاصطناعي', page: 'ai.html',       file: 'ai-data.js',       globalVar: 'AI_CARDS',       colorVar: 'AI_SUBJECT_COLORS',       slidesDir: 'ai-slides',       prefix: 'ai',   logo: 'logo-ai.png',      color: '#f472b6' }
+        };
+        const ALL_TRACK_KEYS = ['practical', 'theory', 'anki', 'islamic2', 'ai'];
+        const fcBaseDB = { anki: [], islamic2: [], ai: [] };
+        const flashcardsDB = { anki: [], islamic2: [], ai: [] };
+        const fcCloudOverrides = {
+            anki:     { edited: {}, deleted: [] },
+            islamic2: { edited: {}, deleted: [] },
+            ai:       { edited: {}, deleted: [] }
+        };
+        let fcEditingCtx = null;
+        let qbankVisibleLimit = 100;
+
+        function isFlashcardTrack(trk = activeTrack) {
+            return trk === 'anki' || trk === 'islamic2' || trk === 'ai';
+        }
+        function safeFbKey(id) {
+            return String(id || '').replace(/[.#$\[\]\/]/g, '_');
+        }
+        function escHtml(s) {
+            return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function applyFcOverridesLocal(baseArr, ov) {
+            const delSet = new Set((Array.isArray(ov?.deleted) ? ov.deleted : []).map(String));
+            const out = (Array.isArray(baseArr) ? baseArr : []).filter(c => c && !delSet.has(String(c.id))).map(c => ({ ...c }));
+            const editedObj = (ov?.edited && typeof ov.edited === 'object') ? ov.edited : {};
+            Object.values(editedObj).forEach(card => {
+                if (!card || !card.id || delSet.has(String(card.id))) return;
+                const idx = out.findIndex(x => String(x.id) === String(card.id));
+                if (idx !== -1) out[idx] = { ...card };
+                else out.push({ ...card });
+            });
+            return out;
+        }
+
+        function getFcOverrideCount(trk) {
+            const ov = fcCloudOverrides[trk] || { edited: {}, deleted: [] };
+            return Object.keys(ov.edited || {}).length + (Array.isArray(ov.deleted) ? ov.deleted.length : 0);
+        }
+
+        function updateAllTrackCountBadges() {
+            const pracCnt = questionsDB.filter(q => (q.track || 'practical') === 'practical').length;
+            const theoCnt = questionsDB.filter(q => (q.track || 'practical') === 'theory').length;
+            const ankiCnt = flashcardsDB.anki.length;
+            const islCnt  = flashcardsDB.islamic2.length;
+            const aiCnt   = flashcardsDB.ai.length;
+            const setT = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+            setT('trk-cnt-practical', pracCnt);
+            setT('trk-cnt-theory', theoCnt);
+            setT('trk-cnt-anki', ankiCnt);
+            setT('trk-cnt-islamic2', islCnt);
+            setT('trk-cnt-ai', aiCnt);
+            setT('adm-all-pages-total-badge', `${pracCnt + theoCnt + ankiCnt + islCnt + aiCnt} سؤال`);
+            if (isFlashcardTrack(activeTrack)) {
+                updateCloudStationsBadge(getFcOverrideCount(activeTrack));
+            } else {
+                try {
+                    const dyn = JSON.parse(localStorage.getItem('med26_dynamic_stations') || '[]');
+                    updateCloudStationsBadge(Array.isArray(dyn) ? dyn.length : 0);
+                } catch (e) {}
+            }
+        }
+
+        async function syncAllFlashcardsFromCloud() {
+            ['anki', 'islamic2', 'ai'].forEach(trk => {
+                const meta = FLASHCARD_TRACKS_META[trk];
+                const raw = window[meta.globalVar];
+                fcBaseDB[trk] = Array.isArray(raw) ? raw.map(c => ({ ...c })) : [];
+                flashcardsDB[trk] = fcBaseDB[trk].map(c => ({ ...c }));
+            });
+
+            await Promise.all(['anki', 'islamic2', 'ai'].map(async (trk) => {
+                try {
+                    const res = await fetch(`${FIREBASE_BASE_URL}/content/flashcards/${trk}.json?t=${Date.now()}`, { cache: 'no-store' });
+                    if (res.ok) {
+                        const ov = await res.json();
+                        fcCloudOverrides[trk] = {
+                            edited: (ov && ov.edited && typeof ov.edited === 'object') ? ov.edited : {},
+                            deleted: (ov && Array.isArray(ov.deleted)) ? ov.deleted.map(String) : []
+                        };
+                    }
+                } catch (e) {}
+                flashcardsDB[trk] = applyFcOverridesLocal(fcBaseDB[trk], fcCloudOverrides[trk]);
+            }));
+
+            updateAllTrackCountBadges();
+        }
+
+        async function persistFcOverridesToCloud(trk) {
+            const ov = fcCloudOverrides[trk] || { edited: {}, deleted: [] };
+            localStorage.setItem(`med26_fc_overrides_${trk}`, JSON.stringify(ov));
+            await fetch(`${FIREBASE_BASE_URL}/content/flashcards/${trk}.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(ov)
+            });
+            await bumpCloudVersion(`fc_${trk}`);
+            flashcardsDB[trk] = applyFcOverridesLocal(fcBaseDB[trk], ov);
+            updateAllTrackCountBadges();
+        }
+
+        function getFlashcardSubjectsList(trk = activeTrack) {
+            return Array.from(new Set((flashcardsDB[trk] || []).map(c => String(c.s || '').trim()).filter(Boolean)));
+        }
+        function getFlashcardLecturesList(trk = activeTrack, subFilter = 'ALL') {
+            return Array.from(new Set((flashcardsDB[trk] || [])
+                .filter(c => subFilter === 'ALL' || String(c.s || '').trim() === subFilter)
+                .map(c => String(c.l || '').trim()).filter(Boolean)));
+        }
+
+        function refreshQbankLectureDropdown() {
+            const lecEl = document.getElementById('qbank-lec');
+            if (!lecEl) return;
+            const globalMode = !!document.getElementById('qbank-global-search-cb')?.checked;
+            if (!isFlashcardTrack(activeTrack) || globalMode) {
+                lecEl.classList.add('hidden');
+                return;
+            }
+            const subVal = document.getElementById('qbank-sub')?.value || 'ALL';
+            const prev = lecEl.value;
+            const lecs = getFlashcardLecturesList(activeTrack, subVal);
+            lecEl.innerHTML = '<option value="ALL">جميع المحاضرات / الدروس</option>' +
+                lecs.map(l => `<option value="${escHtml(l)}">${escHtml(l)}</option>`).join('');
+            if (prev && lecs.includes(prev)) lecEl.value = prev;
+            lecEl.classList.remove('hidden');
+        }
+
+        function onQbankGlobalToggle() {
+            qbankVisibleLimit = 100;
+            const isGlob = !!document.getElementById('qbank-global-search-cb')?.checked;
+            const isFc = isFlashcardTrack(activeTrack);
+            document.getElementById('qbank-sub')?.classList.toggle('hidden', isGlob);
+            document.getElementById('qbank-cat')?.classList.toggle('hidden', isGlob || isFc);
+            document.getElementById('qbank-lec')?.classList.toggle('hidden', isGlob || !isFc);
+            document.getElementById('qbank-kind')?.classList.toggle('hidden', isGlob || !isFc);
+            renderQuestionBankList();
+        }
+
+        function createNewQuestionOrCard() {
+            if (isFlashcardTrack(activeTrack)) {
+                openFlashcardEditor(activeTrack, null);
+            } else {
+                switchAdminSection('extractor');
+                addEmptyDraft();
+                showToast('➕ تم فتح سؤال جديد في الرافع — عدّله ثم اضغط اعتماد ونشر!', 'green');
+            }
+        }
+
+        function generateNextFcId(trk) {
+            const prefix = FLASHCARD_TRACKS_META[trk]?.prefix || trk;
+            let maxN = 0;
+            (flashcardsDB[trk] || []).forEach(c => {
+                const m = String(c.id || '').match(/(\d+)$/);
+                if (m) maxN = Math.max(maxN, parseInt(m[1], 10));
+            });
+            return `${prefix}_${String(maxN + 1).padStart(3, '0')}`;
+        }
+
+        function openFlashcardEditor(trk, cardId) {
+            if (!isFlashcardTrack(trk)) return;
+            if (activeTrack !== trk && (currentAllowedTrack === 'both' || currentAllowedTrack === trk)) {
+                switchActiveTrack(trk, true);
+            }
+            const isNew = !cardId;
+            const existing = isNew ? null : flashcardsDB[trk].find(c => String(c.id) === String(cardId));
+            const card = existing ? JSON.parse(JSON.stringify(existing)) : {
+                id: generateNextFcId(trk),
+                s: getFlashcardSubjectsList(trk)[0] || '',
+                l: '',
+                k: 'mcq',
+                q: '',
+                o: ['', '', '', ''],
+                c: 0,
+                p: [['', ''], ['', ''], ['', '']],
+                wb: [],
+                d: [],
+                st: ['', '', ''],
+                w: '',
+                sl: '',
+                sll: ''
+            };
+
+            fcEditingCtx = {
+                track: trk,
+                isNew,
+                id: String(card.id),
+                origCard: card,
+                options: Array.isArray(card.o) && card.o.length ? [...card.o] : ['', '', '', ''],
+                correct: typeof card.c === 'number' ? card.c : 0,
+                pairs: Array.isArray(card.p) && card.p.length ? card.p.map(pr => [pr[0] || '', pr[1] || '']) : [['', ''], ['', ''], ['', '']],
+                steps: Array.isArray(card.st) && card.st.length ? [...card.st] : ['', '', ''],
+                sls: Array.isArray(card.sls) ? JSON.parse(JSON.stringify(card.sls)) : null
+            };
+
+            switchAdminSection('fc-editor');
+
+            document.getElementById('fc-ed-id-badge').innerText = `${trk.toUpperCase()} • ${card.id}${isNew ? ' (جديد)' : ''}`;
+            document.getElementById('fc-ed-del-btn').classList.toggle('hidden', isNew);
+
+            const subs = getFlashcardSubjectsList(trk);
+            const lecs = getFlashcardLecturesList(trk, 'ALL');
+            document.getElementById('fc-subject-datalist').innerHTML = subs.map(s => `<option value="${escHtml(s)}">`).join('');
+            document.getElementById('fc-lecture-datalist').innerHTML = lecs.map(l => `<option value="${escHtml(l)}">`).join('');
+
+            document.getElementById('fc-subject').value = card.s || '';
+            document.getElementById('fc-lecture').value = card.l || '';
+            document.getElementById('fc-kind').value = card.k || 'mcq';
+            if (document.getElementById('fc-tag')) document.getElementById('fc-tag').value = card.tag || 'practice';
+            document.getElementById('fc-q-input').value = card.q || '';
+            document.getElementById('fc-why-input').value = card.w || '';
+            document.getElementById('fc-sl-input').value = card.sl || '';
+            document.getElementById('fc-sll-input').value = card.sll || '';
+
+            // Compute extra distractors for Word Bank
+            let distractors = [];
+            if (Array.isArray(card.d) && card.d.length) distractors = [...card.d];
+            else if (Array.isArray(card.wb) && Array.isArray(card.p)) {
+                const ansSet = new Set(card.p.map(pr => pr[1]));
+                distractors = card.wb.filter(t => !ansSet.has(t));
+            }
+            document.getElementById('fc-wb-distractors').value = distractors.join('\n');
+
+            onFcKindChange(card.k || 'mcq', true);
+            updateFcSlidePreview();
+        }
+
+        function onFcKindChange(kind, initial = false) {
+            if (!fcEditingCtx) return;
+            if (kind === 'tf' && !initial && fcEditingCtx.options.length !== 2) {
+                fcEditingCtx.options = ['صح ✓', 'خطأ ✗'];
+                fcEditingCtx.correct = 0;
+            }
+            const isMcqLike = (kind === 'mcq' || kind === 'tf' || kind === 'case');
+            document.getElementById('fc-mcq-editor-wrap').classList.toggle('hidden', !isMcqLike);
+            document.getElementById('fc-match-editor-wrap').classList.toggle('hidden', kind !== 'match');
+            document.getElementById('fc-wb-editor-wrap').classList.toggle('hidden', kind !== 'wb');
+            document.getElementById('fc-order-editor-wrap').classList.toggle('hidden', kind !== 'order');
+
+            if (isMcqLike) renderFcMcqOptions();
+            else if (kind === 'match') renderFcMatchPairs();
+            else if (kind === 'wb') renderFcWbPairs();
+            else if (kind === 'order') renderFcOrderSteps();
+        }
+
+        function renderFcMcqOptions() {
+            const box = document.getElementById('fc-mcq-options-list');
+            if (!box || !fcEditingCtx) return;
+            const opts = fcEditingCtx.options;
+            const corr = fcEditingCtx.correct;
+            box.innerHTML = opts.map((opt, i) => `
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="fcEditingCtx.correct=${i};renderFcMcqOptions();" class="px-3 py-2 rounded-xl text-xs font-black shrink-0 transition ${corr === i ? 'bg-emerald-600 text-white shadow' : 'bg-black/40 text-slate-300 border border-white/15'}">
+                        ${corr === i ? '✔️ الصحيح' : 'تحديد'}
+                    </button>
+                    <input type="text" dir="auto" value="${escHtml(opt)}" oninput="fcEditingCtx.options[${i}]=this.value" placeholder="الخيار ${i + 1}..." class="flex-1 bg-black/45 border border-white/15 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-white">
+                    <button type="button" onclick="if(fcEditingCtx.options.length>2){fcEditingCtx.options.splice(${i},1);if(fcEditingCtx.correct>=fcEditingCtx.options.length)fcEditingCtx.correct=0;renderFcMcqOptions();}" class="bg-rose-500/20 text-rose-300 px-2.5 py-2 rounded-xl text-xs font-black">✕</button>
+                </div>`).join('');
+        }
+        function addFcMcqOption() {
+            if (!fcEditingCtx) return;
+            fcEditingCtx.options.push('');
+            renderFcMcqOptions();
+        }
+
+        function renderFcMatchPairs() {
+            const box = document.getElementById('fc-match-pairs-list');
+            if (!box || !fcEditingCtx) return;
+            box.innerHTML = fcEditingCtx.pairs.map((pr, i) => `
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-black/30 p-2 rounded-xl border border-white/10">
+                    <input type="text" dir="auto" value="${escHtml(pr[0])}" oninput="fcEditingCtx.pairs[${i}][0]=this.value" placeholder="العنصر #${i + 1}..." class="sm:col-span-5 bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-xs font-bold text-[var(--adm-bright)]">
+                    <span class="hidden sm:block sm:col-span-1 text-center text-xs text-slate-400 font-black">⇄</span>
+                    <input type="text" dir="auto" value="${escHtml(pr[1])}" oninput="fcEditingCtx.pairs[${i}][1]=this.value" placeholder="المطابق #${i + 1}..." class="sm:col-span-5 bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-xs font-bold text-white">
+                    <button type="button" onclick="if(fcEditingCtx.pairs.length>2){fcEditingCtx.pairs.splice(${i},1);renderFcMatchPairs();}" class="sm:col-span-1 bg-rose-500/20 text-rose-300 py-2 rounded-lg text-xs font-black">✕</button>
+                </div>`).join('');
+        }
+        function addFcMatchPair() {
+            if (!fcEditingCtx) return;
+            fcEditingCtx.pairs.push(['', '']);
+            renderFcMatchPairs();
+        }
+
+        function renderFcWbPairs() {
+            const box = document.getElementById('fc-wb-pairs-list');
+            if (!box || !fcEditingCtx) return;
+            box.innerHTML = fcEditingCtx.pairs.map((pr, i) => `
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-black/30 p-2 rounded-xl border border-white/10">
+                    <input type="text" dir="auto" value="${escHtml(pr[0])}" oninput="fcEditingCtx.pairs[${i}][0]=this.value" placeholder="التعريف #${i + 1}..." class="sm:col-span-7 bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-xs font-bold text-white">
+                    <input type="text" dir="auto" value="${escHtml(pr[1])}" oninput="fcEditingCtx.pairs[${i}][1]=this.value" placeholder="المصطلح الصحيح..." class="sm:col-span-4 bg-black/50 border border-emerald-500/40 rounded-lg px-3 py-2 text-xs font-black text-emerald-300">
+                    <button type="button" onclick="if(fcEditingCtx.pairs.length>1){fcEditingCtx.pairs.splice(${i},1);renderFcWbPairs();}" class="sm:col-span-1 bg-rose-500/20 text-rose-300 py-2 rounded-lg text-xs font-black">✕</button>
+                </div>`).join('');
+        }
+        function addFcWbPair() {
+            if (!fcEditingCtx) return;
+            fcEditingCtx.pairs.push(['', '']);
+            renderFcWbPairs();
+        }
+
+        function renderFcOrderSteps() {
+            const box = document.getElementById('fc-order-steps-list');
+            if (!box || !fcEditingCtx) return;
+            box.innerHTML = fcEditingCtx.steps.map((st, i) => `
+                <div class="flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-lg bg-black/50 border border-[var(--adm-border)] text-[var(--adm-bright)] text-xs font-black inline-flex items-center justify-center shrink-0">${i + 1}</span>
+                    <input type="text" dir="auto" value="${escHtml(st)}" oninput="fcEditingCtx.steps[${i}]=this.value" placeholder="الخطوة #${i + 1}..." class="flex-1 bg-black/45 border border-white/15 rounded-xl px-3 py-2 text-xs font-bold text-white">
+                    <button type="button" onclick="if(${i}>0){const t=fcEditingCtx.steps[${i}];fcEditingCtx.steps[${i}]=fcEditingCtx.steps[${i}-1];fcEditingCtx.steps[${i}-1]=t;renderFcOrderSteps();}" class="cyan-pill px-2 py-1.5 rounded-lg text-xs">↑</button>
+                    <button type="button" onclick="if(${i}<fcEditingCtx.steps.length-1){const t=fcEditingCtx.steps[${i}];fcEditingCtx.steps[${i}]=fcEditingCtx.steps[${i}+1];fcEditingCtx.steps[${i}+1]=t;renderFcOrderSteps();}" class="cyan-pill px-2 py-1.5 rounded-lg text-xs">↓</button>
+                    <button type="button" onclick="if(fcEditingCtx.steps.length>2){fcEditingCtx.steps.splice(${i},1);renderFcOrderSteps();}" class="bg-rose-500/20 text-rose-300 px-2.5 py-1.5 rounded-lg text-xs font-black">✕</button>
+                </div>`).join('');
+        }
+        function addFcOrderStep() {
+            if (!fcEditingCtx) return;
+            fcEditingCtx.steps.push('');
+            renderFcOrderSteps();
+        }
+
+        function updateFcSlidePreview() {
+            if (!fcEditingCtx) return;
+            const sl = (document.getElementById('fc-sl-input')?.value || '').trim();
+            const img = document.getElementById('fc-slide-preview-img');
+            const emp = document.getElementById('fc-slide-preview-empty');
+            if (!img || !emp) return;
+            if (!sl) {
+                img.classList.add('hidden');
+                emp.classList.remove('hidden');
+                emp.innerText = 'لا توجد صورة مرجع محددة';
+                return;
+            }
+            const dir = FLASHCARD_TRACKS_META[fcEditingCtx.track]?.slidesDir || '';
+            const src = /^(https?:|data:)/i.test(sl) ? sl : `${dir}/${sl}`;
+            img.onload = () => { img.classList.remove('hidden'); emp.classList.add('hidden'); };
+            img.onerror = () => { img.classList.add('hidden'); emp.classList.remove('hidden'); emp.innerText = `📄 ${sl} (غير متوفرة محلياً)`; };
+            img.src = src;
+        }
+
+        function applySmartFormatToFcEditor() {
+            const qEl = document.getElementById('fc-q-input');
+            const wEl = document.getElementById('fc-why-input');
+            if (qEl) qEl.value = smartFormatPlainText(qEl.value);
+            if (wEl) wEl.value = smartFormatPlainText(wEl.value);
+            if (fcEditingCtx && Array.isArray(fcEditingCtx.options)) {
+                fcEditingCtx.options = fcEditingCtx.options.map(o => smartFormatPlainText(o));
+                renderFcMcqOptions();
+            }
+            showToast('✨ تم تطبيق التنسيق الذكي على البطاقة!', 'gold');
+        }
+
+        async function saveFcEditorChanges() {
+            if (!fcEditingCtx) return;
+            const trk = fcEditingCtx.track;
+            const s = (document.getElementById('fc-subject').value || '').trim();
+            const l = (document.getElementById('fc-lecture').value || '').trim();
+            const k = document.getElementById('fc-kind').value;
+            const q = (document.getElementById('fc-q-input').value || '').trim();
+            const w = (document.getElementById('fc-why-input').value || '').trim();
+            const sl = (document.getElementById('fc-sl-input').value || '').trim();
+            const sll = (document.getElementById('fc-sll-input').value || '').trim();
+
+            if (!s || !q) {
+                showToast('⚠️ يرجى كتابة اسم الوحدة/المادة ونص السؤال أولاً.', 'red');
+                return;
+            }
+
+            const tagVal = (document.getElementById('fc-tag')?.value || '').trim();
+            const outCard = { id: fcEditingCtx.id, s, l: l || 'General', k, q };
+            if (tagVal) outCard.tag = tagVal;
+            if (k === 'mcq' || k === 'tf' || k === 'case') {
+                const cleanOpts = fcEditingCtx.options.map(o => String(o || '').trim()).filter(Boolean);
+                if (cleanOpts.length < 2) { showToast('⚠️ أضف خيارين على الأقل.', 'red'); return; }
+                outCard.o = cleanOpts;
+                outCard.c = Math.max(0, Math.min(cleanOpts.length - 1, fcEditingCtx.correct || 0));
+            } else if (k === 'match') {
+                const cleanPairs = fcEditingCtx.pairs.map(pr => [String(pr[0] || '').trim(), String(pr[1] || '').trim()]).filter(pr => pr[0] && pr[1]);
+                if (cleanPairs.length < 2) { showToast('⚠️ أضف زوجين للتوصيل على الأقل.', 'red'); return; }
+                outCard.p = cleanPairs;
+            } else if (k === 'wb') {
+                const cleanPairs = fcEditingCtx.pairs.map(pr => [String(pr[0] || '').trim(), String(pr[1] || '').trim()]).filter(pr => pr[0] && pr[1]);
+                if (!cleanPairs.length) { showToast('⚠️ أضف تعريفاً ومصطلحاً واحداً على الأقل.', 'red'); return; }
+                const distList = (document.getElementById('fc-wb-distractors').value || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+                const bankSet = new Set([...cleanPairs.map(pr => pr[1]), ...distList]);
+                outCard.p = cleanPairs;
+                outCard.wb = Array.from(bankSet);
+                if (distList.length) outCard.d = distList;
+            } else if (k === 'order') {
+                const cleanSteps = fcEditingCtx.steps.map(x => String(x || '').trim()).filter(Boolean);
+                if (cleanSteps.length < 2) { showToast('⚠️ أضف خطوتين للترتيب على الأقل.', 'red'); return; }
+                outCard.st = cleanSteps;
+            }
+
+            if (w) outCard.w = w;
+            if (sl) outCard.sl = sl;
+            if (sll) outCard.sll = sll;
+            if (fcEditingCtx.sls && fcEditingCtx.sls.length) {
+                outCard.sls = fcEditingCtx.sls;
+                if (sl && outCard.sls[0]) { outCard.sls[0].img = sl; if (sll) outCard.sls[0].lbl = sll; }
+            }
+
+            const btn = document.getElementById('fc-ed-save-btn');
+            if (btn) { btn.disabled = true; btn.innerText = '⏳ جاري الحفظ في السحابة...'; }
+            try {
+                const ov = fcCloudOverrides[trk];
+                if (!ov.edited) ov.edited = {};
+                if (!Array.isArray(ov.deleted)) ov.deleted = [];
+                ov.edited[safeFbKey(outCard.id)] = outCard;
+                ov.deleted = ov.deleted.filter(d => String(d) !== String(outCard.id));
+                await persistFcOverridesToCloud(trk);
+                refreshAllSubjectDropdowns();
+                switchAdminSection('qbank');
+                renderQuestionBankList();
+                showToast(`✅ تم حفظ البطاقة (${outCard.id}) وتحديث صفحة ${FLASHCARD_TRACKS_META[trk].short} فوراً!`, 'green');
+            } catch (e) {
+                showToast('❌ تعذر الحفظ في Firebase، تحقق من الاتصال وصلاحيات الحساب.', 'red');
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerText = '✅ حفظ وتحديث في موقع الطلاب فوراً'; }
+            }
+        }
+
+        async function deleteFlashcardById(trk, cardId, silentConfirm = false) {
+            if (!silentConfirm && !confirm(`حذف البطاقة (${cardId}) نهائياً من صفحة ${FLASHCARD_TRACKS_META[trk]?.short || trk}؟`)) return;
+            try {
+                const ov = fcCloudOverrides[trk];
+                if (!ov.edited) ov.edited = {};
+                if (!Array.isArray(ov.deleted)) ov.deleted = [];
+                delete ov.edited[safeFbKey(cardId)];
+                if (!ov.deleted.includes(String(cardId))) ov.deleted.push(String(cardId));
+                await persistFcOverridesToCloud(trk);
+                refreshAllSubjectDropdowns();
+                renderQuestionBankList();
+                showToast(`🗑️ تم حذف البطاقة (${cardId}) وإخفاؤها عن الطلاب فوراً.`, 'red');
+            } catch (e) {
+                showToast('❌ تعذر الحذف في Firebase.', 'red');
+            }
+        }
+
+        async function deleteCurrentFcCard() {
+            if (!fcEditingCtx || fcEditingCtx.isNew) return;
+            await deleteFlashcardById(fcEditingCtx.track, fcEditingCtx.id, false);
+            switchAdminSection('qbank');
+        }
+
+        function closeFcEditor() {
+            fcEditingCtx = null;
+            switchAdminSection('qbank');
+        }
+
+        function jumpToFcQbankFilter(subName, lecName = 'ALL') {
+            switchAdminSection('qbank');
+            const globCb = document.getElementById('qbank-global-search-cb');
+            if (globCb) globCb.checked = false;
+            onQbankGlobalToggle();
+            const subEl = document.getElementById('qbank-sub');
+            if (subEl) subEl.value = subName;
+            refreshQbankLectureDropdown();
+            const lecEl = document.getElementById('qbank-lec');
+            if (lecEl && lecName !== 'ALL') lecEl.value = lecName;
+            qbankVisibleLimit = 100;
+            renderQuestionBankList();
+        }
+
 
         // ================= 0. الإشعارات والتشفير وهوية الجهاز =================
         function showToast(message, type = 'green') {
@@ -1316,6 +2268,7 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
                                 await migrateLegacyFirebaseNodes();
                                 await loadSubjectsConfigFromCloud();
                                 await syncDynamicStationsFromCloud();
+                                await syncAllFlashcardsFromCloud();
                                 unlockAdminConsole(sys, { role: 'super_admin', name: sys.owner.name, allowedTrack: 'both', uniId: sys.owner.uniId });
                                 return;
                             }
@@ -1325,6 +2278,7 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
                                 const edRole = ed.role || 'editor';
                                 await loadSubjectsConfigFromCloud();
                                 await syncDynamicStationsFromCloud();
+                                await syncAllFlashcardsFromCloud();
                                 unlockAdminConsole(sys, {
                                     role: edRole, name: ed.name,
                                     allowedTrack: edRole === 'super_admin' ? 'both' : (ed.allowedTrack || 'practical'),
@@ -1393,6 +2347,7 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
                     await saveAdminSystemToDb(sys);
                     await loadSubjectsConfigFromCloud();
                     await syncDynamicStationsFromCloud();
+                                await syncAllFlashcardsFromCloud();
                     document.getElementById('generated-recovery-key').innerText = recoveryKey;
                     showAuthView('recovery-created-box');
                     return;
@@ -1415,6 +2370,7 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
                 await saveAdminSystemToDb(sys);
                 await loadSubjectsConfigFromCloud();
                 await syncDynamicStationsFromCloud();
+                                await syncAllFlashcardsFromCloud();
                 unlockAdminConsole(sys, { role: 'super_admin', name: sys.owner.name, allowedTrack: 'both', uniId: sys.owner.uniId });
                 return;
             }
@@ -1460,6 +2416,7 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
 
             await loadSubjectsConfigFromCloud();
             await syncDynamicStationsFromCloud();
+                                await syncAllFlashcardsFromCloud();
             const edRole = editor.role || 'editor';
             const edTrack = edRole === 'super_admin' ? 'both' : (editor.allowedTrack || 'practical');
             unlockAdminConsole(sys, { role: edRole, name: editor.name, allowedTrack: edTrack, uniId: editor.uniId });
@@ -1517,6 +2474,7 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
             await saveAdminSystemToDb(sys);
             await loadSubjectsConfigFromCloud();
             await syncDynamicStationsFromCloud();
+                                await syncAllFlashcardsFromCloud();
 
             unlockAdminConsole(sys, { role: 'super_admin', name: sys.owner.name, allowedTrack: 'both', uniId: sys.owner.uniId });
             showToast('🔓 تم نقل قفل حساب المالك إلى هذا الجهاز بنجاح!', 'green');
@@ -1533,29 +2491,28 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
             document.getElementById('admin-login-screen').classList.add('hidden');
 
             const isOwner = currentAdminRole === 'super_admin';
-            const trackTxt = currentAllowedTrack === 'theory' ? 'تجميعات النظري فقط' : (currentAllowedTrack === 'practical' ? 'تجميعات العملي فقط' : 'العملي والنظري');
+            const trackNameMap = {
+                practical: 'العملي فقط', theory: 'النظري فقط',
+                anki: 'بطاقات النظري فقط', islamic2: 'ثقافة إسلامية 2 فقط',
+                ai: 'الذكاء الاصطناعي فقط', both: 'جميع الأقسام الـ 5'
+            };
+            const trackTxt = trackNameMap[currentAllowedTrack] || 'جميع الأقسام الـ 5';
 
-            document.getElementById('header-role-badge').innerText = isOwner ? 'SUPER ADMIN • AUTH 🔒' : `ADMIN • ${trackTxt}`;
+            document.getElementById('header-role-badge').innerText = isOwner ? 'SUPER ADMIN • ALL 5 PAGES 🔒' : `ADMIN • ${trackTxt}`;
             document.getElementById('header-owner-sub').innerText = `${currentAdminName} (${userObj.uniId}) • مقفول على جهاز: ${getOrCreateDeviceId()}`;
 
             ['tab-btn-security', 'header-export-datajs-btn', 'header-flush-cloud-btn'].forEach(id => {
                 document.getElementById(id)?.classList.toggle('hidden', !isOwner);
             });
 
-            const trackWrap = document.getElementById('track-switcher-wrap');
-            const btnPrac = document.getElementById('track-btn-practical');
-            const btnTheo = document.getElementById('track-btn-theory');
-            if (currentAllowedTrack === 'both') {
-                trackWrap?.classList.remove('hidden'); btnPrac?.classList.remove('hidden'); btnTheo?.classList.remove('hidden');
-                switchActiveTrack('practical', true);
-            } else if (currentAllowedTrack === 'theory') {
-                trackWrap?.classList.remove('hidden'); btnPrac?.classList.add('hidden'); btnTheo?.classList.remove('hidden');
-                switchActiveTrack('theory', true);
-            } else {
-                trackWrap?.classList.remove('hidden'); btnPrac?.classList.remove('hidden'); btnTheo?.classList.add('hidden');
-                switchActiveTrack('practical', true);
-            }
+            ALL_TRACK_KEYS.forEach(trk => {
+                const btn = document.getElementById(`track-btn-${trk}`);
+                if (btn) btn.classList.toggle('hidden', currentAllowedTrack !== 'both' && currentAllowedTrack !== trk);
+            });
 
+            updateAllTrackCountBadges();
+            const initialTrack = currentAllowedTrack === 'both' ? 'practical' : (ALL_TRACK_KEYS.includes(currentAllowedTrack) ? currentAllowedTrack : 'practical');
+            switchActiveTrack(initialTrack, true);
             loadErrorReportsCountBadge();
         }
 
@@ -1565,27 +2522,50 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
                 return;
             }
             activeTrack = track;
+            document.body.setAttribute('data-admin-track', track);
+            const isFc = isFlashcardTrack(track);
             const isPrac = track === 'practical';
 
-            const btnP = document.getElementById('track-btn-practical');
-            const btnT = document.getElementById('track-btn-theory');
-            if (btnP) btnP.className = isPrac ? 'px-3.5 py-1.5 rounded-xl text-xs font-black bg-amber-500 text-slate-950 transition' : 'px-3.5 py-1.5 rounded-xl text-xs font-black text-slate-300 hover:text-white transition';
-            if (btnT) btnT.className = !isPrac ? 'px-3.5 py-1.5 rounded-xl text-xs font-black bg-sky-400 text-slate-950 transition' : 'px-3.5 py-1.5 rounded-xl text-xs font-black text-slate-300 hover:text-white transition';
+            ALL_TRACK_KEYS.forEach(t => {
+                document.getElementById(`track-btn-${t}`)?.classList.toggle('is-active', t === track);
+            });
 
-            const lbl = isPrac ? 'قسم تجميعات العملي (OSPE)' : 'قسم تجميعات النظري (Theory)';
-            const b1 = document.getElementById('extractor-track-badge');
-            const b2 = document.getElementById('subjects-track-label');
-            if (b1) b1.innerText = lbl;
-            if (b2) b2.innerText = lbl;
+            const metaMap = {
+                practical: { lbl: 'قسم تجميعات العملي (OSPE)', page: 'practical.html', pageLbl: 'فتح صفحة العملي', file: 'data.js', logo: 'logo.png' },
+                theory:    { lbl: 'قسم تجميعات النظري (Theory)', page: 'theory.html', pageLbl: 'فتح صفحة النظري', file: 'data.js', logo: 'logo-theory.png' },
+                anki:      { lbl: 'قسم بطاقات النظري (Anki)', page: 'anki.html', pageLbl: 'فتح بطاقات النظري', file: 'medquest-data.js', logo: 'logo-anki.png' },
+                islamic2:  { lbl: 'قسم ثقافة إسلامية 2', page: 'islamic2.html', pageLbl: 'فتح ثقافة إسلامية 2', file: 'islamic2-data.js', logo: 'logo-islamic.png' },
+                ai:        { lbl: 'قسم Artificial Intelligence', page: 'ai.html', pageLbl: 'فتح صفحة AI', file: 'ai-data.js', logo: 'logo-ai.png' }
+            };
+            const m = metaMap[track] || metaMap.practical;
+
+            const setT = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+            setT('extractor-track-badge', m.lbl);
+            setT('subjects-track-label', m.lbl);
+            setT('qbank-track-pill', `بنك الأسئلة الموحّد • ${m.lbl}`);
+            setT('header-student-site-label', m.pageLbl);
+            setT('header-export-file-label', `تحميل ${m.file}`);
+
             const siteLink = document.getElementById('header-student-site-link');
-            if (siteLink) siteLink.href = isPrac ? 'practical.html' : 'theory.html';
-            document.getElementById('wipe-theory-track-btn')?.classList.toggle('hidden', isPrac);
+            if (siteLink) siteLink.href = m.page;
+            const hLogo = document.getElementById('header-track-logo');
+            if (hLogo) hLogo.src = m.logo;
+            const wmLogo = document.getElementById('adm-bg-watermark');
+            if (wmLogo) wmLogo.src = m.logo;
 
+            document.getElementById('wipe-theory-track-btn')?.classList.toggle('hidden', track !== 'theory');
+            const isGlob = !!document.getElementById('qbank-global-search-cb')?.checked;
+            document.getElementById('qbank-cat')?.classList.toggle('hidden', isGlob || isFc);
+            document.getElementById('qbank-kind')?.classList.toggle('hidden', isGlob || !isFc);
+
+            qbankVisibleLimit = 100;
             refreshAllSubjectDropdowns();
+            refreshQbankLectureDropdown();
             renderSubjectsManager();
             renderQuestionBankList();
-            if (typeof loadSiteBroadcastSettings === 'function') loadSiteBroadcastSettings();
-            if (!silent) showToast(`🔄 تم التبديل إلى: ${lbl}`, 'gold');
+            updateAllTrackCountBadges();
+            if (!isFc && typeof loadSiteBroadcastSettings === 'function') loadSiteBroadcastSettings();
+            if (!silent) showToast(`🔄 تم التبديل إلى: ${m.lbl}`, 'gold');
         }
 
         async function loadSecurityCenterUI() {
@@ -1610,8 +2590,11 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
             const editors = Object.entries(sys.editors || {});
             const trackLabels = {
                 practical: { text: '🔬 العملي فقط', cls: 'bg-amber-500/20 text-amber-300 border-amber-500/40' },
-                theory: { text: '📖 النظري فقط', cls: 'bg-sky-500/20 text-sky-300 border-sky-500/40' },
-                both: { text: '⚡ العملي والنظري', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' }
+                theory: { text: '📖 النظري فقط', cls: 'bg-rose-500/20 text-rose-300 border-rose-500/40' },
+                anki: { text: '🃏 بطاقات النظري فقط', cls: 'bg-sky-500/20 text-sky-300 border-sky-500/40' },
+                islamic2: { text: '🌿 ثقافة إسلامية 2 فقط', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' },
+                ai: { text: '🤖 AI فقط', cls: 'bg-pink-500/20 text-pink-300 border-pink-500/40' },
+                both: { text: '⚡ جميع الأقسام الـ 5', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' }
             };
 
             const listEl = document.getElementById('sec-editors-list');
@@ -1634,7 +2617,10 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
                             <select onchange="changeEditorTrack('${key}', this.value)" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] font-bold text-amber-300">
                                 <option value="practical" ${(ed.allowedTrack || 'practical') === 'practical' ? 'selected' : ''}>🔬 العملي فقط</option>
                                 <option value="theory" ${ed.allowedTrack === 'theory' ? 'selected' : ''}>📖 النظري فقط</option>
-                                <option value="both" ${ed.allowedTrack === 'both' ? 'selected' : ''}>⚡ العملي والنظري</option>
+                                <option value="anki" ${ed.allowedTrack === 'anki' ? 'selected' : ''}>🃏 بطاقات النظري فقط</option>
+                                <option value="islamic2" ${ed.allowedTrack === 'islamic2' ? 'selected' : ''}>🌿 ثقافة إسلامية 2 فقط</option>
+                                <option value="ai" ${ed.allowedTrack === 'ai' ? 'selected' : ''}>🤖 AI فقط</option>
+                                <option value="both" ${ed.allowedTrack === 'both' ? 'selected' : ''}>⚡ جميع الأقسام الـ 5</option>
                             </select>
                             <button type="button" onclick="toggleEditorSuperAdmin('${key}')" class="cyan-pill px-2.5 py-1.5 rounded-lg text-[11px] ${ed.role === 'super_admin' ? 'text-emerald-300 border-emerald-400' : 'text-sky-300'}">${ed.role === 'super_admin' ? '⬇️ إرجاع لأدمن عادي' : '⬆️ ترقية لـ Super Admin'}</button>
                             ${ed.lockedDeviceId ? `<button type="button" onclick="resetEditorDeviceLock('${key}')" class="cyan-pill px-2.5 py-1.5 rounded-lg text-[11px] text-amber-300">🔓 فك قفل الجهاز</button>` : ''}
@@ -1782,6 +2768,24 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
         }
 
         function refreshAllSubjectDropdowns() {
+            if (isFlashcardTrack(activeTrack)) {
+                const fcSubs = getFlashcardSubjectsList(activeTrack);
+                ['ext-subject', 'qbank-sub'].forEach(selId => {
+                    const el = document.getElementById(selId);
+                    if (!el) return;
+                    const prevVal = el.value;
+                    const prefix = selId === 'qbank-sub' ? '<option value="ALL">جميع الوحدات / المواد</option>' : '';
+                    el.innerHTML = prefix + (fcSubs.length ? fcSubs.map((s, idx) => {
+                        const num = String(idx + 1).padStart(2, '0');
+                        const lbl = selId === 'ext-subject' ? `${num}. ${s}` : s;
+                        return `<option value="${escHtml(s)}">${escHtml(lbl)}</option>`;
+                    }).join('') : '<option value="General">General</option>');
+                    if (prevVal && Array.from(el.options).some(o => o.value === prevVal)) el.value = prevVal;
+                });
+                updateLabsSelect('ext-subject', 'ext-lab');
+                refreshQbankLectureDropdown();
+                return;
+            }
             const trackSubs = getTrackSubjects();
             ['ext-subject', 'sv-subject', 'qbank-sub'].forEach(selId => {
                 const el = document.getElementById(selId);
@@ -1804,9 +2808,11 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
             const labEl = document.getElementById(labSelectId);
             if (!subEl || !labEl) return;
             const prevLab = labEl.value;
-            const labs = getLabsForSubject(subEl.value);
+            const labs = isFlashcardTrack(activeTrack)
+                ? getFlashcardLecturesList(activeTrack, subEl.value)
+                : getLabsForSubject(subEl.value);
             labEl.innerHTML = labs.length
-                ? labs.map(l => `<option value="${l.replace(/"/g, '&quot;')}">${l}</option>`).join('')
+                ? labs.map(l => `<option value="${escHtml(l)}">${escHtml(l)}</option>`).join('')
                 : '<option value="General">General</option>';
             if (prevLab && labs.includes(prevLab)) labEl.value = prevLab;
         }
@@ -1921,6 +2927,41 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
         function renderSubjectsManager() {
             const grid = document.getElementById('subjects-manager-grid');
             if (!grid) return;
+            if (isFlashcardTrack(activeTrack)) {
+                const cards = flashcardsDB[activeTrack] || [];
+                const meta = FLASHCARD_TRACKS_META[activeTrack];
+                const colMap = window[meta.colorVar] || {};
+                const subs = getFlashcardSubjectsList(activeTrack);
+                grid.innerHTML = subs.length ? subs.map((s, idx) => {
+                    const sCards = cards.filter(c => c.s === s);
+                    const lecs = Array.from(new Set(sCards.map(c => c.l)));
+                    const col = colMap[s] || meta.color;
+                    const safeS = s.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                    return `<div class="admin-card p-5 space-y-3.5" style="border-top: 3px solid ${col};">
+                        <div class="flex flex-wrap justify-between items-center gap-2 border-b border-white/10 pb-3">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-9 h-9 rounded-xl font-black text-sm flex items-center justify-center shrink-0" style="background:${col}24;color:${col};border:1px solid ${col};">${String(idx+1).padStart(2,'0')}</span>
+                                <div class="min-w-0">
+                                    <div class="font-black text-sm text-white truncate">${escHtml(s)}</div>
+                                    <div class="text-[11px] text-[var(--adm-muted)] font-bold">${sCards.length} بطاقة • ${lecs.length} محاضرات/دروس</div>
+                                </div>
+                            </div>
+                            <button type="button" onclick="jumpToFcQbankFilter('${safeS}')" class="emerald-btn px-3.5 py-1.5 rounded-xl text-xs">✏️ تعديل البطاقات</button>
+                        </div>
+                        <div class="space-y-1.5 max-h-56 overflow-y-auto custom-scroll">
+                            ${lecs.map((l, li) => {
+                                const lc = sCards.filter(c => c.l === l).length;
+                                const safeL = l.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                                return `<div class="flex justify-between items-center gap-2 bg-black/35 border border-white/10 rounded-xl px-3 py-2 text-xs">
+                                    <span class="font-bold text-white truncate">${li+1}. ${escHtml(l)}</span>
+                                    <button type="button" onclick="jumpToFcQbankFilter('${safeS}','${safeL}')" class="cyan-pill px-2.5 py-1 rounded-lg text-[11px] shrink-0">${lc} بطاقة ⬅️</button>
+                                </div>`;
+                            }).join('')}
+                        </div>
+                    </div>`;
+                }).join('') : `<div class="col-span-full admin-card p-8 text-center space-y-3"><div class="text-sm text-[var(--adm-muted)] font-bold">لا توجد بطاقات في ${meta.label} بعد.</div><button type="button" onclick="createNewQuestionOrCard()" class="emerald-btn px-5 py-2.5 rounded-xl text-xs">➕ إضافة أول بطاقة الآن</button></div>`;
+                return;
+            }
             const quickColors = ['#10b981', '#f43f5e', '#a855f7', '#0ea5e9', '#f59e0b', '#ec4899', '#14b8a6', '#6366f1'];
 
             const items = subjectsConfig
@@ -2998,7 +4039,7 @@ const BADGE_PRESET_OPTIONS = [
                 showToast('⛔ هذه القائمة مخصصة للمشرف العام (Super Admin) فقط.', 'red');
                 return;
             }
-            ['extractor', 'subjects', 'qbank', 'reports', 'feedback', 'student-editor', 'settings', 'security'].forEach(s => {
+            ['extractor', 'subjects', 'qbank', 'reports', 'student-editor', 'fc-editor', 'settings', 'security'].forEach(s => {
                 document.getElementById(`sec-${s}`)?.classList.toggle('hidden', s !== sec);
                 const btn = document.getElementById(`tab-btn-${s}`);
                 if (btn) btn.classList.toggle('active', s === sec);
@@ -3006,7 +4047,6 @@ const BADGE_PRESET_OPTIONS = [
             if (sec === 'subjects') renderSubjectsManager();
             if (sec === 'qbank') renderQuestionBankList();
             if (sec === 'reports') loadErrorReportsInbox();
-            if (sec === 'feedback') loadMidtermFeedbackInbox();
             if (sec === 'settings') loadSiteBroadcastSettings();
             if (sec === 'security') { loadSecurityCenterUI(); loadScoreboardAdminList(); }
         }
@@ -3583,8 +4623,12 @@ const BADGE_PRESET_OPTIONS = [
             const sumEl = document.getElementById('dup-detector-summary');
             modal.classList.add('open');
 
-            const trackQs = questionsDB.filter(q => (q.track || 'practical') === activeTrack);
-            const normList = trackQs.map(q => ({ q, norm: normalizeForDup(q.q) })).filter(x => x.norm.length > 10);
+            const isFc = isFlashcardTrack(activeTrack);
+            const items = isFc
+                ? (flashcardsDB[activeTrack] || []).map(c => ({ id: c.id, subject: c.s, lab: c.l, q: c.q || '' }))
+                : questionsDB.filter(q => (q.track || 'practical') === activeTrack);
+
+            const normList = items.map(q => ({ q, norm: normalizeForDup(q.q) })).filter(x => x.norm.length > 10);
             const pairs = [];
 
             for (let i = 0; i < normList.length; i++) {
@@ -3596,28 +4640,32 @@ const BADGE_PRESET_OPTIONS = [
                 }
             }
 
-            sumEl.innerText = `تم فحص ${trackQs.length} سؤال في القسم الحالي — تم العثور على ${pairs.length} تطابق/تكرار محتمل.`;
-            listEl.innerHTML = pairs.length ? pairs.slice(0, 60).map(p => `
-                <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-4 space-y-3 text-xs">
+            sumEl.innerText = `تم فحص ${items.length} سؤال في القسم الحالي — تم العثور على ${pairs.length} تطابق/تكرار محتمل.`;
+            listEl.innerHTML = pairs.length ? pairs.slice(0, 60).map(p => {
+                const safeA = String(p.a.id).replace(/'/g, "\'");
+                const safeB = String(p.b.id).replace(/'/g, "\'");
+                const actionsHtml = isFc
+                    ? `<button type="button" onclick="document.getElementById('dup-detector-modal').classList.remove('open');openFlashcardEditor('${activeTrack}','${safeA}')" class="cyan-pill px-2.5 py-1 rounded-lg text-[11px]">✏️ تعديل #${escHtml(p.a.id)}</button>
+                       <button type="button" onclick="deleteFlashcardById('${activeTrack}','${safeB}').then(()=>openDuplicateDetectorModal())" class="bg-rose-500/20 border border-rose-500/40 text-rose-300 px-2.5 py-1 rounded-lg text-[11px] font-black">🗑️ حذف المكرر #${escHtml(p.b.id)}</button>`
+                    : `<button type="button" onclick="markPairHighYield(${p.a.id})" class="cyan-pill px-2.5 py-1 rounded-lg text-[11px] text-rose-300">🔥 تمييز #${p.a.id} كمتكرر</button>
+                       <button type="button" onclick="deleteQuestionFromBank(${p.b.id});setTimeout(openDuplicateDetectorModal,200);" class="bg-rose-500/20 border border-rose-500/40 text-rose-300 px-2.5 py-1 rounded-lg text-[11px] font-black">🗑️ حذف المكرر #${p.b.id}</button>`;
+                return `<div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-4 space-y-3 text-xs">
                     <div class="flex justify-between items-center border-b border-slate-700 pb-2">
                         <span class="font-black text-amber-300">🔁 نسبة التشابه: ${p.pct}%</span>
-                        <div class="flex gap-1.5">
-                            <button type="button" onclick="markPairHighYield(${p.a.id})" class="cyan-pill px-2.5 py-1 rounded-lg text-[11px] text-rose-300">🔥 تمييز #${p.a.id} كمتكرر</button>
-                            <button type="button" onclick="deleteQuestionFromBank(${p.b.id});setTimeout(openDuplicateDetectorModal,200);" class="bg-rose-500/20 border border-rose-500/40 text-rose-300 px-2.5 py-1 rounded-lg text-[11px] font-black">🗑️ حذف المكرر #${p.b.id}</button>
-                        </div>
+                        <div class="flex gap-1.5">${actionsHtml}</div>
                     </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3" dir="ltr">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 space-y-1">
-                            <div class="text-[10px] font-black text-sky-300">#${p.a.id} • ${p.a.subject} (${p.a.lab})</div>
-                            <div class="text-white font-bold line-clamp-3">${p.a.q}</div>
+                            <div class="text-[10px] font-black text-[var(--adm-bright)]">#${escHtml(p.a.id)} • ${escHtml(p.a.subject)} (${escHtml(p.a.lab)})</div>
+                            <div class="text-white font-bold line-clamp-3" dir="auto">${escHtml(p.a.q)}</div>
                         </div>
                         <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 space-y-1">
-                            <div class="text-[10px] font-black text-amber-300">#${p.b.id} • ${p.b.subject} (${p.b.lab})</div>
-                            <div class="text-white font-bold line-clamp-3">${p.b.q}</div>
+                            <div class="text-[10px] font-black text-amber-300">#${escHtml(p.b.id)} • ${escHtml(p.b.subject)} (${escHtml(p.b.lab)})</div>
+                            <div class="text-white font-bold line-clamp-3" dir="auto">${escHtml(p.b.q)}</div>
                         </div>
                     </div>
-                </div>
-            `).join('') : '<div class="text-center py-8 text-emerald-300 font-black text-sm">✅ ممتاز! لا توجد أسئلة مكررة في هذا القسم.</div>';
+                </div>`;
+            }).join('') : '<div class="text-center py-8 text-emerald-300 font-black text-sm">✅ ممتاز! لا توجد أسئلة مكررة في هذا القسم.</div>';
         }
 
         async function markPairHighYield(id) {
@@ -3635,12 +4683,9 @@ const BADGE_PRESET_OPTIONS = [
                 if (!res.ok) return;
                 const data = (await res.json()) || {};
                 const all = Object.values(data).filter(Boolean);
-                const cnt = all.filter(r => r.type !== 'midterm_feedback' && (currentAllowedTrack === 'both' || (r.track || 'practical') === currentAllowedTrack)).length;
-                const fbCnt = all.filter(r => r.type === 'midterm_feedback').length;
+                const cnt = all.filter(r => r && r.qId !== undefined && (currentAllowedTrack === 'both' || (r.track || 'practical') === currentAllowedTrack)).length;
                 const badge = document.getElementById('reports-count-badge');
                 if (badge) { badge.innerText = cnt; badge.classList.toggle('hidden', cnt === 0); }
-                const fbBadge = document.getElementById('feedback-count-badge');
-                if (fbBadge) { fbBadge.innerText = fbCnt; fbBadge.classList.toggle('hidden', fbCnt === 0); }
             } catch (e) {}
         }
 
@@ -3651,7 +4696,7 @@ const BADGE_PRESET_OPTIONS = [
                 const res = await fetch(`${REPORTS_URL}?t=${Date.now()}`, { cache: 'no-store' });
                 const data = (res.ok ? await res.json() : {}) || {};
                 const all = Object.values(data).filter(Boolean);
-                const list = all.filter(r => r.type !== 'midterm_feedback' && (currentAllowedTrack === 'both' || (r.track || 'practical') === currentAllowedTrack)).reverse();
+                const list = all.filter(r => r && r.qId !== undefined && (currentAllowedTrack === 'both' || (r.track || 'practical') === currentAllowedTrack)).reverse();
                 const badge = document.getElementById('reports-count-badge');
                 if (badge) { badge.innerText = list.length; badge.classList.toggle('hidden', list.length === 0); }
 
@@ -3696,187 +4741,6 @@ const BADGE_PRESET_OPTIONS = [
             } catch (e) {}
         }
 
-        // ================= لوحة نتائج استبيان تقييم الميد (الطلاب والطالبات) =================
-        let cachedMidtermFeedbackList = [];
-
-        function copyMidtermFeedbackInvite() {
-            const base = window.location.href.replace(/admin\.html.*$/i, '');
-            const url = `${base}feedback.html`;
-            const msg = `✨ السلام عليكم يا دكاترة MED26 🩺\nالحمد لله على انتهاء اختبار الميد!\nعشان نطوّر الموقع ونطلع بنسخة أقوى للفاينل، يهمنا جداً نسمع رأيكم وتقييمكم الصريح لأداء المنصة وأي اقتراحات أو تعديلات في بالكم (يأخذ أقل من دقيقة):\n👇\n${url}\n\nشكراً لتعاونكم وبالتوفيق في النتائج 🌟`;
-            navigator.clipboard.writeText(msg)
-                .then(() => showToast('📋 تم نسخ رسالة ورابط الاستبيان جاهزة للإرسال في القروب!', 'green'))
-                .catch(() => prompt('انسخ رابط الاستبيان:', url));
-        }
-
-        async function loadMidtermFeedbackInbox() {
-            const listEl = document.getElementById('fb-responses-list');
-            if (listEl) listEl.innerHTML = '<div class="text-xs text-sky-300 font-bold text-center py-6">⏳ جاري جلب تقييمات الطلاب والطالبات...</div>';
-            try {
-                const res = await fetch(`${REPORTS_URL}?t=${Date.now()}`, { cache: 'no-store' });
-                const data = (res.ok ? await res.json() : {}) || {};
-                cachedMidtermFeedbackList = Object.values(data)
-                    .filter(r => r && r.type === 'midterm_feedback')
-                    .sort((a, b) => (b.ts || 0) - (a.ts || 0));
-
-                const fbBadge = document.getElementById('feedback-count-badge');
-                if (fbBadge) {
-                    fbBadge.innerText = cachedMidtermFeedbackList.length;
-                    fbBadge.classList.toggle('hidden', cachedMidtermFeedbackList.length === 0);
-                }
-                renderMidtermFeedbackAnalytics();
-                renderMidtermFeedbackList();
-            } catch (e) {
-                if (listEl) listEl.innerHTML = '<div class="text-xs text-rose-300 text-center py-6">⚠️ تعذر تحميل التقييمات، تحقق من الإنترنت.</div>';
-            }
-        }
-
-        function renderMidtermFeedbackAnalytics() {
-            const list = cachedMidtermFeedbackList;
-            const total = list.length;
-            const boys = list.filter(x => x.section === 'شطر الطلاب').length;
-            const girls = list.filter(x => x.section === 'شطر الطالبات').length;
-            const avgOverall = total ? (list.reduce((s, x) => s + (Number(x.overall) || 0), 0) / total).toFixed(2) : '0.0';
-            const recYes = list.filter(x => String(x.recommend || '').includes('نعم')).length;
-            const recPct = total ? Math.round((recYes / total) * 100) : 0;
-            const withSug = list.filter(x => (x.suggestions || '').trim() || (x.issues || '').trim()).length;
-
-            const sumEl = document.getElementById('fb-analytics-summary');
-            if (sumEl) {
-                sumEl.innerHTML = `
-                    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-3.5 text-center">
-                        <div class="text-2xl font-black text-white">${total}</div>
-                        <div class="text-[11px] font-bold text-slate-400">إجمالي المشاركين</div>
-                        <div class="text-[10px] font-extrabold text-sky-300 mt-1">طلاب: ${boys} • طالبات: ${girls}</div>
-                    </div>
-                    <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-3.5 text-center">
-                        <div class="text-2xl font-black text-amber-300" dir="ltr">${avgOverall} / 5</div>
-                        <div class="text-[11px] font-bold text-slate-400">متوسط التقييم العام ⭐</div>
-                    </div>
-                    <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl p-3.5 text-center">
-                        <div class="text-2xl font-black text-emerald-300" dir="ltr">${recPct}%</div>
-                        <div class="text-[11px] font-bold text-slate-400">يوصون به للفاينل</div>
-                    </div>
-                    <div class="bg-slate-900 border border-sky-500/40 rounded-2xl p-3.5 text-center">
-                        <div class="text-2xl font-black text-sky-300">${withSug}</div>
-                        <div class="text-[11px] font-bold text-slate-400">ردود فيها اقتراحات/ملاحظات</div>
-                    </div>`;
-            }
-
-            const detDefs = [
-                ['practical', '🔬 قسم العملي (OSPE)'],
-                ['theory', '📖 قسم النظري (Theory)'],
-                ['anki', '🃏 بطاقات النظري (MedQuest)'],
-                ['uiSpeed', '⚡ التصميم والسرعة'],
-                ['examBenefit', '🎯 الفائدة في اختبار الميد']
-            ];
-            const detEl = document.getElementById('fb-detailed-averages');
-            if (detEl) {
-                detEl.innerHTML = detDefs.map(([k, lbl]) => {
-                    const nums = list.map(x => x.ratings?.[k]).filter(v => typeof v === 'number' && v >= 1 && v <= 5);
-                    const avg = nums.length ? (nums.reduce((a, b) => a + b, 0) / nums.length) : 0;
-                    const pct = Math.round((avg / 5) * 100);
-                    return `<div class="space-y-1">
-                        <div class="flex justify-between font-bold">
-                            <span class="text-slate-200">${lbl}</span>
-                            <span class="text-amber-300" dir="ltr">${nums.length ? avg.toFixed(2) : '-'} / 5 <span class="text-slate-400 text-[10px]">(${nums.length})</span></span>
-                        </div>
-                        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-l from-emerald-400 to-sky-400" style="width:${pct}%"></div></div>
-                    </div>`;
-                }).join('');
-            }
-
-            const featCounts = {};
-            list.forEach(x => (Array.isArray(x.features) ? x.features : []).forEach(f => { featCounts[f] = (featCounts[f] || 0) + 1; }));
-            const sortedFeats = Object.entries(featCounts).sort((a, b) => b[1] - a[1]).slice(0, 6);
-            const featEl = document.getElementById('fb-top-features');
-            if (featEl) {
-                featEl.innerHTML = sortedFeats.length ? sortedFeats.map(([name, cnt]) => {
-                    const pct = total ? Math.round((cnt / total) * 100) : 0;
-                    return `<div class="space-y-1">
-                        <div class="flex justify-between font-bold">
-                            <span class="text-slate-200 truncate">${name}</span>
-                            <span class="text-emerald-300 shrink-0">${cnt} (${pct}%)</span>
-                        </div>
-                        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-amber-400" style="width:${pct}%"></div></div>
-                    </div>`;
-                }).join('') : '<div class="text-slate-400 font-bold py-4 text-center">لم تصل تقييمات بعد.</div>';
-            }
-        }
-
-        function renderMidtermFeedbackList() {
-            const el = document.getElementById('fb-responses-list');
-            if (!el) return;
-            const secF = document.getElementById('fb-filter-section')?.value || 'all';
-            const hasTxt = !!document.getElementById('fb-filter-has-text')?.checked;
-            const q = (document.getElementById('fb-search-input')?.value || '').trim().toLowerCase();
-
-            const filtered = cachedMidtermFeedbackList.filter(r => {
-                if (secF !== 'all' && r.section !== secF) return false;
-                if (hasTxt && !(r.suggestions || '').trim() && !(r.issues || '').trim() && !(r.message || '').trim()) return false;
-                if (q) {
-                    const hay = `${r.studentName || ''} ${r.section || ''} ${r.suggestions || ''} ${r.issues || ''} ${r.message || ''}`.toLowerCase();
-                    if (!hay.includes(q)) return false;
-                }
-                return true;
-            });
-
-            const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-            const fmtR = v => v === 'na' ? 'لم يستخدمه' : (typeof v === 'number' ? `${v}/5` : '-');
-
-            el.innerHTML = filtered.length ? filtered.map(r => `
-                <div class="bg-slate-900 border border-slate-700/90 rounded-2xl p-4 space-y-2.5 text-xs">
-                    <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-800 pb-2">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="px-2.5 py-0.5 rounded-lg font-black ${r.section === 'شطر الطالبات' ? 'bg-pink-500/20 text-pink-200 border border-pink-400/40' : 'bg-sky-500/20 text-sky-200 border border-sky-400/40'}">${esc(r.section || 'غير محدد')}</span>
-                            <span class="px-2.5 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 font-black" dir="ltr">⭐ ${r.overall || 0} / 5</span>
-                            <span class="font-extrabold text-white">${esc(r.studentName || 'مجهول')}</span>
-                            <span class="text-slate-400 font-bold">• ${esc(r.device || '')} • ${esc(r.recommend || '')}</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-[10.5px] text-slate-400 font-bold">${esc(r.createdAt || '')}</span>
-                            <button type="button" onclick="deleteMidtermFeedback('${esc(r.id)}')" class="px-2 py-1 rounded-lg bg-rose-950/70 border border-rose-500/40 text-rose-300 hover:bg-rose-800/70 text-[10px] font-black">🗑️ حذف</button>
-                        </div>
-                    </div>
-                    <div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
-                        <span class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-300">العملي: <strong class="text-amber-300">${fmtR(r.ratings?.practical)}</strong></span>
-                        <span class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-300">النظري: <strong class="text-rose-300">${fmtR(r.ratings?.theory)}</strong></span>
-                        <span class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-300">بطاقات النظري: <strong class="text-sky-300">${fmtR(r.ratings?.anki)}</strong></span>
-                        <span class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-300">التصميم: <strong class="text-emerald-300">${fmtR(r.ratings?.uiSpeed)}</strong></span>
-                        <span class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-300">فائدة الميد: <strong class="text-emerald-300">${fmtR(r.ratings?.examBenefit)}</strong></span>
-                    </div>
-                    ${Array.isArray(r.features) && r.features.length ? `<div class="flex flex-wrap gap-1">${r.features.map(f => `<span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-200 text-[10.5px] font-bold">✓ ${esc(f)}</span>`).join('')}</div>` : ''}
-                    ${r.suggestions ? `<div class="bg-amber-500/10 border border-amber-500/35 rounded-xl p-3 text-amber-100 font-bold leading-relaxed whitespace-pre-line"><span class="text-amber-300 font-black">💡 الاقتراحات والتعديلات: </span>${esc(r.suggestions)}</div>` : ''}
-                    ${r.issues ? `<div class="bg-rose-500/10 border border-rose-500/35 rounded-xl p-3 text-rose-100 font-bold leading-relaxed whitespace-pre-line"><span class="text-rose-300 font-black">⚠️ مشاكل تقنية / أخطاء: </span>${esc(r.issues)}</div>` : ''}
-                    ${r.message ? `<div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-200 font-bold"><span class="text-sky-300 font-black">💬 رسالة للفريق: </span>${esc(r.message)}</div>` : ''}
-                </div>
-            `).join('') : '<div class="text-center py-8 text-slate-400 font-black text-sm">لا توجد تقييمات مطابقة حالياً — انسخ رابط الاستبيان وأرسله لقروب الطلاب والطالبات!</div>';
-        }
-
-        async function deleteMidtermFeedback(id) {
-            if (!confirm('حذف هذا التقييم نهائياً؟')) return;
-            try {
-                await fetch(`${FIREBASE_BASE_URL}/reports/${encodeURIComponent(id)}.json`, { method: 'DELETE' });
-                showToast('🗑️ تم حذف التقييم.', 'green');
-                loadMidtermFeedbackInbox();
-            } catch (e) {}
-        }
-
-        function exportMidtermFeedbackCsv() {
-            if (!cachedMidtermFeedbackList.length) { showToast('لا توجد ردود لتصديرها حالياً.', 'red'); return; }
-            const headers = ['التاريخ', 'الشطر', 'الاسم', 'الجهاز', 'التقييم العام', 'العملي', 'النظري', 'بطاقات النظري', 'التصميم والسرعة', 'فائدة الميد', 'التوصية للفاينل', 'الميزات المفضلة', 'الاقتراحات والتعديلات', 'المشاكل التقنية', 'كلمة للفريق'];
-            const cell = v => `"${String(v ?? '').replace(/"/g, '""').replace(/\r?\n/g, ' | ')}"`;
-            const rows = cachedMidtermFeedbackList.map(r => [
-                r.createdAt, r.section, r.studentName, r.device, r.overall,
-                r.ratings?.practical, r.ratings?.theory, r.ratings?.anki, r.ratings?.uiSpeed, r.ratings?.examBenefit,
-                r.recommend, (r.features || []).join('، '), r.suggestions, r.issues, r.message
-            ].map(cell).join(','));
-            const csv = '\uFEFF' + [headers.map(cell).join(','), ...rows].join('\n');
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = `MED26_Midterm_Feedback_${new Date().toISOString().slice(0, 10)}.csv`;
-            a.click();
-        }
 
        // ================= 11. النشر السحابي المحسّن (ضغط الصور + منع رفع fullSlideImage + Version Check) =================
         async function bumpCloudVersion(key) {
@@ -3987,6 +4851,45 @@ const BADGE_PRESET_OPTIONS = [
             const btn = document.getElementById('publish-btn');
             btn.disabled = true; btn.innerText = '⏳ جاري الضغط والنشر...';
 
+            if (isFlashcardTrack(activeTrack)) {
+                try {
+                    const trk = activeTrack;
+                    const ov = fcCloudOverrides[trk];
+                    if (!ov.edited) ov.edited = {};
+                    if (!Array.isArray(ov.deleted)) ov.deleted = [];
+                    let countAdded = 0;
+                    for (const st of [...draftStations]) {
+                        const newId = generateNextFcId(trk);
+                        const opts = (st.options || []).map(o => cleanOptionValue(o)).filter(Boolean);
+                        const isMcq = st.type === 'mcq' && opts.length >= 2;
+                        const card = {
+                            id: newId,
+                            s: st.subject || getFlashcardSubjectsList(trk)[0] || 'General',
+                            l: st.lab || 'General',
+                            k: isMcq ? 'mcq' : 'mcq',
+                            q: (st.q || '').trim() || 'Untitled Question',
+                            o: isMcq ? opts : [st.plainA || 'الإجابة النموذجية', 'خيار آخر'],
+                            c: isMcq ? Math.max(0, Math.min(opts.length - 1, st.correct || 0)) : 0,
+                            w: (st.plainA || st.note || '').trim()
+                        };
+                        ov.edited[safeFbKey(newId)] = card;
+                        flashcardsDB[trk].push(card);
+                        countAdded++;
+                    }
+                    await persistFcOverridesToCloud(trk);
+                    draftStations = [];
+                    renderDrafts();
+                    refreshAllSubjectDropdowns();
+                    renderQuestionBankList();
+                    showToast(`🎉 تم نشر ${countAdded} بطاقة مباشرة إلى ${FLASHCARD_TRACKS_META[trk].label}!`, 'green');
+                } catch (e) {
+                    showToast('❌ تعذر نشر البطاقات في Firebase.', 'red');
+                } finally {
+                    btn.disabled = false; btn.innerText = '🚀 اعتماد ونشر';
+                }
+                return;
+            }
+
             let maxId = questionsDB.reduce((m, q) => Math.max(m, q.id || 0), 1000);
             const rawPublish = [...draftStations].map(st => {
                 maxId++;
@@ -4018,6 +4921,7 @@ const BADGE_PRESET_OPTIONS = [
             toPublish.forEach(q => questionsDB.push(q));
             draftStations = [];
             renderDrafts();
+            updateAllTrackCountBadges();
             renderQuestionBankList();
             btn.disabled = false; btn.innerText = '🚀 اعتماد ونشر';
             showToast(`🎉 تم ضغط ونشر ${toPublish.length} سؤال في (${activeTrack === 'theory' ? 'قسم النظري' : 'قسم العملي'}) بنجاح!`, 'green');
@@ -4080,13 +4984,144 @@ const BADGE_PRESET_OPTIONS = [
         function renderQuestionBankList() {
             const listEl = document.getElementById('qbank-list');
             if (!listEl) return;
-            const q = (document.getElementById('qbank-search')?.value || '').toLowerCase();
+            const q = (document.getElementById('qbank-search')?.value || '').toLowerCase().trim();
+            const isGlob = !!document.getElementById('qbank-global-search-cb')?.checked;
+            const loadMoreWrap = document.getElementById('qbank-load-more-wrap');
+
+            const setCountBadges = (totalInTrack, filteredCount) => {
+                const tEl = document.getElementById('total-q-count');
+                if (tEl) tEl.innerText = totalInTrack;
+                const fEl = document.getElementById('qbank-filtered-count');
+                if (fEl) fEl.innerText = filteredCount;
+            };
+
+            const kindBadgeLabels = {
+                mcq: '📝 MCQ', tf: '✅ صح وخطأ', case: '🩺 Case',
+                match: '🔗 توصيل', wb: '📚 Word Bank', order: '🔢 ترتيب'
+            };
+
+            // 1. وضع البحث الشامل عبر جميع صفحات الموقع الـ 5
+            if (isGlob) {
+                const allUnified = [];
+                questionsDB.forEach(item => {
+                    const trk = (item.track || 'practical') === 'theory' ? 'theory' : 'practical';
+                    const hay = `${item.id} ${item.subject} ${item.lab} ${item.q || ''} ${item.a || ''}`.toLowerCase();
+                    if (!q || hay.includes(q)) {
+                        allUnified.push({
+                            mode: 'station', track: trk, id: item.id,
+                            trackLabel: trk === 'theory' ? '📖 النظري' : '🔬 العملي',
+                            trackColor: trk === 'theory' ? '#f43f5e' : '#cfa96b',
+                            sub: item.subject, lec: item.lab,
+                            badge: item.type === 'mcq' ? '🔘 MCQ' : '✍️ Flashcard',
+                            text: item.q || '', isCloud: false
+                        });
+                    }
+                });
+                ['anki', 'islamic2', 'ai'].forEach(trk => {
+                    const meta = FLASHCARD_TRACKS_META[trk];
+                    const edMap = fcCloudOverrides[trk]?.edited || {};
+                    (flashcardsDB[trk] || []).forEach(c => {
+                        const hay = `${c.id} ${c.s} ${c.l} ${c.q || ''} ${c.w || ''} ${(c.o || []).join(' ')} ${(c.wb || []).join(' ')}`.toLowerCase();
+                        if (!q || hay.includes(q)) {
+                            allUnified.push({
+                                mode: 'fc', track: trk, id: c.id,
+                                trackLabel: meta.short, trackColor: meta.color,
+                                sub: c.s, lec: c.l,
+                                badge: kindBadgeLabels[c.k] || '🃏 بطاقة',
+                                text: c.q || '', isCloud: !!edMap[safeFbKey(c.id)]
+                            });
+                        }
+                    });
+                });
+
+                const totalAll5 = questionsDB.length + flashcardsDB.anki.length + flashcardsDB.islamic2.length + flashcardsDB.ai.length;
+                setCountBadges(totalAll5, allUnified.length);
+                const slice = allUnified.slice(0, qbankVisibleLimit);
+                if (loadMoreWrap) loadMoreWrap.classList.toggle('hidden', allUnified.length <= qbankVisibleLimit);
+
+                listEl.innerHTML = slice.length ? slice.map(it => {
+                    const safeId = String(it.id).replace(/'/g, "\'");
+                    const openCall = it.mode === 'fc' ? `openFlashcardEditor('${it.track}','${safeId}')` : `openReportedQuestion(${it.id},null,'${it.track}')`;
+                    const delCall = it.mode === 'fc' ? `deleteFlashcardById('${it.track}','${safeId}')` : `deleteQuestionFromBank(${it.id})`;
+                    return `<div onclick="${openCall}" class="cursor-pointer bg-slate-900 hover:border-[var(--adm-border-strong)] border border-slate-700 rounded-2xl p-3.5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs transition">
+                        <div class="space-y-1 flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="px-2 py-0.5 rounded-full font-black text-[10.5px]" style="background:${it.trackColor}26;color:${it.trackColor};border:1px solid ${it.trackColor}66;">${it.trackLabel}</span>
+                                <span class="px-2 py-0.5 rounded bg-black/45 text-[var(--adm-bright)] font-mono font-black">#${escHtml(it.id)}</span>
+                                <span class="font-bold text-slate-300 truncate">${escHtml(it.sub)} • ${escHtml(it.lec)}</span>
+                                <span class="px-2 py-0.5 rounded bg-white/5 text-slate-200 font-bold">${it.badge}</span>
+                                ${it.isCloud ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-black">☁️ معدّل سحابياً</span>' : ''}
+                            </div>
+                            <p class="font-bold text-white line-clamp-1" dir="auto">${escHtml(it.text)}</p>
+                        </div>
+                        <div class="flex gap-1.5 shrink-0" onclick="event.stopPropagation()">
+                            <button type="button" onclick="${openCall}" class="emerald-btn px-3.5 py-1.5 rounded-xl text-xs">✏️ تعديل مباشر</button>
+                            <button type="button" onclick="${delCall}" class="bg-rose-500/20 border border-rose-500/40 text-rose-300 px-3 py-1.5 rounded-xl font-bold">🗑️</button>
+                        </div>
+                    </div>`;
+                }).join('') : '<div class="text-center py-8 text-slate-400 font-bold text-xs">لا توجد نتائج مطابقة لبحثك في صفحات الموقع الـ 5.</div>';
+                return;
+            }
+
+            // 2. وضع بطاقات أنكي / ثقافة إسلامية 2 / الذكاء الاصطناعي
+            if (isFlashcardTrack(activeTrack)) {
+                const sub = document.getElementById('qbank-sub')?.value || 'ALL';
+                const lec = document.getElementById('qbank-lec')?.value || 'ALL';
+                const kind = document.getElementById('qbank-kind')?.value || 'ALL';
+                const allCards = flashcardsDB[activeTrack] || [];
+                const edMap = fcCloudOverrides[activeTrack]?.edited || {};
+
+                const filtered = allCards.filter(c => {
+                    if (sub !== 'ALL' && String(c.s || '').trim() !== sub) return false;
+                    if (lec !== 'ALL' && String(c.l || '').trim() !== lec) return false;
+                    if (kind !== 'ALL' && c.k !== kind) return false;
+                    if (q) {
+                        const hay = `${c.id} ${c.s} ${c.l} ${c.q || ''} ${c.w || ''} ${(c.o || []).join(' ')} ${(c.wb || []).join(' ')} ${(c.p || []).map(x => x.join(' ')).join(' ')} ${(c.st || []).join(' ')}`.toLowerCase();
+                        if (!hay.includes(q)) return false;
+                    }
+                    return true;
+                });
+
+                setCountBadges(allCards.length, filtered.length);
+                const slice = filtered.slice(0, qbankVisibleLimit);
+                if (loadMoreWrap) loadMoreWrap.classList.toggle('hidden', filtered.length <= qbankVisibleLimit);
+
+                listEl.innerHTML = slice.length ? slice.map(c => {
+                    const safeId = String(c.id).replace(/'/g, "\'");
+                    const isCloud = !!edMap[safeFbKey(c.id)];
+                    const ansPreview = (c.k === 'mcq' || c.k === 'tf' || c.k === 'case')
+                        ? ((c.o || [])[c.c] || '')
+                        : (c.k === 'match' || c.k === 'wb')
+                        ? `${(c.p || []).length} أزواج`
+                        : `${(c.st || []).length} خطوات`;
+                    return `<div onclick="openFlashcardEditor('${activeTrack}','${safeId}')" class="cursor-pointer bg-slate-900 hover:border-[var(--adm-border-strong)] border border-slate-700 rounded-2xl p-3.5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs transition">
+                        <div class="space-y-1 flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="px-2 py-0.5 rounded bg-black/45 text-[var(--adm-bright)] font-mono font-black">${escHtml(c.id)}</span>
+                                <span class="font-black text-[var(--adm-bright)]">${escHtml(c.s)}</span>
+                                <span class="text-slate-400 font-bold truncate">• ${escHtml(c.l)}</span>
+                                <span class="px-2 py-0.5 rounded bg-white/5 text-slate-200 font-bold">${kindBadgeLabels[c.k] || c.k}</span>
+                                ${c.tag === 'comp' ? '<span class="px-2 py-0.5 rounded bg-amber-500/25 text-amber-200 border border-amber-400/60 font-black">🏆 تجميعات</span>' : c.tag === 'final' ? '<span class="px-2 py-0.5 rounded bg-amber-500/25 text-amber-200 border border-amber-400/60 font-black">🏆 فاينال</span>' : c.tag === 'midterm' ? '<span class="px-2 py-0.5 rounded bg-rose-500/25 text-rose-200 border border-rose-400/60 font-black">🔥 ميدتيرم</span>' : c.tag === 'bb' ? '<span class="px-2 py-0.5 rounded bg-sky-500/25 text-sky-200 border border-sky-400/60 font-black">⚡ بلاكبورد</span>' : c.tag === 'bank' ? '<span class="px-2 py-0.5 rounded bg-purple-500/25 text-purple-200 border border-purple-400/60 font-black">✏️ تدريبات • بنك الشابتر</span>' : '<span class="px-2 py-0.5 rounded bg-white/10 text-slate-300 font-bold">✏️ تدريبات</span>'}
+                                ${c.sl ? '<span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 font-bold">📄 مرجع</span>' : ''}
+                                ${isCloud ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-black">☁️ معدّل سحابياً</span>' : ''}
+                            </div>
+                            <p class="font-bold text-white line-clamp-1" dir="auto">${escHtml(c.q || '')}</p>
+                            ${ansPreview ? `<p class="text-[11px] text-emerald-300/90 font-bold line-clamp-1" dir="auto">✓ ${escHtml(ansPreview)}</p>` : ''}
+                        </div>
+                        <div class="flex gap-1.5 shrink-0" onclick="event.stopPropagation()">
+                            <button type="button" onclick="openFlashcardEditor('${activeTrack}','${safeId}')" class="emerald-btn px-3.5 py-1.5 rounded-xl text-xs">✏️ تعديل البطاقة</button>
+                            <button type="button" onclick="deleteFlashcardById('${activeTrack}','${safeId}')" class="bg-rose-500/20 border border-rose-500/40 text-rose-300 px-3 py-1.5 rounded-xl font-bold">🗑️</button>
+                        </div>
+                    </div>`;
+                }).join('') : `<div class="text-center py-8 space-y-3"><div class="text-slate-400 font-bold text-xs">لا توجد بطاقات مطابقة في هذا القسم حالياً.</div><button type="button" onclick="createNewQuestionOrCard()" class="emerald-btn px-5 py-2 rounded-xl text-xs">➕ إضافة بطاقة جديدة</button></div>`;
+                return;
+            }
+
+            // 3. وضع العملي (OSPE) والنظري (Theory)
             const sub = document.getElementById('qbank-sub')?.value || 'ALL';
             const cat = document.getElementById('qbank-cat')?.value || 'ALL';
 
             const trackAll = questionsDB.filter(item => (item.track || 'practical') === activeTrack);
-            document.getElementById('total-q-count').innerText = trackAll.length;
-
             const filtered = trackAll.filter(item => {
                 if (sub !== 'ALL' && String(item.subject || '').trim().toLowerCase() !== String(sub).trim().toLowerCase()) return false;
                 if (cat !== 'ALL' && item.category !== cat) return false;
@@ -4094,21 +5129,25 @@ const BADGE_PRESET_OPTIONS = [
                 return true;
             });
 
-            listEl.innerHTML = filtered.length ? filtered.slice(0, 120).map(item => `
-                <div onclick="openStudentEditor('live', ${item.id})" class="cursor-pointer bg-slate-900 hover:border-sky-400 border border-slate-700 rounded-xl p-3.5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs transition">
-                    <div class="space-y-1 flex-1">
+            setCountBadges(trackAll.length, filtered.length);
+            const slice = filtered.slice(0, qbankVisibleLimit);
+            if (loadMoreWrap) loadMoreWrap.classList.toggle('hidden', filtered.length <= qbankVisibleLimit);
+
+            listEl.innerHTML = slice.length ? slice.map(item => `
+                <div onclick="openStudentEditor('live', ${item.id})" class="cursor-pointer bg-slate-900 hover:border-[var(--adm-border-strong)] border border-slate-700 rounded-2xl p-3.5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs transition">
+                    <div class="space-y-1 flex-1 min-w-0">
                         <div class="flex flex-wrap items-center gap-1.5">
-                            <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-black">#${item.id}</span>
-                            <span class="font-black text-sky-300">${item.subject} • ${item.lab}</span>
-                            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">${formatBadgeLabel(item) || 'بدون شارة'}</span>
+                            <span class="px-2 py-0.5 rounded bg-black/45 text-[var(--adm-bright)] font-black">#${item.id}</span>
+                            <span class="font-black text-[var(--adm-bright)]">${escHtml(item.subject)} • ${escHtml(item.lab)}</span>
+                            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">${escHtml(formatBadgeLabel(item) || 'بدون شارة')}</span>
                             <span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 font-bold">${item.type === 'mcq' ? '🔘 MCQ' : '✍️ Flashcard'}</span>
                             ${item.hideAiViva ? '<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">🚫 بلا ردود جاهزة (AI شغال)</span>' : ''}
                         </div>
-                        <p class="font-bold text-white line-clamp-1 text-left" dir="ltr">${item.q || ''}</p>
+                        <p class="font-bold text-white line-clamp-1 text-left" dir="ltr">${escHtml(item.q || '')}</p>
                     </div>
                     <div class="flex gap-1.5 shrink-0" onclick="event.stopPropagation()">
-                        <button onclick="openStudentEditor('live', ${item.id})" class="emerald-btn px-3.5 py-1.5 rounded-lg text-xs">✏️ فتح وتعديل في واجهة الطالب</button>
-                        <button onclick="deleteQuestionFromBank(${item.id})" class="bg-rose-500/20 border border-rose-500/40 text-rose-300 px-3 py-1.5 rounded-lg font-bold">🗑️</button>
+                        <button onclick="openStudentEditor('live', ${item.id})" class="emerald-btn px-3.5 py-1.5 rounded-xl text-xs">✏️ فتح وتعديل</button>
+                        <button onclick="deleteQuestionFromBank(${item.id})" class="bg-rose-500/20 border border-rose-500/40 text-rose-300 px-3 py-1.5 rounded-xl font-bold">🗑️</button>
                     </div>
                 </div>
             `).join('') : '<div class="text-center py-8 text-slate-400 font-bold text-xs">لا توجد أسئلة في هذا القسم مطابقة لبحثك حالياً.</div>';
@@ -4127,6 +5166,7 @@ const BADGE_PRESET_OPTIONS = [
                 await saveDeletedIdsToCloud([...cloudDeletedIdsCache, id]);
                 await bumpCloudVersion('stations');
             } catch (e) {}
+            updateAllTrackCountBadges();
             renderQuestionBankList();
             showToast('🗑️ تم حذف المحطة وإخفاؤها عن الطلاب فوراً.', 'red');
         }
@@ -4208,22 +5248,26 @@ const BADGE_PRESET_OPTIONS = [
 
         async function loadScoreboardAdminList() {
             const el = document.getElementById('admin-sb-list');
+            const node = 'scores';
             el.innerHTML = '<div class="text-xs text-sky-300">⏳ جاري التحميل...</div>';
             try {
-                const res = await fetch(`${FIREBASE_BASE_URL}/scores.json?t=${Date.now()}`);
+                const res = await fetch(`${FIREBASE_BASE_URL}/${node}.json?t=${Date.now()}`);
                 const data = (await res.json()) || {};
-                el.innerHTML = Object.entries(data).filter(([k]) => !k.startsWith('_')).map(([k, p]) => `
+                el.innerHTML = Object.entries(data)
+                    .filter(([k, p]) => !k.startsWith('_') && p && p.name)
+                    .sort((a, b) => (Number(b[1].solved) || 0) - (Number(a[1].solved) || 0))
+                    .map(([k, p]) => `
                     <div class="bg-slate-900 border border-slate-700 rounded-xl p-2.5 flex justify-between items-center text-xs">
-                        <span class="font-bold">${p.name} — <span class="text-emerald-300">${p.solved || 0} سؤال/محطة</span> • <span class="text-amber-300">🔥 ${p.bestStreak || 0}</span>${(p.bestTime || p.wins) ? ' <span class="text-rose-300 text-[10px]">(به حقول قديمة)</span>' : ''}</span>
-                        <button onclick="deleteSbPlayer('${k}')" class="bg-rose-500/20 text-rose-300 px-2.5 py-1 rounded-lg">حذف ✕</button>
+                        <span class="font-bold">${p.name} — <span class="text-emerald-300">${p.solved || 0} سؤال</span> • <span class="text-amber-300">🔥 ${p.bestStreak || 0}</span>${(p.bestTime || p.wins) ? ' <span class="text-rose-300 text-[10px]">(به حقول قديمة)</span>' : ''}</span>
+                        <button onclick="deleteSbPlayer('${k}', 'scores')" class="bg-rose-500/20 text-rose-300 px-2.5 py-1 rounded-lg">حذف ✕</button>
                     </div>
-                `).join('') || '<div class="text-xs text-slate-400">لا يوجد متصدرون حالياً.</div>';
+                `).join('') || '<div class="text-xs text-slate-400">لا يوجد متصدرون في اللوحة الموحّدة حالياً.</div>';
             } catch (e) {}
         }
 
-        async function deleteSbPlayer(k) {
+        async function deleteSbPlayer(k, node = 'scores') {
             if (!confirm('حذف هذا الطالب من لوحة المتصدرين؟')) return;
-            await fetch(`${FIREBASE_BASE_URL}/scores/${encodeURIComponent(k)}.json`, { method: 'DELETE' });
+            await fetch(`${FIREBASE_BASE_URL}/${node}/${encodeURIComponent(k)}.json`, { method: 'DELETE' });
             loadScoreboardAdminList();
             showToast('🗑️ تم حذف الاسم من لوحة المتصدرين.', 'red');
         }
@@ -4336,7 +5380,21 @@ const BADGE_PRESET_OPTIONS = [
 
         async function exportUpdatedDataJsFile() {
             const btn = document.getElementById('header-export-datajs-btn');
-            if (btn) { btn.disabled = true; btn.innerText = '⏳ جاري تجهيز data.js...'; }
+            if (isFlashcardTrack(activeTrack)) {
+                const trk = activeTrack;
+                const meta = FLASHCARD_TRACKS_META[trk];
+                const colors = window[meta.colorVar] || {};
+                const cards = flashcardsDB[trk] || [];
+                const jsText = `// MED26 ${meta.label} Interactive Flashcards Data — ${cards.length} Cards\nwindow.${meta.colorVar} = ${JSON.stringify(colors, null, 2)};\nwindow.${meta.globalVar} = ${JSON.stringify(cards)};\n`;
+                const blob = new Blob([jsText], { type: 'application/javascript;charset=utf-8' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = meta.file;
+                a.click();
+                showToast(`📥 تم تحميل ${meta.file} (${cards.length} بطاقة) محدثاً! ارفعه إلى GitHub ثم اضغط تفريغ السحابة.`, 'green');
+                return;
+            }
+            if (btn) { btn.disabled = true; btn.innerHTML = '⏳ جاري تجهيز data.js...'; }
             try {
                 const cleanedList = await prepareStationsListForCloud(questionsDB);
                 const newDbDecl = `const questionsDB = ${JSON.stringify(cleanedList, null, 2)};`;
@@ -4373,13 +5431,32 @@ const BADGE_PRESET_OPTIONS = [
                 a.click();
                 showToast(`📥 تم تحميل data.js (${cleanedList.length} سؤال) مع الحفاظ على محرك المزامنة والمناضل! ارفعه بـ GitHub Desktop ثم فرّغ السحابة.`, 'green');
             } finally {
-                if (btn) { btn.disabled = false; btn.innerText = '📥 تحميل data.js'; }
+                if (btn) { btn.disabled = false; btn.innerHTML = '📥 <span id="header-export-file-label">تحميل data.js</span>'; }
             }
         }
 
         async function flushCloudStationsAfterExport() {
             if (currentAdminRole !== 'super_admin') {
                 showToast('⛔ هذه الأداة مخصصة للمالك (Super Admin) فقط.', 'red');
+                return;
+            }
+            if (isFlashcardTrack(activeTrack)) {
+                const trk = activeTrack;
+                const meta = FLASHCARD_TRACKS_META[trk];
+                const cnt = getFcOverrideCount(trk);
+                if (!confirm(`🧹 تفريغ التعديلات السحابية المؤقتة لصفحة ${meta.label} (${cnt} تعديل)؟\n\nتأكد أولاً أنك حمّلت ملف ${meta.file} المحدّث ورفعته على GitHub!`)) return;
+                const btn = document.getElementById('header-flush-cloud-btn');
+                if (btn) { btn.disabled = true; btn.innerText = '⏳ جاري التفريغ...'; }
+                try {
+                    fcCloudOverrides[trk] = { edited: {}, deleted: [] };
+                    await persistFcOverridesToCloud(trk);
+                    renderQuestionBankList();
+                    showToast(`✅ تم تفريغ سحابة ${meta.label} بنجاح!`, 'green');
+                } catch (e) {
+                    showToast('❌ تعذر التفريغ، تحقق من الاتصال.', 'red');
+                } finally {
+                    if (btn) { btn.disabled = false; btn.innerHTML = `🧹 تفريغ السحابة (<span id="cloud-stations-count-badge">${getFcOverrideCount(trk)}</span>)`; }
+                }
                 return;
             }
             const curCount = document.getElementById('cloud-stations-count-badge')?.innerText || '0';
@@ -4405,6 +5482,14 @@ const BADGE_PRESET_OPTIONS = [
                 if (btn) { btn.disabled = false; btn.innerHTML = '🧹 تفريغ السحابة (<span id="cloud-stations-count-badge">0</span>)'; }
             }
         }
+
+
+        window.addEventListener('scroll', () => {
+            const bar = document.getElementById('admin-scroll-progress');
+            if (!bar) return;
+            const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+            bar.style.transform = `scaleX(${Math.min(1, Math.max(0, window.scrollY / docH))})`;
+        }, { passive: true });
 
         window.addEventListener('DOMContentLoaded', initAdminBoot);
     </script>

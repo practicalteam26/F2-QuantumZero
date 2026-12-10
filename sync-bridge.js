@@ -1655,7 +1655,7 @@
                         if (tbody && count === 0) {
                             tbody.innerHTML = `<tr><td colspan="9" class="p-8 text-center text-sm font-bold text-rose-200">📚 لا توجد محاضرات نظري مضافة بعد — ستظهر هنا تلقائياً فور إضافتها من لوحة الأدمن.</td></tr>`;
                         }
-                        applyTheoryVisualAndTerminologyPass();
+                        applyTheoryVisualAndTerminologyPass(); if (typeof updateMedQuestStatsUI === 'function') updateMedQuestStatsUI();
                     }
                 }
                 if (typeof window.updateChecklistProgressUI === 'function') window.updateChecklistProgressUI();
@@ -2510,7 +2510,7 @@
         if ((document.body.dataset.defaultView === 'atlas' || !document.getElementById('view-atlas')?.classList.contains('hidden')) && typeof window.renderAtlasGrid === 'function') {
             window.renderAtlasGrid();
         }
-        if (IS_THEORY) applyTheoryVisualAndTerminologyPass();
+        if (IS_THEORY) applyTheoryVisualAndTerminologyPass(); if (typeof updateMedQuestStatsUI === 'function') updateMedQuestStatsUI();
     }
 
     let _cloudSyncStarted = false;
@@ -2654,7 +2654,7 @@
                         }
                     });
                 }
-                if (IS_THEORY) applyTheoryVisualAndTerminologyPass();
+                if (IS_THEORY) applyTheoryVisualAndTerminologyPass(); if (typeof updateMedQuestStatsUI === 'function') updateMedQuestStatsUI();
             }, 25);
         };
 
@@ -2787,7 +2787,7 @@
 
             syncHomeSubjectsGrid(window.MED26_DYNAMIC_SUBJECTS);
             if (typeof window.updateChecklistProgressUI === 'function') window.updateChecklistProgressUI();
-            if (IS_THEORY) applyTheoryVisualAndTerminologyPass();
+            if (IS_THEORY) applyTheoryVisualAndTerminologyPass(); if (typeof updateMedQuestStatsUI === 'function') updateMedQuestStatsUI();
             return r;
         };
 
@@ -2871,12 +2871,20 @@
     function installCleanScoreboardSync() {
         window.syncLiveScoreboard = async function(pushMyScore = false, forceFetch = false) {
             try {
+                const cfg = {
+                    fbNode: 'scores',
+                    solvedKey: 'med26_total_solved_count',
+                    streakKey: 'med26_best_streak',
+                    cacheKey: 'med26_scoreboard_cache_v1',
+                    cacheTsKey: 'med26_scoreboard_cache_ts',
+                    fbKeyStorage: 'med26_score_fb_key'
+                };
                 const rawUser = (localStorage.getItem('med26_username') || '').trim();
                 const hasRealUser = !!(rawUser && rawUser !== 'طالب MED26');
                 let allObj = null;
 
                 if (forceFetch || pushMyScore || !Array.isArray(window.globalLivePlayers) || !window.globalLivePlayers.length) {
-                    const res = await fetch(`${FB_URL}/scores.json?t=${Date.now()}`, { cache: 'no-store' });
+                    const res = await fetch(`${FB_URL}/${cfg.fbNode}.json?t=${Date.now()}`, { cache: 'no-store' });
                     if (res.ok) {
                         allObj = (await res.json()) || {};
                         const playersList = Object.entries(allObj)
@@ -2889,24 +2897,24 @@
                             }));
                         window.globalLivePlayers = playersList;
                         if (typeof globalLivePlayers !== 'undefined') globalLivePlayers = playersList;
-                        localStorage.setItem('med26_scoreboard_cache_v1', JSON.stringify(playersList));
-                        localStorage.setItem('med26_scoreboard_cache_ts', String(Date.now()));
+                        localStorage.setItem(cfg.cacheKey, JSON.stringify(playersList));
+                        localStorage.setItem(cfg.cacheTsKey, String(Date.now()));
                     }
                 }
 
                 if (pushMyScore && hasRealUser) {
                     let mySolved = typeof getTotalSolvedCount === 'function'
                         ? getTotalSolvedCount()
-                        : parseInt(localStorage.getItem('med26_total_solved_count') || '0', 10);
+                        : parseInt(localStorage.getItem(cfg.solvedKey) || '0', 10);
                     let myBestStreak = Math.max(
                         parseInt(localStorage.getItem('med26_best_streak') || '0', 10),
                         parseInt(localStorage.getItem('med26_mq_best_streak') || '0', 10),
                         parseInt(localStorage.getItem('med26_isl2_best_streak') || '0', 10),
+                        parseInt(localStorage.getItem('med26_ai_best_streak') || '0', 10),
                         typeof currentStreak !== 'undefined' ? (Number(currentStreak) || 0) : 0
                     );
 
-                    // البحث عن سجل الطالب الحالي في الداتابيس حتى لا يتكرر اسمه ولا ينقص رصيده السابق
-                    let fbKey = '';
+                    let fbKey = (localStorage.getItem(cfg.fbKeyStorage) || '').trim();
                     const lowName = rawUser.toLowerCase();
                     if (allObj && typeof allObj === 'object') {
                         const matchEntry = Object.entries(allObj).find(([k, v]) => !k.startsWith('_') && v && String(v.name || '').trim().toLowerCase() === lowName);
@@ -2917,33 +2925,31 @@
                         }
                     }
                     if (!fbKey) fbKey = getUnifiedScoreboardKey(rawUser);
-                    localStorage.setItem('med26_score_fb_key', fbKey);
-                    localStorage.setItem('med26_total_solved_count', String(mySolved));
-                    localStorage.setItem('med26_best_streak', String(myBestStreak));
+                    localStorage.setItem(cfg.fbKeyStorage, fbKey);
+                    localStorage.setItem(cfg.solvedKey, String(mySolved));
+                    localStorage.setItem(cfg.streakKey, String(myBestStreak));
 
                     if (mySolved > 0 || myBestStreak > 0) {
-                        // حفظ نظيف بدون bestTime وبدون wins (يحذفها تلقائياً من سجل الطالب في Firebase)
                         const cleanPayload = {
                             name: rawUser,
                             solved: mySolved,
                             bestStreak: myBestStreak,
                             updatedAt: Date.now()
                         };
-                        await fetch(`${FB_URL}/scores/${encodeURIComponent(fbKey)}.json`, {
+                        await fetch(`${FB_URL}/${cfg.fbNode}/${encodeURIComponent(fbKey)}.json`, {
                             method: 'PUT',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify(cleanPayload)
                         });
 
-                        // تحديث الكاش المحلي فوراً
                         const list = Array.isArray(window.globalLivePlayers) ? [...window.globalLivePlayers] : [];
                         const idx = list.findIndex(p => p._key === fbKey || String(p.name || '').trim().toLowerCase() === lowName);
                         if (idx !== -1) list[idx] = { _key: fbKey, ...cleanPayload };
                         else list.push({ _key: fbKey, ...cleanPayload });
                         window.globalLivePlayers = list;
                         if (typeof globalLivePlayers !== 'undefined') globalLivePlayers = list;
-                        localStorage.setItem('med26_scoreboard_cache_v1', JSON.stringify(list));
-                        localStorage.setItem('med26_scoreboard_cache_ts', String(Date.now()));
+                        localStorage.setItem(cfg.cacheKey, JSON.stringify(list));
+                        localStorage.setItem(cfg.cacheTsKey, String(Date.now()));
                     }
                 }
             } catch (e) {}
@@ -2974,7 +2980,7 @@
         setupStudentReportUI();
         setupAdminAndTrackSwitchLinks();
         syncEverythingFromCloud();
-        if (IS_THEORY) applyTheoryVisualAndTerminologyPass();
+        if (IS_THEORY) applyTheoryVisualAndTerminologyPass(); if (typeof updateMedQuestStatsUI === 'function') updateMedQuestStatsUI();
         installCleanScoreboardSync();
         applyLesterCrestCredits();
     });
@@ -2982,15 +2988,15 @@
         setupStudentReportUI();
         setupAdminAndTrackSwitchLinks();
         syncEverythingFromCloud();
-        if (IS_THEORY) applyTheoryVisualAndTerminologyPass();
+        if (IS_THEORY) applyTheoryVisualAndTerminologyPass(); if (typeof updateMedQuestStatsUI === 'function') updateMedQuestStatsUI();
         applyLesterCrestCredits();
     }, 350);
     setTimeout(() => {
-        if (IS_THEORY) applyTheoryVisualAndTerminologyPass();
+        if (IS_THEORY) applyTheoryVisualAndTerminologyPass(); if (typeof updateMedQuestStatsUI === 'function') updateMedQuestStatsUI();
         applyLesterCrestCredits();
     }, 950);
     setTimeout(() => {
-        if (IS_THEORY) applyTheoryVisualAndTerminologyPass();
+        if (IS_THEORY) applyTheoryVisualAndTerminologyPass(); if (typeof updateMedQuestStatsUI === 'function') updateMedQuestStatsUI();
         applyLesterCrestCredits();
     }, 1800);
 })();

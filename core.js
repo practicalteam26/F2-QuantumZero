@@ -845,51 +845,48 @@ window.resetLabChecklistWithConfirm = async function() {
                     </div>
                 </div>
 
-                ${isTheoryPage ? `<!-- بطاقة أنكي الزجاجية المدمجة -->
-                <div id="home-anki-card" data-custom-site-text="1" class="lg:col-span-5 med26-obsidian-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-3.5">
+                ${isTheoryPage ? `<!-- بطاقة التدريب المخصص الكبيرة والبارزة لطلاب النظري -->
+                <div id="home-theory-custom-card" data-custom-site-text="1" class="lg:col-span-5 med26-obsidian-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4 border-2 border-rose-400/40">
                     <div class="flex justify-between items-center gap-2 border-b border-white/10 pb-3">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="w-9 h-9 rounded-xl bg-white/5 border border-[#cfa96b]/35 flex items-center justify-center text-base shrink-0">🃏</span>
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-11 h-11 rounded-2xl bg-rose-500/15 border border-rose-400/45 flex items-center justify-center text-xl shrink-0">🎯</span>
                             <div class="min-w-0">
-                                <h3 class="text-sm sm:text-base font-black text-[var(--gold-bright)] truncate">بطاقات النظري التفاعلية</h3>
-                                <p class="text-[10px] text-[var(--text-muted)] font-semibold">نظام التكرار المتباعد SM-2 • الفاينل</p>
+                                <h3 class="text-base sm:text-lg font-black text-white truncate">التدريب المخصص السريع</h3>
+                                <p class="text-[11px] text-[var(--text-muted)] font-bold">اصنع اختبارك من أي مواد ومحاضرات محددة</p>
                             </div>
                         </div>
-                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-black/40 text-[#ebd2a4] border border-[#cfa96b]/35 shrink-0">SM-2</span>
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-rose-500/20 text-rose-200 border border-rose-400/45 shrink-0">CUSTOM</span>
                     </div>
 
-                    <button id="home-mq-due-banner" type="button" onclick="openAnkiPage({source:'due'})" class="w-full bg-black/35 hover:border-[#ebd2a4]/60 border border-white/10 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 transition text-right">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <span class="text-sm shrink-0">⏰</span>
-                            <span class="text-xs font-extrabold text-[var(--text-main)] truncate">مستحق للمراجعة اليوم (Due Today)</span>
+                    <button type="button" onclick="switchView('custom')" class="w-full bg-black/35 hover:border-rose-400/70 border border-white/12 rounded-2xl px-4 py-3 flex items-center justify-between gap-2 transition text-right">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="text-lg shrink-0">🧩</span>
+                            <div class="min-w-0">
+                                <div class="text-xs sm:text-sm font-black text-white truncate">اختر محاضراتك وادمجها في اختبار واحد</div>
+                                <div class="text-[10.5px] text-[var(--text-muted)] font-bold truncate">تحكّم في المواد، السنوات، عدد الأسئلة، والمؤقت</div>
+                            </div>
                         </div>
-                        <span id="home-mq-due" class="px-2.5 py-0.5 rounded-lg text-xs font-black bg-white/5 text-[var(--gold-bright)] border border-[#cfa96b]/30 shrink-0">0</span>
+                        <span id="home-theory-custom-total" class="px-3 py-1 rounded-xl text-xs font-black bg-rose-500/20 text-rose-200 border border-rose-400/40 shrink-0">0 سؤال</span>
                     </button>
 
                     <div class="grid grid-cols-3 gap-2">
-                        <div class="bg-black/30 border border-white/10 rounded-xl p-2 text-center">
-                            <div id="home-mq-mastered" class="text-xs sm:text-sm font-black text-white">0</div>
-                            <div class="text-[10px] text-[var(--text-muted)] font-bold">أتقنتها</div>
+                        <div onclick="switchView('custom')" class="bg-black/30 border border-white/10 hover:border-rose-400/50 rounded-xl p-2.5 text-center cursor-pointer transition">
+                            <div class="text-sm font-black text-white">📚</div>
+                            <div class="text-[10px] text-[var(--text-muted)] font-extrabold mt-0.5">دمج المحاضرات</div>
                         </div>
-                        <div onclick="openAnkiPage({source:'bookmarks'})" class="bg-black/30 border border-white/10 rounded-xl p-2 text-center cursor-pointer hover:border-[#cfa96b]/50 transition">
-                            <div id="home-mq-bookmarks" class="text-xs sm:text-sm font-black text-[var(--gold-bright)]">0</div>
-                            <div class="text-[10px] text-[var(--text-muted)] font-bold">⭐ المفضلة</div>
+                        <div onclick="switchView('custom')" class="bg-black/30 border border-white/10 hover:border-rose-400/50 rounded-xl p-2.5 text-center cursor-pointer transition">
+                            <div class="text-sm font-black text-rose-300">🔀 ⏱️</div>
+                            <div class="text-[10px] text-[var(--text-muted)] font-extrabold mt-0.5">خلط ومؤقت</div>
                         </div>
-                        <div onclick="openAnkiPage({source:'mistakes'})" class="bg-black/30 border border-white/10 rounded-xl p-2 text-center cursor-pointer hover:border-[#cfa96b]/50 transition">
-                            <div id="home-mq-mistakes" class="text-xs sm:text-sm font-black text-rose-300">0</div>
-                            <div class="text-[10px] text-[var(--text-muted)] font-bold">🎯 أخطائي</div>
+                        <div onclick="switchView('custom')" class="bg-black/30 border border-white/10 hover:border-rose-400/50 rounded-xl p-2.5 text-center cursor-pointer transition">
+                            <div class="text-sm font-black text-emerald-300">⚔️</div>
+                            <div class="text-[10px] text-[var(--text-muted)] font-extrabold mt-0.5">تحدي 1v1</div>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-2">
-                        <button type="button" onclick="openAnkiPage()" class="gold-btn py-2 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5"><span>🃏</span><span>تصفّح البطاقات</span></button>
-                        <button type="button" onclick="openAnkiPage({custom:1})" class="med26-slim-pill py-2 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5"><span>🧩</span><span>جلسة مخصصة</span></button>
-                    </div>
-                    <div class="hidden">
-                        <button type="button" onclick="openAnkiPage({kind:'mcq'})">MCQ</button>
-                        <button type="button" onclick="openAnkiPage({kind:'case'})">Case</button>
-                        <button type="button" onclick="openAnkiPage({kind:'match'})">Match</button>
-                        <button type="button" onclick="openAnkiPage({kind:'order'})">Order</button>
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                        <button type="button" onclick="switchView('custom')" class="sm:col-span-8 gold-btn py-3 px-4 rounded-2xl text-xs sm:text-sm font-black flex items-center justify-center gap-2 shadow-xl"><span>🚀</span><span>افتح منشئ التدريب المخصص</span></button>
+                        <button type="button" onclick="startTraining({highYield:true})" class="sm:col-span-4 med26-slim-pill !rounded-2xl py-3 px-3 text-xs font-extrabold flex items-center justify-center gap-1.5"><span>🔥</span><span>المتكررة</span></button>
                     </div>
                 </div>` : ''}
             </div>
@@ -1295,14 +1292,26 @@ window.resetLabChecklistWithConfirm = async function() {
             </div>
         </section>
 
-        <!-- 7. لوحة المتصدرين -->
+        <!-- 7. لوحة المتصدرين الموحّدة (بتصميم خاص لكل صفحة) -->
         <section id="view-scoreboard" class="${defView === 'scoreboard' ? '' : 'hidden'} space-y-5">
             ${dhikrBar('dhikr-banner-scoreboard')}
-            <div class="app-card rounded-3xl p-5 sm:p-8 space-y-6 border-2 border-[var(--gold-primary)]">
-                <div class="flex flex-wrap justify-between items-center gap-3 border-b border-[var(--border-color)] pb-4">
-                    <div class="flex items-center gap-3"><span class="text-3xl">🔥</span><div><h2 class="text-xl sm:text-3xl font-black text-[var(--gold-bright)]">لوحة المتصدرين | MED26 Score Board</h2><p class="text-xs sm:text-sm text-[var(--text-muted)]">أفضل 15 طالب في الدفعة (حسابك المحفوظ: <strong id="sb-current-user" class="text-white">${savedUser}</strong>)</p></div></div>
-                    <div class="flex gap-2"><button onclick="changeUsernamePrompt()" class="pill-btn px-3.5 py-2 rounded-xl text-xs font-bold">✏️ تغيير اسمي</button><button onclick="switchView('home')" class="pill-btn px-4 py-2 rounded-xl text-xs font-bold">⬅️ عودة</button></div>
+            <div class="med26-obsidian-card med26-sb-shell p-5 sm:p-7 space-y-6">
+                <div class="med26-sb-hero-strip -mx-5 sm:-mx-7 -mt-5 sm:-mt-7 px-5 sm:px-7 pt-5 sm:pt-6 pb-4 flex flex-wrap justify-between items-center gap-3">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <span class="w-12 h-12 rounded-2xl bg-black/35 border border-[var(--border-color)] flex items-center justify-center text-2xl shrink-0 shadow-lg">🏆</span>
+                        <div class="min-w-0 space-y-1">
+                            <span id="sb-track-edition-pill" class="med26-sb-track-pill"><span>✦</span><span>${isTheoryPage ? 'THEORY BANK • CRIMSON EDITION' : 'PRACTICAL OSPE • GOLD EDITION'}</span></span>
+                            <h2 id="sb-track-heading" class="text-lg sm:text-2xl font-black text-[var(--gold-bright)] leading-tight">لوحة المتصدرين الموحّدة | MED26 Score Board</h2>
+                            <p class="text-xs text-[var(--text-muted)] font-bold">بيانات موحّدة عبر جميع صفحات المنصة • حسابك: <strong id="sb-current-user" class="text-white">${savedUser}</strong></p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="renderScoreboardLists(true)" class="med26-slim-pill px-3.5 py-2 text-xs font-extrabold">🔄 تحديث</button>
+                        <button onclick="changeUsernamePrompt()" class="med26-slim-pill px-3.5 py-2 text-xs font-extrabold">✏️ تغيير اسمي</button>
+                        <button onclick="switchView('home')" class="gold-btn px-4 py-2 rounded-full text-xs font-black">⬅️ عودة</button>
+                    </div>
                 </div>
+                <div id="sb-my-summary-strip" class="med26-sb-my-strip"></div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full" id="scoreboard-four-lists"></div>
             </div>
         </section>
@@ -1724,14 +1733,31 @@ function getMyDeviceToken() {
     if (!t) { t = String(Math.floor(1000 + Math.random() * 9000)); localStorage.setItem('med26_device_token', t); }
     return t;
 }
+function getTrackScoreboardCfg() {
+    const isTheory = document.body?.dataset?.track === 'theory';
+    return {
+        track: isTheory ? 'theory' : 'practical',
+        fbNode: 'scores',
+        solvedKey: 'med26_total_solved_count',
+        streakKey: 'med26_best_streak',
+        cacheKey: 'med26_scoreboard_cache_v1',
+        cacheTsKey: 'med26_scoreboard_cache_ts',
+        fbKeyStorage: 'med26_score_fb_key',
+        unit: 'سؤال',
+        solvedTitle: '🏆 أكثر 15 طالب حلّوا أسئلة في المنصة',
+        boardHeading: 'لوحة المتصدرين الموحّدة | MED26 Score Board'
+    };
+}
+window.getTrackScoreboardCfg = getTrackScoreboardCfg;
+
 function getTotalSolvedCount() {
     const saved = parseInt(localStorage.getItem('med26_total_solved_count') || '0', 10);
-    let ankiCount = 0;
-    try {
-        const mqM = JSON.parse(localStorage.getItem('med26_mq_mastered') || '[]');
-        if (Array.isArray(mqM)) ankiCount = mqM.length;
-    } catch (e) {}
-    const actual = Math.max(saved, masteredIds.length + ankiCount);
+    const lenOf = (k) => { try { const a = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(a) ? a.length : 0; } catch (e) { return 0; } };
+    const totalAcrossPages = (Array.isArray(masteredIds) ? masteredIds.length : 0)
+        + lenOf('med26_mq_mastered')
+        + lenOf('med26_isl2_mastered')
+        + lenOf('med26_ai_mastered');
+    const actual = Math.max(saved, totalAcrossPages);
     if (actual !== saved) localStorage.setItem('med26_total_solved_count', String(actual));
     return actual;
 }
@@ -1824,7 +1850,7 @@ function updateStatsUI() {
         hr.innerHTML = `<span class="rank-crest">${rank.icon}</span><span>${rank.title}</span><span class="rank-tier-tag" dir="ltr">${progressTag}</span>`;
     }
 
-    const bestS = Math.max(parseInt(localStorage.getItem('med26_best_streak') || '0', 10), currentStreak);
+    const _sbCfg = getTrackScoreboardCfg(); const bestS = Math.max(parseInt(localStorage.getItem(_sbCfg.streakKey) || '0', 10), currentStreak);
     setT('hero-quick-streak', `🔥 ${bestS} متتالية`);
     const uLow = user.toLowerCase();
     let players = Array.isArray(globalLivePlayers) ? globalLivePlayers.filter(p => p && p.name && typeof p.solved === 'number') : [];
@@ -2621,7 +2647,9 @@ function renderVsArenaResult(summary) {
 function recordScoreboardStats() {
     const bestPrev = Math.max(
         parseInt(localStorage.getItem('med26_best_streak') || '0', 10),
-        parseInt(localStorage.getItem('med26_mq_best_streak') || '0', 10)
+        parseInt(localStorage.getItem('med26_mq_best_streak') || '0', 10),
+        parseInt(localStorage.getItem('med26_isl2_best_streak') || '0', 10),
+        parseInt(localStorage.getItem('med26_ai_best_streak') || '0', 10)
     );
     if (maxSessionStreak > bestPrev) localStorage.setItem('med26_best_streak', String(maxSessionStreak));
     localStorage.removeItem('med26_best_sim_time');
@@ -2879,47 +2907,102 @@ function renderScoreboardSkeleton(con) {
 }
 
 function buildScoreboardHTML() {
-    const user = localStorage.getItem('med26_username') || 'طالب MED26', sbU = document.getElementById('sb-current-user'), con = document.getElementById('scoreboard-four-lists');
-    if (sbU) sbU.innerText = user; if (!con) return;
-    const isTheory = document.body.dataset.track === 'theory';
-    const solvedUnit = isTheory ? 'سؤال' : 'محطة';
-    const solvedTitle = isTheory ? '🏆 أكثر 15 طالب حلّوا أسئلة' : '🏆 أكثر 15 طالب حلّوا محطات';
+    const cfg = getTrackScoreboardCfg();
+    const user = localStorage.getItem('med26_username') || 'طالب MED26';
+    const sbU = document.getElementById('sb-current-user');
+    const con = document.getElementById('scoreboard-four-lists');
+    const stripEl = document.getElementById('sb-my-summary-strip');
+    const headingEl = document.getElementById('sb-track-heading');
+    const pillEl = document.getElementById('sb-track-edition-pill');
+    const isTheory = document.body?.dataset?.track === 'theory';
+    if (headingEl) headingEl.innerText = cfg.boardHeading;
+    if (pillEl) pillEl.innerHTML = `<span>✦</span><span>${isTheory ? 'THEORY BANK • CRIMSON EDITION' : 'PRACTICAL OSPE • GOLD EDITION'}</span>`;
+    if (sbU) sbU.innerText = user;
+    if (!con) return;
+
+    const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const mySolved = getTotalSolvedCount();
     const myBestS = Math.max(
         parseInt(localStorage.getItem('med26_best_streak') || '0', 10),
+        parseInt(localStorage.getItem('med26_theory_best_streak') || '0', 10),
         parseInt(localStorage.getItem('med26_mq_best_streak') || '0', 10),
         parseInt(localStorage.getItem('med26_isl2_best_streak') || '0', 10),
+        parseInt(localStorage.getItem('med26_ai_best_streak') || '0', 10),
         currentStreak
     );
+
+    const allPlayers = (Array.isArray(globalLivePlayers) ? globalLivePlayers : []).filter(p => p && p.name);
+    const rankList = allPlayers.filter(p => p.solved > 0).map(p => ({ name: p.name, val: p.solved, me: p.name.toLowerCase() === user.toLowerCase() }));
+    if (mySolved > 0 && !rankList.some(i => i.me)) rankList.push({ name: user, val: mySolved, me: true });
+    rankList.sort((a, z) => z.val - a.val);
+    const myRankIdx = rankList.findIndex(i => i.me);
+    const myRankStr = myRankIdx !== -1 ? `#${myRankIdx + 1}` : '—';
+
+    if (stripEl) {
+        stripEl.innerHTML = `
+            <div class="med26-sb-my-tile"><div class="text-lg sm:text-2xl font-black text-[var(--gold-bright)]" dir="ltr">${myRankStr}</div><div class="text-[10.5px] text-[var(--text-muted)] font-extrabold mt-0.5">🏆 ترتيبك الموحّد</div></div>
+            <div class="med26-sb-my-tile"><div class="text-lg sm:text-2xl font-black text-white" dir="ltr">${mySolved}</div><div class="text-[10.5px] text-[var(--text-muted)] font-extrabold mt-0.5">✅ مجموع أسئلتك</div></div>
+            <div class="med26-sb-my-tile"><div class="text-lg sm:text-2xl font-black text-[var(--gold-bright)]" dir="ltr">🔥 ${myBestS}</div><div class="text-[10.5px] text-[var(--text-muted)] font-extrabold mt-0.5">⚡ أعلى سلسلة</div></div>`;
+    }
+
     const boards = [
-        { title: solvedTitle, unit: solvedUnit, desc: true, f: 'solved', my: mySolved },
+        { title: cfg.solvedTitle, unit: cfg.unit, desc: true, f: 'solved', my: mySolved },
         { title: '🔥 أعلى 15 في الـ Streak', unit: 'متتالية', desc: true, f: 'bestStreak', my: myBestS }
     ];
+
     con.innerHTML = boards.map(b => {
-        let list = (Array.isArray(globalLivePlayers) ? globalLivePlayers : []).filter(p => p && p.name && p[b.f] > 0).map(p => ({ name: p.name, val: p[b.f], me: p.name.toLowerCase() === user.toLowerCase() }));
+        let list = allPlayers.filter(p => p[b.f] > 0).map(p => ({ name: p.name, val: p[b.f], me: p.name.toLowerCase() === user.toLowerCase() }));
         if (b.my > 0 && !list.some(i => i.me)) list.push({ name: user, val: b.my, me: true });
-        list.sort((a, z) => b.desc ? z.val - a.val : a.val - z.val); list = list.slice(0, 15);
-        const rows = !list.length ? `<div class="text-center py-5 text-xs text-[var(--text-muted)] font-bold">لا توجد نتائج مسجلة بعد 🚀</div>` : list.map((it, idx) => {
-            const rb = idx === 0 ? '👑 🥇' : idx === 1 ? '⚡ 🥈' : idx === 2 ? '🔥 🥉' : `#${idx + 1}`;
-            const st = idx === 0 ? 'rank-1-fx border-2' : idx === 1 ? 'rank-2-fx border-2' : idx === 2 ? 'rank-3-fx border-2' : it.me ? 'bg-amber-500/25 border-amber-400 text-amber-200' : 'bg-[var(--bg-card)] border-[var(--border-color)]';
-            return `<div class="flex justify-between items-center px-3.5 py-2.5 rounded-xl border ${st} text-xs sm:text-sm font-bold"><div class="flex items-center gap-2"><span class="min-w-[34px] text-center font-black">${rb}</span><span>${it.name} ${it.me ? '<span class="text-amber-300">(أنت ⭐)</span>' : ''}</span></div><span class="kw-highlight text-xs">${it.val} ${b.unit}</span></div>`;
-        }).join('');
-        return `<div class="bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl p-4 space-y-3"><h3 class="text-sm sm:text-base font-black text-[var(--gold-bright)] border-b border-[var(--border-color)] pb-2">${b.title}</h3><div class="space-y-1.5">${rows}</div></div>`;
+        list.sort((a, z) => b.desc ? z.val - a.val : a.val - z.val);
+        list = list.slice(0, 15);
+
+        if (!list.length) {
+            return `<div class="med26-sb-board-col"><h3 class="text-sm sm:text-base font-black text-[var(--gold-bright)] border-b border-white/10 pb-2.5">${b.title}</h3><div class="text-center py-6 text-xs text-[var(--text-muted)] font-bold">لا توجد نتائج مسجلة بعد — كن أول المتصدرين! 🚀</div></div>`;
+        }
+
+        const top3 = list.slice(0, 3);
+        const podOrder = top3.length === 3 ? [1, 0, 2] : top3.map((_, i) => i);
+        const medals = ['👑 🥇', '⚡ 🥈', '🔥 🥉'];
+        const podiumHtml = `<div class="med26-sb-podium-grid">${podOrder.map(rIdx => {
+            const it = top3[rIdx];
+            if (!it) return '';
+            return `<div class="med26-sb-podium-card is-rank-${rIdx + 1}">
+                <span class="text-sm sm:text-base font-black">${medals[rIdx]}</span>
+                <span class="text-[11px] sm:text-xs font-black text-white truncate max-w-full">${esc(it.name)}${it.me ? ' ⭐' : ''}</span>
+                <span class="med26-sb-val-badge">${it.val} ${b.unit}</span>
+            </div>`;
+        }).join('')}</div>`;
+
+        const restRows = list.slice(3).map((it, i) => `
+            <div class="med26-sb-row ${it.me ? 'is-me' : ''}">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="min-w-[30px] text-center font-black text-xs text-[var(--text-muted)]">#${i + 4}</span>
+                    <span class="truncate">${esc(it.name)} ${it.me ? '<span class="text-[var(--gold-bright)]">(أنت ⭐)</span>' : ''}</span>
+                </div>
+                <span class="med26-sb-val-badge">${it.val} ${b.unit}</span>
+            </div>`).join('');
+
+        return `<div class="med26-sb-board-col">
+            <h3 class="text-sm sm:text-base font-black text-[var(--gold-bright)] border-b border-white/10 pb-2.5">${b.title}</h3>
+            ${podiumHtml}
+            ${restRows ? `<div class="space-y-1.5">${restRows}</div>` : ''}
+        </div>`;
     }).join('');
 }
-async function renderScoreboardLists() {
+async function renderScoreboardLists(forceRefresh = false) {
+    const cfg = getTrackScoreboardCfg();
     const con = document.getElementById('scoreboard-four-lists');
-    const CACHE_TTL_MS = 300000; // 5 دقائق كاش محلي للسكور بورد لتقليل استهلاك Firebase
+    const CACHE_TTL_MS = 300000;
     if (!globalLivePlayers.length) {
         try {
-            const cached = JSON.parse(localStorage.getItem('med26_scoreboard_cache_v1') || 'null');
+            const cached = JSON.parse(localStorage.getItem(cfg.cacheKey) || 'null');
             if (Array.isArray(cached) && cached.length) globalLivePlayers = cached;
         } catch (e) {}
     }
-    const cachedTs = parseInt(localStorage.getItem('med26_scoreboard_cache_ts') || '0', 10);
+    const cachedTs = parseInt(localStorage.getItem(cfg.cacheTsKey) || '0', 10);
     const lastTs = Math.max(lastScoreboardFetchTime, cachedTs);
-    const needFetch = !isFetchingScores && (Date.now() - lastTs > CACHE_TTL_MS || !globalLivePlayers.length);
-    if (con && !globalLivePlayers.length && needFetch) {
+    const needFetch = forceRefresh || (!isFetchingScores && (Date.now() - lastTs > CACHE_TTL_MS || !globalLivePlayers.length));
+    if (con && (!globalLivePlayers.length || forceRefresh) && needFetch) {
         renderScoreboardSkeleton(con);
     } else {
         buildScoreboardHTML();
@@ -2963,7 +3046,7 @@ async function pollLiveCohortActivity() {
     try {
         const cached = Array.isArray(globalLivePlayers) && globalLivePlayers.length
             ? globalLivePlayers
-            : JSON.parse(localStorage.getItem('med26_scoreboard_cache_v1') || '[]');
+            : JSON.parse(localStorage.getItem(getTrackScoreboardCfg().cacheKey) || '[]');
         if (!Array.isArray(cached) || !cached.length) return;
         initialPulseShown = true;
         const me = (localStorage.getItem('med26_username') || '').toLowerCase();
@@ -2996,15 +3079,11 @@ function getMedQuestDueCount() {
 
 function updateMedQuestStatsUI() {
     try {
-        const getLen = (k) => { const a = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(a) ? a.length : 0; };
-        const setT = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
-        const dueCnt = getMedQuestDueCount();
-        setT('home-mq-due', dueCnt);
-        setT('home-mq-mastered', getLen('med26_mq_mastered'));
-        setT('home-mq-bookmarks', getLen('med26_mq_bookmarks'));
-        setT('home-mq-mistakes', getLen('med26_mq_mistakes'));
-        const dueBanner = document.getElementById('home-mq-due-banner');
-        if (dueBanner) dueBanner.classList.toggle('due-active-highlight', dueCnt > 0);
+        const theoryTotalEl = document.getElementById('home-theory-custom-total');
+        if (theoryTotalEl && typeof questionsDB !== 'undefined' && Array.isArray(questionsDB)) {
+            const tCount = questionsDB.filter(q => q && q.track === 'theory').length;
+            theoryTotalEl.innerText = `${tCount} سؤال`;
+        }
     } catch (e) {}
 }
 

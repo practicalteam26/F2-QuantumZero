@@ -1375,11 +1375,11 @@ body.light-mode .comp-filter-tab.is-active *,
 body.light-mode .comp-lec-action-btn.is-primary * {
     color: #ffffff !important;
 }
-body:not([data-track="theory"]):not([data-track="anki"]).light-mode .gold-btn {
+body:not([data-track="theory"]):not([data-track="anki"]):not([data-track="islamic2"]):not([data-track="ai"]).light-mode .gold-btn {
     background: linear-gradient(135deg, #c99848 0%, #9b6e24 100%) !important;
     color: #ffffff !important;
 }
-body:not([data-track="theory"]):not([data-track="anki"]).light-mode .gold-btn * {
+body:not([data-track="theory"]):not([data-track="anki"]):not([data-track="islamic2"]):not([data-track="ai"]).light-mode .gold-btn * {
     color: #ffffff !important;
 }
 body.light-mode .comp-lec-item {
@@ -4206,6 +4206,84 @@ html body[data-track="islamic2"].light-mode {
     --foil-hi: #6ee7b7 !important;
 }
 
+
+/* ================= تنسيقات شريط التمرير والستارة والأوضاع لكورس Artificial Intelligence (الوردي الهادئ) ================= */
+html[data-track="ai"]::-webkit-scrollbar-track,
+html[data-track="ai"] ::-webkit-scrollbar-track { background: rgba(16, 6, 12, 0.72); }
+html[data-track="ai"]::-webkit-scrollbar-thumb,
+html[data-track="ai"] ::-webkit-scrollbar-thumb {
+    background: rgba(244, 114, 182, 0.50);
+    border-radius: 999px;
+}
+html.amoled-mode[data-track="ai"]::-webkit-scrollbar-thumb,
+html.amoled-mode[data-track="ai"] ::-webkit-scrollbar-thumb { background: rgba(244, 114, 182, 0.36); }
+html.light-mode[data-track="ai"]::-webkit-scrollbar-thumb,
+html.light-mode[data-track="ai"] ::-webkit-scrollbar-thumb { background: rgba(219, 39, 119, 0.42); }
+html[data-track="ai"] .comp-lec-pathway { scrollbar-color: rgba(244, 114, 182, 0.56) transparent; }
+html.amoled-mode[data-track="ai"] .comp-lec-pathway { scrollbar-color: rgba(244, 114, 182, 0.36) transparent; }
+
+/* ستارة الدخول الوردية لكورس Artificial Intelligence */
+.med26-page-curtain.theme-ai {
+    --pc-bg-1: #1f0a15;
+    --pc-bg-2: #0d0509;
+    --pc-bg-3: #280d1b;
+    --pc-line: rgba(244, 114, 182, 0.20);
+    --pc-glow: rgba(236, 72, 153, 0.20);
+    --pc-glow-strong: rgba(249, 168, 212, 0.52);
+    --pc-accent-grad: linear-gradient(180deg, #fce7f3 0%, #f472b6 48%, #db2777 100%);
+    --pc-label: #f9a8d4;
+    --pc-hint: #fbcfe8;
+    --pc-bar-grad: linear-gradient(90deg, #be185d 0%, #f472b6 60%, #fdf2f8 100%);
+}
+
+/* أيقونات ولون التوهج لكورس Artificial Intelligence */
+body[data-track="ai"]:not(.light-mode):not(.amoled-mode) { --icon-accent: #f9a8d4; }
+body[data-track="ai"].light-mode { --icon-accent: #be185d; }
+body[data-track="ai"]:not(.light-mode) img[data-logo]:not(.med26-site-watermark):not(.card-watermark),
+.med26-page-curtain.theme-ai .med26-pc-crest img {
+    filter: drop-shadow(0 0 12px rgba(244, 114, 182, 0.40));
+}
+
+/* AMOLED الخاص بكورس Artificial Intelligence (أسود نقي + لمسة وردية هادئة) */
+html body[data-track="ai"].amoled-mode {
+    --gold-bright: #f5b4d5 !important;
+    --gold-primary: #db2777 !important;
+    --amoled-title: #f9c8e1 !important;
+    --icon-accent: #ec9ec5 !important;
+    --border-color: rgba(244, 114, 182, 0.24) !important;
+    --card-spot: rgba(244, 114, 182, 0.08) !important;
+    --amoled-rail-top: rgba(244, 114, 182, 0.44);
+    --amoled-rail-bot: rgba(244, 114, 182, 0.10);
+    --amoled-btn-bg: linear-gradient(135deg, #2b0f1e 0%, #170710 100%);
+    --amoled-btn-border: rgba(244, 114, 182, 0.38);
+    --amoled-btn-ink: #fbd3e8;
+    --amoled-pill-bg: rgba(244, 114, 182, 0.12);
+    --foil-c1: #be185d !important;
+    --foil-c2: #ec4899 !important;
+    --foil-hi: #fce7f3 !important;
+}
+
+/* الوضع الفاتح الوردي الهادئ لكورس Artificial Intelligence */
+html body[data-track="ai"].light-mode {
+    --bg-main: #fdf4f8 !important;
+    --bg-secondary: #fae5ef !important;
+    --bg-card: #ffffff !important;
+    --light-header-bg: rgba(253, 246, 250, 0.94);
+    --light-topstrip-bg: #f8dfeb;
+    --light-surface: #fbeaf3;
+    --light-rail-top: rgba(219, 39, 119, 0.42);
+    --light-rail-bot: rgba(219, 39, 119, 0.12);
+    --text-main: #270a19 !important;
+    --text-muted: #72445c !important;
+    --gold-bright: #be185d !important;
+    --gold-primary: #db2777 !important;
+    --icon-accent: #be185d !important;
+    --border-color: rgba(219, 39, 119, 0.26) !important;
+    --foil-c1: #9d174d !important;
+    --foil-c2: #db2777 !important;
+    --foil-hi: #f9a8d4 !important;
+}
+
 /* حركة دخول خفيفة للتبديل الداخلي بين الأقسام */
 @keyframes med26ViewEnter {
     from { opacity: 0; transform: translate3d(0, 10px, 0); }
@@ -4216,4 +4294,309 @@ html body[data-track="islamic2"].light-mode {
 }
 body.no-bg-motion .med26-view-enter {
     animation: none !important;
+}
+
+
+/* ================= إصلاح شامل للوضع الأبيض (Light Mode): منع تسرب اللون الذهبي في جميع الصفحات ================= */
+html body[data-track="theory"].light-mode .gold-btn {
+    background: linear-gradient(135deg, #f43f5e 0%, #be123c 58%, #9f1239 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 10px 24px -10px rgba(190, 18, 60, 0.45) !important;
+}
+html body[data-track="theory"].light-mode .gold-btn:hover,
+html body[data-track="theory"].light-mode .gold-btn:active {
+    background: linear-gradient(135deg, #fb7185 0%, #e11d48 58%, #be123c 100%) !important;
+    color: #ffffff !important;
+}
+html body[data-track="theory"].light-mode .gold-btn * { color: #ffffff !important; }
+html body[data-track="theory"].light-mode .text-amber-200,
+html body[data-track="theory"].light-mode .text-amber-300,
+html body[data-track="theory"].light-mode .text-amber-400 { color: #be123c !important; }
+html body[data-track="theory"].light-mode [class*="border-amber-"] { border-color: rgba(190, 18, 60, 0.30) !important; }
+html body[data-track="theory"].light-mode [class*="bg-amber-"] { background-color: rgba(190, 18, 60, 0.10) !important; }
+
+html body[data-track="anki"].light-mode .gold-btn {
+    background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 58%, #0369a1 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 10px 24px -10px rgba(2, 132, 199, 0.45) !important;
+}
+html body[data-track="anki"].light-mode .gold-btn:hover,
+html body[data-track="anki"].light-mode .gold-btn:active {
+    background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 58%, #0284c7 100%) !important;
+    color: #ffffff !important;
+}
+html body[data-track="anki"].light-mode .gold-btn * { color: #ffffff !important; }
+
+html body[data-track="islamic2"].light-mode .gold-btn {
+    background: linear-gradient(135deg, #10b981 0%, #059669 58%, #047857 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 10px 24px -10px rgba(5, 150, 105, 0.45) !important;
+}
+html body[data-track="islamic2"].light-mode .gold-btn:hover,
+html body[data-track="islamic2"].light-mode .gold-btn:active {
+    background: linear-gradient(135deg, #34d399 0%, #10b981 58%, #059669 100%) !important;
+    color: #ffffff !important;
+}
+html body[data-track="islamic2"].light-mode .gold-btn * { color: #ffffff !important; }
+html body[data-track="islamic2"].light-mode .text-amber-200,
+html body[data-track="islamic2"].light-mode .text-amber-300,
+html body[data-track="islamic2"].light-mode .text-amber-400 { color: #047857 !important; }
+html body[data-track="islamic2"].light-mode [class*="border-amber-"] { border-color: rgba(5, 150, 105, 0.30) !important; }
+html body[data-track="islamic2"].light-mode [class*="bg-amber-"] { background-color: rgba(5, 150, 105, 0.10) !important; }
+
+html body[data-track="ai"].light-mode .gold-btn {
+    background: linear-gradient(135deg, #ec4899 0%, #db2777 58%, #be185d 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 10px 24px -10px rgba(219, 39, 119, 0.45) !important;
+}
+html body[data-track="ai"].light-mode .gold-btn:hover,
+html body[data-track="ai"].light-mode .gold-btn:active {
+    background: linear-gradient(135deg, #f472b6 0%, #ec4899 58%, #db2777 100%) !important;
+    color: #ffffff !important;
+}
+html body[data-track="ai"].light-mode .gold-btn * { color: #ffffff !important; }
+html body[data-track="ai"].light-mode .text-amber-200,
+html body[data-track="ai"].light-mode .text-amber-300,
+html body[data-track="ai"].light-mode .text-amber-400 { color: #be185d !important; }
+html body[data-track="ai"].light-mode [class*="border-amber-"] { border-color: rgba(219, 39, 119, 0.30) !important; }
+html body[data-track="ai"].light-mode [class*="bg-amber-"] { background-color: rgba(219, 39, 119, 0.10) !important; }
+
+/* ضمان عدم مطّ أي شعار في جميع الصفحات */
+img[data-logo], img[src*="logo"] { object-fit: contain; }
+
+/* ================= MED26 UNIFIED-DATA / PER-PAGE DESIGN SCOREBOARD SYSTEM ================= */
+.med26-sb-shell {
+    --sb-accent: var(--gold-primary, #cfa96b);
+    --sb-bright: var(--gold-bright, #ebd2a4);
+    --sb-glow: rgba(207, 169, 107, 0.22);
+    --sb-glow-soft: rgba(207, 169, 107, 0.09);
+    --sb-border: rgba(207, 169, 107, 0.34);
+    --sb-grad-1: linear-gradient(135deg, rgba(207, 169, 107, 0.32) 0%, rgba(120, 82, 24, 0.18) 100%);
+    --sb-grad-2: linear-gradient(135deg, rgba(235, 210, 164, 0.16) 0%, rgba(255, 255, 255, 0.04) 100%);
+    --sb-grad-3: linear-gradient(135deg, rgba(184, 143, 77, 0.14) 0%, rgba(255, 255, 255, 0.03) 100%);
+    position: relative;
+    overflow: hidden;
+    border-radius: 28px;
+    border: 1.5px solid var(--sb-border) !important;
+    box-shadow: 0 32px 72px -24px rgba(0, 0, 0, 0.88), 0 0 54px -18px var(--sb-glow), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+.med26-sb-shell::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 10%; right: 10%; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--sb-bright), var(--sb-accent), transparent);
+    opacity: 0.92;
+    pointer-events: none;
+    z-index: 3;
+}
+.med26-sb-hero-strip {
+    background: radial-gradient(ellipse at 50% 0%, var(--sb-glow) 0%, transparent 72%);
+    border-bottom: 1px solid var(--sb-border);
+}
+.med26-sb-track-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    background: var(--sb-glow-soft);
+    border: 1px solid var(--sb-border);
+    color: var(--sb-bright);
+}
+.med26-sb-my-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+.med26-sb-my-tile {
+    background: rgba(0, 0, 0, 0.34);
+    border: 1px solid var(--sb-border);
+    border-radius: 18px;
+    padding: 12px 10px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+.med26-sb-my-tile::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 20%; right: 20%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--sb-accent), transparent);
+    opacity: 0.65;
+}
+.med26-sb-board-col {
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid var(--sb-border);
+    border-radius: 22px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.med26-sb-podium-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    align-items: end;
+}
+.med26-sb-podium-card {
+    border-radius: 16px;
+    padding: 11px 8px;
+    text-align: center;
+    border: 1.5px solid var(--sb-border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+.med26-sb-podium-card:hover { transform: translateY(-2px); }
+.med26-sb-podium-card.is-rank-1 {
+    background: var(--sb-grad-1);
+    border-color: var(--sb-bright);
+    box-shadow: 0 12px 30px -12px var(--sb-glow);
+    padding-top: 15px;
+    padding-bottom: 13px;
+}
+.med26-sb-podium-card.is-rank-2 {
+    background: var(--sb-grad-2);
+    border-color: var(--sb-border);
+}
+.med26-sb-podium-card.is-rank-3 {
+    background: var(--sb-grad-3);
+    border-color: rgba(255, 255, 255, 0.16);
+}
+.med26-sb-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 13px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    background: rgba(0, 0, 0, 0.28);
+    font-size: 13px;
+    font-weight: 800;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+.med26-sb-row:hover { border-color: var(--sb-border); background: var(--sb-glow-soft); }
+.med26-sb-row.is-me {
+    background: var(--sb-glow-soft);
+    border-color: var(--sb-accent);
+    color: var(--sb-bright);
+    box-shadow: 0 0 0 1px var(--sb-glow) inset;
+}
+.med26-sb-val-badge {
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 900;
+    background: var(--sb-glow-soft);
+    border: 1px solid var(--sb-border);
+    color: var(--sb-bright);
+    white-space: nowrap;
+}
+
+/* 1) العملي (Practical / Scoreboard — Obsidian & Royal Champagne Gold) */
+body[data-track="practical"] .med26-sb-shell,
+body:not([data-track]) .med26-sb-shell {
+    --sb-accent: #cfa96b;
+    --sb-bright: #f5dfb2;
+    --sb-glow: rgba(207, 169, 107, 0.30);
+    --sb-glow-soft: rgba(207, 169, 107, 0.11);
+    --sb-border: rgba(235, 210, 164, 0.36);
+    --sb-grad-1: linear-gradient(145deg, rgba(207, 169, 107, 0.34) 0%, rgba(120, 82, 24, 0.20) 100%);
+    --sb-grad-2: linear-gradient(145deg, rgba(235, 210, 164, 0.16) 0%, rgba(28, 24, 18, 0.72) 100%);
+    --sb-grad-3: linear-gradient(145deg, rgba(168, 126, 58, 0.16) 0%, rgba(22, 19, 15, 0.72) 100%);
+}
+
+/* 2) النظري (Theory — Obsidian & Royal Crimson Ruby) */
+body[data-track="theory"] .med26-sb-shell {
+    --sb-accent: #e11d48;
+    --sb-bright: #fecdd3;
+    --sb-glow: rgba(225, 29, 72, 0.34);
+    --sb-glow-soft: rgba(225, 29, 72, 0.13);
+    --sb-border: rgba(251, 113, 133, 0.40);
+    --sb-grad-1: linear-gradient(145deg, rgba(225, 29, 72, 0.38) 0%, rgba(136, 19, 55, 0.26) 100%);
+    --sb-grad-2: linear-gradient(145deg, rgba(251, 113, 133, 0.18) 0%, rgba(30, 10, 16, 0.76) 100%);
+    --sb-grad-3: linear-gradient(145deg, rgba(190, 18, 60, 0.16) 0%, rgba(24, 8, 13, 0.76) 100%);
+}
+
+/* 3) بطاقات النظري (Anki — Obsidian & Sapphire Electric Blue) */
+body[data-track="anki"] .med26-sb-shell {
+    --sb-accent: #38bdf8;
+    --sb-bright: #e0f2fe;
+    --sb-glow: rgba(56, 189, 248, 0.34);
+    --sb-glow-soft: rgba(56, 189, 248, 0.13);
+    --sb-border: rgba(125, 211, 252, 0.40);
+    --sb-grad-1: linear-gradient(145deg, rgba(14, 165, 233, 0.38) 0%, rgba(3, 105, 161, 0.24) 100%);
+    --sb-grad-2: linear-gradient(145deg, rgba(56, 189, 248, 0.18) 0%, rgba(8, 22, 42, 0.78) 100%);
+    --sb-grad-3: linear-gradient(145deg, rgba(2, 132, 199, 0.16) 0%, rgba(6, 16, 32, 0.78) 100%);
+}
+
+/* 4) ثقافة إسلامية 2 (Islamic 2 — Obsidian & Calm Sage-Emerald) */
+body[data-track="islamic2"] .med26-sb-shell {
+    --sb-accent: #10b981;
+    --sb-bright: #d1fae5;
+    --sb-glow: rgba(16, 185, 129, 0.32);
+    --sb-glow-soft: rgba(52, 211, 153, 0.12);
+    --sb-border: rgba(110, 231, 183, 0.38);
+    --sb-grad-1: linear-gradient(145deg, rgba(16, 185, 129, 0.36) 0%, rgba(6, 78, 59, 0.28) 100%);
+    --sb-grad-2: linear-gradient(145deg, rgba(52, 211, 153, 0.18) 0%, rgba(8, 28, 20, 0.78) 100%);
+    --sb-grad-3: linear-gradient(145deg, rgba(5, 150, 105, 0.16) 0%, rgba(6, 20, 15, 0.78) 100%);
+}
+
+/* 5) الذكاء الاصطناعي (AI — Obsidian & Rose-Pink Neon) */
+body[data-track="ai"] .med26-sb-shell {
+    --sb-accent: #f472b6;
+    --sb-bright: #fce7f3;
+    --sb-glow: rgba(236, 72, 153, 0.34);
+    --sb-glow-soft: rgba(244, 114, 182, 0.13);
+    --sb-border: rgba(249, 168, 212, 0.42);
+    --sb-grad-1: linear-gradient(145deg, rgba(236, 72, 153, 0.38) 0%, rgba(131, 24, 67, 0.28) 100%);
+    --sb-grad-2: linear-gradient(145deg, rgba(244, 114, 182, 0.18) 0%, rgba(30, 10, 22, 0.78) 100%);
+    --sb-grad-3: linear-gradient(145deg, rgba(219, 39, 119, 0.16) 0%, rgba(22, 8, 16, 0.78) 100%);
+}
+
+/* الوضع الفاتح لجميع تصميمات السكوربورد */
+body.light-mode .med26-sb-shell {
+    background: #ffffff !important;
+    box-shadow: 0 20px 50px -24px rgba(15, 23, 42, 0.18) !important;
+}
+body.light-mode .med26-sb-my-tile,
+body.light-mode .med26-sb-board-col {
+    background: rgba(15, 23, 42, 0.03) !important;
+}
+body.light-mode .med26-sb-row {
+    background: #ffffff !important;
+    border-color: rgba(15, 23, 42, 0.10) !important;
+    color: var(--text-main) !important;
+}
+body.light-mode .med26-sb-podium-card.is-rank-1,
+body.light-mode .med26-sb-podium-card.is-rank-2,
+body.light-mode .med26-sb-podium-card.is-rank-3 {
+    color: var(--text-main) !important;
+}
+body.light-mode .med26-sb-track-pill,
+body.light-mode .med26-sb-val-badge {
+    color: var(--gold-primary) !important;
+}
+body[data-track="practical"].light-mode .med26-sb-track-pill,
+body[data-track="practical"].light-mode .med26-sb-val-badge { color: #8c6222 !important; }
+body[data-track="theory"].light-mode .med26-sb-track-pill,
+body[data-track="theory"].light-mode .med26-sb-val-badge { color: #be123c !important; }
+body[data-track="anki"].light-mode .med26-sb-track-pill,
+body[data-track="anki"].light-mode .med26-sb-val-badge { color: #0369a1 !important; }
+body[data-track="islamic2"].light-mode .med26-sb-track-pill,
+body[data-track="islamic2"].light-mode .med26-sb-val-badge { color: #047857 !important; }
+body[data-track="ai"].light-mode .med26-sb-track-pill,
+body[data-track="ai"].light-mode .med26-sb-val-badge { color: #be185d !important; }
+
+@media (max-width: 640px) {
+    .med26-sb-my-strip { gap: 6px; }
+    .med26-sb-podium-grid { gap: 6px; }
+    .med26-sb-podium-card { padding: 9px 5px; }
 }
