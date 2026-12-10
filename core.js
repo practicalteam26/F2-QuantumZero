@@ -773,7 +773,7 @@ window.resetLabChecklistWithConfirm = async function() {
 
         <!-- شريط تنقّل مصغّر للجوال والتابلت فقط -->
         <div id="mobile-top-nav-row" class="lg:hidden border-t border-[var(--border-color)]/45 px-2.5 py-1">
-            <div id="mobile-top-nav" class="grid grid-cols-5 gap-1">
+            <div id="mobile-top-nav" class="med26-mob-nav-strip grid grid-cols-5 gap-1">
                 <button onclick="switchView('home')" id="mob-home" class="med26-mob-tab ${defView === 'home' ? 'active' : ''}">🏠 الرئيسية</button>
                 <button onclick="switchView('atlas')" id="mob-atlas" class="med26-mob-tab ${defView === 'atlas' ? 'active' : ''}">🖼️ الأطلس</button>
                 <button onclick="openLabChecklistModal()" id="mob-top-checklist-btn" type="button" class="med26-mob-tab">✅ <span id="mob-cl-badge">0/12</span></button>
@@ -1724,6 +1724,12 @@ function resetZoomTransform() {
         if (w && m && !w.contains(e.target)) m.classList.add('hidden');
         const mw = document.getElementById('mob-tools-dropdown-wrap'), mm = document.getElementById('mob-tools-menu');
         if (mw && mm && !mw.contains(e.target)) mm.classList.add('hidden');
+    });
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+            document.getElementById('my-tools-menu')?.classList.add('hidden');
+            document.getElementById('mob-tools-menu')?.classList.add('hidden');
+        }
     });
 })();
 
@@ -3184,8 +3190,8 @@ window.addEventListener('DOMContentLoaded', () => {
             const hdr = document.getElementById('main-header');
             if (hdr) hdr.classList.toggle('is-scrolled', sy > 14);
 
-            // بارالاكس سلس ثنائي الاتجاه للخلفية المتحركة (أعلى ⇄ أسفل)
-            if (!document.body.classList.contains('no-bg-motion')) {
+            // بارالاكس سلس للخلفية على الكمبيوتر فقط (معطّل على الجوال والآيباد لأداء 60fps)
+            if (!document.body.classList.contains('no-bg-motion') && !document.documentElement.classList.contains('is-ipad-or-touch') && window.innerWidth > 1024) {
                 const wm = document.querySelector('#bg-Stage .med26-site-watermark');
                 if (wm) wm.style.transform = `translate(-50%, calc(-50% + ${(sy * 0.08).toFixed(1)}px))`;
                 const silkA = document.querySelector('#bg-Stage .med26-silk-bg');
@@ -3227,36 +3233,34 @@ window.addEventListener('DOMContentLoaded', () => {
             document.addEventListener('mouseleave', () => { if (glow) glow.style.opacity = '0'; });
         }
 
-        // 3. أنيميشن التمرير الناعم المريح للعين عند النزول في جميع الصفحات (الرئيسية، الأطلس، المخصص، المتصدرين، والفوتر)
-        if ('IntersectionObserver' in window) {
+        // 3. أنيميشن التمرير الناعم للكمبيوتر فقط (على الجوال والآيباد تظهر العناصر فوراً بدون تقطيع)
+        const _isTouchOrMobile = document.documentElement.classList.contains('is-ipad-or-touch') || window.innerWidth <= 1024;
+        if ('IntersectionObserver' in window && !_isTouchOrMobile) {
             const io = new IntersectionObserver((entries) => {
                 entries.forEach(en => {
                     if (en.isIntersecting) {
                         en.target.classList.add('is-visible');
-                    } else if (en.boundingClientRect.top > window.innerHeight * 0.95) {
-                        // تهيئة ناعمة فقط للعناصر أسفل الشاشة لتنزلق بسلاسة مريحة عند النزول دون أي وميض مزعج
-                        en.target.dataset.revealDir = 'from-bottom';
-                        en.target.classList.remove('is-visible');
+                        io.unobserve(en.target);
                     }
                 });
-            }, { threshold: 0.07, rootMargin: '0px 0px -28px 0px' });
+            }, { threshold: 0.06, rootMargin: '0px 0px -20px 0px' });
 
+            const REVEAL_SEL = '.med26-reveal:not([data-med26-reveal-bound]), footer .med26-footer-ribbon:not([data-med26-reveal-bound]), #view-custom .med26-obsidian-card:not([data-med26-reveal-bound]), #atlas-grid > div:not([data-med26-reveal-bound]), #scoreboard-four-lists > div:not([data-med26-reveal-bound])';
             const observeScrollTargets = () => {
-                const targets = document.querySelectorAll(
-                    '.med26-reveal, footer .med26-footer-ribbon, #view-custom .med26-obsidian-card, #atlas-grid > div, #scoreboard-four-lists > div'
-                );
+                const targets = document.querySelectorAll(REVEAL_SEL);
+                if (!targets.length) return;
                 targets.forEach((el, idx) => {
-                    if (el.dataset.med26RevealBound) return;
                     el.dataset.med26RevealBound = '1';
                     el.classList.add('med26-reveal');
                     if (!el.style.getPropertyValue('--reveal-delay')) {
                         el.style.setProperty('--reveal-delay', `${Math.min((idx % 4) * 55, 165)}ms`);
                     }
                     const rect = el.getBoundingClientRect();
-                    if (rect.top < window.innerHeight * 0.92 && rect.bottom > 0) {
+                    if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
                         el.classList.add('is-visible');
+                    } else {
+                        io.observe(el);
                     }
-                    io.observe(el);
                 });
             };
             observeScrollTargets();
@@ -3264,7 +3268,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 let obsTimer = null;
                 new MutationObserver(() => {
                     if (obsTimer) return;
-                    obsTimer = setTimeout(() => { obsTimer = null; observeScrollTargets(); }, 80);
+                    obsTimer = setTimeout(() => { obsTimer = null; observeScrollTargets(); }, 220);
                 }).observe(document.body, { childList: true, subtree: true });
             }
         } else {
@@ -3563,24 +3567,53 @@ window.syncBgStagePlaybackRate = function(isSolving) {
         });
     }
 
-    window.upgradeMed26Icons = upgradeNodeTree;
+    let _isUpgradingIco = false;
+    const safeUpgradeTree = (root) => {
+        if (!root || _isUpgradingIco) return;
+        _isUpgradingIco = true;
+        try { upgradeNodeTree(root); } finally { _isUpgradingIco = false; }
+    };
+    window.upgradeMed26Icons = safeUpgradeTree;
 
     let pendingTimer = null;
-    const scheduleUpgrade = () => {
+    const pendingRoots = new Set();
+    const IGNORE_MUT_IDS = /^(cd-|pomo-|timer-|mq-counter|station-timer)/;
+    const scheduleUpgrade = (targetNode) => {
+        if (!targetNode || _isUpgradingIco) return;
+        const el = targetNode.nodeType === 1 ? targetNode : targetNode.parentElement;
+        if (!el || SKIP_TAGS.has(el.tagName)) return;
+        if (el.id && IGNORE_MUT_IDS.test(el.id)) return;
+        if (el.closest && (el.closest(SKIP_SELECTORS) || el.closest('.med26-ico'))) return;
+        const txt = el.textContent || '';
+        EMOJI_RE.lastIndex = 0;
+        if (!EMOJI_RE.test(txt)) return;
+        pendingRoots.add(el);
         if (pendingTimer) return;
         pendingTimer = setTimeout(() => {
             pendingTimer = null;
-            upgradeNodeTree(document.body);
-        }, 40);
+            const batch = Array.from(pendingRoots);
+            pendingRoots.clear();
+            for (const node of batch) {
+                if (node && node.isConnected) safeUpgradeTree(node);
+            }
+        }, 90);
     };
 
     const boot = () => {
-        upgradeNodeTree(document.body);
+        safeUpgradeTree(document.body);
         if (typeof MutationObserver !== 'undefined' && document.body) {
             new MutationObserver(muts => {
+                if (_isUpgradingIco) return;
                 for (const m of muts) {
-                    if (m.type === 'childList' && m.addedNodes.length) { scheduleUpgrade(); break; }
-                    if (m.type === 'characterData') { scheduleUpgrade(); break; }
+                    if (m.type === 'childList' && m.addedNodes.length) {
+                        for (const nd of m.addedNodes) {
+                            if (nd.nodeType === 1 && nd.classList && nd.classList.contains('med26-ico')) continue;
+                            scheduleUpgrade(nd.nodeType === 1 ? nd : m.target);
+                        }
+                    } else if (m.type === 'characterData' && m.target && m.target.nodeValue) {
+                        EMOJI_RE.lastIndex = 0;
+                        if (EMOJI_RE.test(m.target.nodeValue)) scheduleUpgrade(m.target);
+                    }
                 }
             }).observe(document.body, { childList: true, subtree: true, characterData: true });
         }

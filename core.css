@@ -4600,3 +4600,317 @@ body[data-track="ai"].light-mode .med26-sb-val-badge { color: #be185d !important
     .med26-sb-podium-grid { gap: 6px; }
     .med26-sb-podium-card { padding: 9px 5px; }
 }
+
+
+/* MED26_MOBILE_IPAD_PERF_AND_MENU_FIX_V4 */
+/* ============================================================================================
+   1. تسريع الأداء على الجوال والآيباد (إزالة التمويه الزجاجي الثقيل والخلفيات المثبّتة والأنيميشن المستهلك للـ GPU)
+   ============================================================================================ */
+@media (max-width: 1024px), (hover: none) and (pointer: coarse) {
+    html, body {
+        background-attachment: scroll !important;
+    }
+    body[data-track="practical"]:not(.light-mode):not(.amoled-mode),
+    body[data-track="theory"]:not(.light-mode):not(.amoled-mode),
+    body[data-track="anki"]:not(.light-mode):not(.amoled-mode),
+    body[data-track="islamic2"]:not(.light-mode):not(.amoled-mode),
+    body[data-track="ai"]:not(.light-mode):not(.amoled-mode) {
+        background-attachment: scroll !important;
+    }
+
+    /* تعطيل backdrop-filter الثقيل على متصفح Safari للجوال والآيباد مع رفع عتامة البطاقات للحفاظ على الفخامة */
+    #main-header,
+    #main-header.med26-luxury-header,
+    .med26-obsidian-card,
+    .comp-preview-frame,
+    .comp-editorial-row,
+    .comp-editorial-row:hover,
+    .comp-editorial-row.is-active,
+    .med26-footer-ribbon,
+    #my-tools-menu,
+    #mob-tools-menu,
+    #mobile-trainer-sticky-bar,
+    #mq-sticky-bar,
+    .med26-toast-item,
+    #mq-requeue-toast,
+    #f2-checklist-modal,
+    #med26-confirm-modal,
+    #med26-rank-modal,
+    .med26-cl-head,
+    footer {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+
+    /* رفع وضوح الخلفيات بدون blur لكل مسار في الوضع الداكن */
+    body:not(.light-mode):not(.amoled-mode) #main-header,
+    body:not(.light-mode):not(.amoled-mode) #main-header.med26-luxury-header {
+        background: rgba(14, 12, 10, 0.96) !important;
+    }
+    body[data-track="theory"]:not(.light-mode):not(.amoled-mode) #main-header.med26-luxury-header {
+        background: rgba(20, 6, 10, 0.96) !important;
+    }
+    body[data-track="anki"]:not(.light-mode):not(.amoled-mode) #main-header.med26-luxury-header {
+        background: rgba(6, 14, 28, 0.96) !important;
+    }
+    body[data-track="islamic2"]:not(.light-mode):not(.amoled-mode) #main-header.med26-luxury-header {
+        background: rgba(6, 19, 14, 0.96) !important;
+    }
+    body[data-track="ai"]:not(.light-mode):not(.amoled-mode) #main-header.med26-luxury-header {
+        background: rgba(22, 8, 16, 0.96) !important;
+    }
+
+    body:not(.light-mode):not(.amoled-mode) .med26-obsidian-card,
+    body:not(.light-mode):not(.amoled-mode) .comp-preview-frame {
+        background: linear-gradient(155deg, rgba(24, 20, 16, 0.94) 0%, rgba(12, 10, 9, 0.97) 100%) !important;
+        box-shadow: 0 14px 32px -16px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 245, 220, 0.14) !important;
+    }
+    body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .med26-obsidian-card,
+    body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .comp-preview-frame {
+        background: linear-gradient(155deg, rgba(32, 10, 16, 0.94) 0%, rgba(14, 5, 8, 0.97) 100%) !important;
+    }
+    body[data-track="anki"]:not(.light-mode):not(.amoled-mode) .med26-obsidian-card,
+    body[data-track="anki"]:not(.light-mode):not(.amoled-mode) .comp-preview-frame {
+        background: linear-gradient(155deg, rgba(11, 25, 46, 0.94) 0%, rgba(6, 14, 26, 0.97) 100%) !important;
+    }
+    body[data-track="islamic2"]:not(.light-mode):not(.amoled-mode) .med26-obsidian-card,
+    body[data-track="islamic2"]:not(.light-mode):not(.amoled-mode) .comp-preview-frame {
+        background: linear-gradient(155deg, rgba(11, 29, 22, 0.94) 0%, rgba(5, 14, 10, 0.97) 100%) !important;
+    }
+    body[data-track="ai"]:not(.light-mode):not(.amoled-mode) .med26-obsidian-card,
+    body[data-track="ai"]:not(.light-mode):not(.amoled-mode) .comp-preview-frame {
+        background: linear-gradient(155deg, rgba(31, 13, 23, 0.94) 0%, rgba(15, 6, 11, 0.97) 100%) !important;
+    }
+
+    body:not(.light-mode):not(.amoled-mode) #my-tools-menu,
+    body:not(.light-mode):not(.amoled-mode) #mob-tools-menu {
+        background: rgba(16, 14, 12, 0.98) !important;
+    }
+    body[data-track="theory"]:not(.light-mode):not(.amoled-mode) #my-tools-menu,
+    body[data-track="theory"]:not(.light-mode):not(.amoled-mode) #mob-tools-menu {
+        background: rgba(24, 8, 13, 0.98) !important;
+    }
+
+    /* إلغاء filter: blur الضخم والأنيميشن المستمرة في الخلفية لراحة المعالج وسلاسة 60fps */
+    .med26-portal-orb,
+    .fog-layer {
+        filter: none !important;
+        animation: none !important;
+        opacity: 0.40 !important;
+        will-change: auto !important;
+    }
+    .med26-silk-svg-a,
+    .med26-silk-svg-b,
+    .med26-beam-line,
+    .med26-gold-mote,
+    .med26-site-watermark,
+    .med26-hero-wave-layer,
+    .med26-obsidian-card::after {
+        animation: none !important;
+        will-change: auto !important;
+    }
+    .med26-beam-line,
+    .med26-gold-mote {
+        display: none !important;
+    }
+    .med26-hero-wave-layer {
+        opacity: 0.45 !important;
+    }
+    .med26-reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+        will-change: auto !important;
+    }
+    .comp-editorial-row {
+        animation: none !important;
+        will-change: auto !important;
+    }
+    .med26-obsidian-card,
+    .comp-preview-frame {
+        contain: layout style;
+    }
+}
+
+/* ============================================================================================
+   2. ضبط تناسق القوائم والهيدر والفلاتر وبطاقات المحاضرات على الجوال والآيباد
+   ============================================================================================ */
+/* إبقاء القوائم المنسدلة داخل حدود الشاشة دائماً */
+#my-tools-menu,
+#mob-tools-menu {
+    max-width: calc(100vw - 20px) !important;
+    max-height: 74vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* منع انضغاط الهيدر العلوي على الشاشات الضيقة */
+@media (max-width: 1023px) {
+    #main-header-inner.med26-slim-nav {
+        padding: 7px 4px !important;
+        gap: 8px !important;
+    }
+    #main-header-inner.med26-slim-nav > div:first-child {
+        min-width: 0 !important;
+        flex: 1 1 auto !important;
+    }
+    #main-header-inner.med26-slim-nav > div:first-child > div {
+        min-width: 0 !important;
+        overflow: hidden !important;
+    }
+    #main-header-inner.med26-slim-nav h1 {
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+        max-width: 100% !important;
+    }
+    #header-actions-group {
+        gap: 5px !important;
+    }
+}
+
+/* شريط التنقل للجوال والآيباد (.med26-mob-nav-strip و #mobile-top-nav) */
+.med26-mob-tab {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    line-height: 1.25 !important;
+    min-height: 32px !important;
+}
+
+/* على الجوال الضيق: شريط أفقي مرن بدون قصّ للنصوص (...) */
+@media (max-width: 640px) {
+    .med26-mob-nav-strip,
+    #mobile-top-nav {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 6px !important;
+        padding: 3px 2px !important;
+    }
+    .med26-mob-nav-strip::-webkit-scrollbar,
+    #mobile-top-nav::-webkit-scrollbar {
+        display: none;
+    }
+    .med26-mob-nav-strip > .med26-mob-tab,
+    #mobile-top-nav > .med26-mob-tab {
+        flex: 0 0 auto !important;
+        padding: 6px 11px !important;
+        font-size: 11px !important;
+        white-space: nowrap !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        border-radius: 999px !important;
+        background: rgba(255, 255, 255, 0.04);
+        border-color: rgba(255, 255, 255, 0.08);
+    }
+    body.light-mode .med26-mob-nav-strip > .med26-mob-tab,
+    body.light-mode #mobile-top-nav > .med26-mob-tab {
+        background: rgba(15, 23, 42, 0.04);
+        border-color: rgba(15, 23, 42, 0.08);
+    }
+
+    /* أزرار تصفية المصدر والنوع: صف أفقي مرتب قابل للسحب بدلاً من الالتفاف غير المتساوي */
+    #mq-source-filter-bar,
+    #mq-kind-filter-bar {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        width: 100%;
+        padding-bottom: 2px;
+        gap: 6px !important;
+    }
+    #mq-source-filter-bar::-webkit-scrollbar,
+    #mq-kind-filter-bar::-webkit-scrollbar {
+        display: none;
+    }
+    #mq-source-filter-bar .comp-filter-tab,
+    #mq-kind-filter-bar .comp-filter-tab {
+        flex: 0 0 auto !important;
+        white-space: nowrap !important;
+        padding: 6px 12px !important;
+        font-size: 11px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 4px !important;
+    }
+}
+
+/* على الآيباد الطولي والشاشات المتوسطة (641px – 1023px): توزيع متناسق على 5 أعمدة بمساحة مريحة */
+@media (min-width: 641px) and (max-width: 1023px) {
+    .med26-mob-nav-strip,
+    #mobile-top-nav {
+        display: grid !important;
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+        padding: 3px 0 !important;
+    }
+    .med26-mob-nav-strip > .med26-mob-tab,
+    #mobile-top-nav > .med26-mob-tab {
+        padding: 7px 6px !important;
+        font-size: 11.5px !important;
+        border-radius: 12px !important;
+    }
+}
+
+/* مرونة لوحة المحاضرات (.comp-preview-frame) وتناسق صفوف الوحدات والشابترات على الجوال والآيباد */
+@media (max-width: 1023px) {
+    .comp-preview-frame {
+        height: auto !important;
+        min-height: 320px !important;
+        max-height: none !important;
+        overflow: visible !important;
+    }
+    .comp-lec-pathway {
+        max-height: 440px !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+    }
+    .comp-editorial-list {
+        padding-right: 16px !important;
+    }
+    .comp-editorial-row {
+        padding: 13px 12px !important;
+        gap: 10px !important;
+        transform: none !important;
+    }
+    .comp-editorial-row:hover,
+    .comp-editorial-row.is-active {
+        transform: none !important;
+    }
+    .comp-row-title {
+        font-size: clamp(1.04rem, 3.8vw, 1.38rem) !important;
+        line-height: 1.32 !important;
+    }
+    .comp-row-pill {
+        flex-shrink: 0 !important;
+        white-space: nowrap !important;
+    }
+    .comp-row-arrow {
+        width: 34px !important;
+        height: 34px !important;
+        font-size: 12px !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .comp-lec-head {
+        padding: 10px 10px !important;
+        gap: 8px !important;
+    }
+    .comp-lec-drawer-inner .grid-cols-3 {
+        gap: 6px !important;
+        padding-left: 10px !important;
+        padding-right: 10px !important;
+    }
+    .comp-lec-action-btn {
+        padding: 7px 5px !important;
+        font-size: 10.5px !important;
+        white-space: nowrap !important;
+    }
+}
