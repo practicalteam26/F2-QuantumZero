@@ -746,6 +746,7 @@ window.resetLabChecklistWithConfirm = async function() {
                 <div id="my-tools-dropdown-wrap" class="relative hidden lg:block">
                     <button type="button" onclick="document.getElementById('my-tools-menu').classList.toggle('hidden')" class="med26-slim-pill flex items-center gap-1"><span>⚙️ أدواتي</span><span class="text-[9px] opacity-75">▼</span></button>
                     <div id="my-tools-menu" class="hidden absolute left-0 mt-2 w-56 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-2xl p-2 z-50 space-y-1 text-right">
+                        <button onclick="openMed26BackupModal();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-extrabold hover:bg-white/5 flex items-center justify-between text-[var(--gold-bright)]"><span>💾 نقل التقدّم / نسخ احتياطي</span><span>📲</span></button>
                         <button onclick="printCustomPDF('both');document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/5 flex items-center justify-between"><span>🖨️ طباعة PDF</span><span>📄</span></button>
                         <button onclick="toggleTheme();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/5 flex items-center justify-between"><span id="desktop-theme-label">🖤 تبديل المظهر</span><span>🎨</span></button>
                         <button onclick="toggleBgMotion();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/5 flex items-center justify-between"><span id="desktop-bg-motion-label">⏸️ إيقاف حركة الخلفية</span><span>🌌</span></button>
@@ -760,6 +761,7 @@ window.resetLabChecklistWithConfirm = async function() {
                     <button type="button" onclick="document.getElementById('mob-tools-menu').classList.toggle('hidden')" class="med26-slim-pill flex items-center gap-1"><span>⚙️</span><span class="hidden sm:inline">أدواتي</span></button>
                     <div id="mob-tools-menu" class="hidden absolute left-0 mt-2 w-56 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-2xl p-2 z-50 space-y-1 text-right">
                         <button id="mob-fav" onclick="startTraining({source:'bookmarks'});document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/5 flex items-center justify-between"><span>⭐ المفضلة (<span id="mob-fav-count">0</span>)</span><span>⭐</span></button>
+                        <button onclick="openMed26BackupModal();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-extrabold hover:bg-white/5 flex items-center justify-between text-[var(--gold-bright)]"><span>💾 نقل التقدّم / نسخ احتياطي</span><span>📲</span></button>
                         <button onclick="printCustomPDF('both');document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/5 flex items-center justify-between"><span>🖨️ طباعة PDF</span><span>📄</span></button>
                         <button onclick="toggleTheme();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/5 flex items-center justify-between"><span id="mob-theme-label">🖤 تبديل المظهر</span><span>🎨</span></button>
                         <button onclick="toggleBgMotion();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/5 flex items-center justify-between"><span id="mob-bg-motion-label">⏸️ إيقاف حركة الخلفية</span><span>🌌</span></button>
@@ -1214,6 +1216,7 @@ window.resetLabChecklistWithConfirm = async function() {
                     <div id="q-sim-hidden-badge" class="hidden items-center gap-2 bg-amber-500/15 border border-amber-400/40 text-amber-200 px-3 py-1 rounded-xl text-xs font-extrabold">🔒 محطة اختبار محاكي (تم إخفاء المادة واللاب لمنع حرق الإجابة)</div>
                     <div class="flex items-center gap-1.5 sm:gap-2">
                         <button id="bookmark-btn" onclick="toggleBookmarkCurrent()" class="pill-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1"><span id="bookmark-icon">☆</span><span class="hidden sm:inline">المفضلة</span></button>
+                        <button id="station-smart-report-btn" type="button" onclick="reportCurrentStation()" class="pill-btn med26-report-trigger-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1" title="بلّغ عن خطأ في هذا السؤال"><span>🐞</span><span class="hidden sm:inline">بلّغ عن خطأ</span></button>
                         <button onclick="copyStationLink()" class="pill-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1"><span>🔗</span><span id="copy-link-text" class="hidden sm:inline">نسخ رابط السؤال</span></button>
                         <img data-logo alt="MED26" class="h-7 sm:h-9 opacity-85 hidden sm:block">
                     </div>
@@ -2500,6 +2503,22 @@ function copyStationLink() {
         setTimeout(() => el.innerText = 'نسخ رابط السؤال', 2000);
     });
 }
+function reportCurrentStation() {
+    const q = currentList[currentIndex];
+    if (!q) return;
+    if (typeof window.openMed26SmartReportModal === 'function') {
+        const trk = q.track || (document.body.dataset.track === 'theory' ? 'theory' : 'practical');
+        window.openMed26SmartReportModal({
+            track: trk,
+            subject: q.subject || '',
+            lab: q.lab || '',
+            qId: q.id,
+            qSnippet: q.q || ''
+        });
+    } else if (typeof window.openStudentReportModal === 'function') {
+        window.openStudentReportModal();
+    }
+}
 function nextQuestion() { if (currentIndex < currentList.length - 1) { currentIndex++; renderQuestion(); if (activeTimerSeconds > 0 && !isBlitzMode) resetStationTimer(); } else { clearInterval(timerInterval); showWeaknessReport(); } }
 function prevQuestion() { if (currentIndex > 0) { currentIndex--; renderQuestion(); if (activeTimerSeconds > 0 && !isBlitzMode) resetStationTimer(); } }
 function toggleFullSlide() { showingFullSlide = !showingFullSlide; const q = currentList[currentIndex]; setSlideSource(document.getElementById('q-image'), q.page, q.slot || 0, showingFullSlide); }
@@ -3233,9 +3252,9 @@ window.addEventListener('DOMContentLoaded', () => {
             document.addEventListener('mouseleave', () => { if (glow) glow.style.opacity = '0'; });
         }
 
-        // 3. أنيميشن التمرير الناعم للكمبيوتر فقط (على الجوال والآيباد تظهر العناصر فوراً بدون تقطيع)
+        // 3. أنيميشن التمرير الناعم (خفيف جداً وسلس 60fps على الجوال والآيباد والكمبيوتر)
         const _isTouchOrMobile = document.documentElement.classList.contains('is-ipad-or-touch') || window.innerWidth <= 1024;
-        if ('IntersectionObserver' in window && !_isTouchOrMobile) {
+        if ('IntersectionObserver' in window) {
             const io = new IntersectionObserver((entries) => {
                 entries.forEach(en => {
                     if (en.isIntersecting) {
@@ -3243,7 +3262,7 @@ window.addEventListener('DOMContentLoaded', () => {
                         io.unobserve(en.target);
                     }
                 });
-            }, { threshold: 0.06, rootMargin: '0px 0px -20px 0px' });
+            }, { threshold: _isTouchOrMobile ? 0.03 : 0.06, rootMargin: _isTouchOrMobile ? '0px 0px -8px 0px' : '0px 0px -20px 0px' });
 
             const REVEAL_SEL = '.med26-reveal:not([data-med26-reveal-bound]), footer .med26-footer-ribbon:not([data-med26-reveal-bound]), #view-custom .med26-obsidian-card:not([data-med26-reveal-bound]), #atlas-grid > div:not([data-med26-reveal-bound]), #scoreboard-four-lists > div:not([data-med26-reveal-bound])';
             const observeScrollTargets = () => {
@@ -3253,10 +3272,11 @@ window.addEventListener('DOMContentLoaded', () => {
                     el.dataset.med26RevealBound = '1';
                     el.classList.add('med26-reveal');
                     if (!el.style.getPropertyValue('--reveal-delay')) {
-                        el.style.setProperty('--reveal-delay', `${Math.min((idx % 4) * 55, 165)}ms`);
+                        const stepMs = _isTouchOrMobile ? 35 : 55;
+                        el.style.setProperty('--reveal-delay', `${Math.min((idx % 3) * stepMs, stepMs * 3)}ms`);
                     }
                     const rect = el.getBoundingClientRect();
-                    if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
+                    if (rect.top < window.innerHeight * 0.95 && rect.bottom > 0) {
                         el.classList.add('is-visible');
                     } else {
                         io.observe(el);
@@ -3354,273 +3374,6 @@ window.syncBgStagePlaybackRate = function(isSolving) {
     document.body.classList.toggle('bg-slow-fallback', !!isSolving);
 };
 
-
-// ================= نظام أيقونات MED26 الفاخر الموحّد (Bespoke Duotone Vector Pack بلون كل صفحة) =================
-(function initMed26LuxuryIconSystem() {
-    if (window._med26IconsReady) return;
-    window._med26IconsReady = true;
-
-    const PATHS = {
-        portal: '<path d="M12 3L3 8h18L12 3z" fill="currentColor" fill-opacity="0.16"/><path d="M3 8h18M5.5 8v9.5M9.8 8v9.5M14.2 8v9.5M18.5 8v9.5M3 17.5h18M2 20.5h20"/>',
-        home: '<path d="M5 10.5V19.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9L12 4.5 5 10.5z" fill="currentColor" fill-opacity="0.13"/><path d="M3 11l9-7.5L21 11"/><path d="M5 9.8V19.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.8"/><path d="M9.5 20.5v-5.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v5.5"/>',
-        gear: '<circle cx="12" cy="12" r="3.2" fill="currentColor" fill-opacity="0.18"/><path d="M12 2.8v2.2M12 19v2.2M4.8 4.8l1.6 1.6M17.6 17.6l1.6 1.6M2.8 12H5M19 12h2.2M4.8 19.2l1.6-1.6M17.6 6.4l1.6-1.6"/><circle cx="12" cy="12" r="6.2" stroke-dasharray="3.2 2.2"/>',
-        user: '<circle cx="12" cy="8" r="3.8" fill="currentColor" fill-opacity="0.16"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/>',
-        cards: '<rect x="4" y="5.5" width="12" height="15" rx="2.5" fill="currentColor" fill-opacity="0.15"/><path d="M8.5 3h9A2.5 2.5 0 0 1 20 5.5v12.5"/><path d="M7.5 10.5h5M7.5 14h3.5"/>',
-        puzzle: '<rect x="3.5" y="3.5" width="7" height="7" rx="2" fill="currentColor" fill-opacity="0.16"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2" fill="currentColor" fill-opacity="0.16"/>',
-        target: '<circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity="0.10"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>',
-        stopwatch: '<circle cx="12" cy="13.2" r="7.6" fill="currentColor" fill-opacity="0.13"/><path d="M12 9.2v4l2.6 1.8"/><path d="M9.2 2.6h5.6M12 2.6v3M17.8 6.8l1.4-1.4"/>',
-        alarm: '<circle cx="12" cy="13" r="7.4" fill="currentColor" fill-opacity="0.13"/><path d="M12 9.2V13l2.5 1.8"/><path d="M5.2 4.5L3 6.8M18.8 4.5L21 6.8M7 19.5L5.5 21M17 19.5L18.5 21"/>',
-        hourglass: '<path d="M6.5 3h11M6.5 21h11"/><path d="M8 3v3.2a4 4 0 0 0 1.8 3.3L12 11l2.2-1.5A4 4 0 0 0 16 6.2V3" fill="currentColor" fill-opacity="0.15"/><path d="M8 21v-3.2a4 4 0 0 1 1.8-3.3L12 13l2.2 1.5a4 4 0 0 1 1.8 3.3V21" fill="currentColor" fill-opacity="0.15"/>',
-        bolt: '<path d="M13.2 2.5L4.8 13h6.4l-1.2 8.5 9.2-10.8h-6.4l.4-8.2z" fill="currentColor" fill-opacity="0.18"/>',
-        swords: '<path d="M14.5 17.5L4 7V4h3l10.5 10.5"/><path d="M13 19l6-6M16.2 16.2l3.8 3.8M18.8 20.8l1.8-1.8"/><path d="M9.5 17.5L20 7V4h-3L6.5 14.5"/><path d="M11 19l-6-6M7.8 16.2L4 20"/>',
-        atlas: '<rect x="3" y="4.5" width="18" height="15" rx="2.5" fill="currentColor" fill-opacity="0.11"/><circle cx="8.5" cy="9.5" r="1.6" fill="currentColor" stroke="none"/><path d="M21 15.2l-4.8-4.5-6.2 6-2.4-2.3L3 18.8"/>',
-        flame: '<path d="M12.2 2.5c2.9 3.1 6.3 6.2 6.3 10.7a6.5 6.5 0 1 1-13 0c0-2.5 1.4-4.8 3-6.4 0 1.7 1 2.9 2.2 3.1-.5-2.4-.1-5 1.5-7.4z" fill="currentColor" fill-opacity="0.18"/>',
-        trophy: '<path d="M7 4h10v5a5 5 0 0 1-10 0V4z" fill="currentColor" fill-opacity="0.18"/><path d="M7 6H4v1.8a3.2 3.2 0 0 0 3 3.2M17 6h3v1.8a3.2 3.2 0 0 1-3 3.2M12 14v5.5M8 20.5h8"/>',
-        medal: '<circle cx="12" cy="14.5" r="5" fill="currentColor" fill-opacity="0.18"/><path d="M8.5 3.5h7L13.5 9.5h-3L8.5 3.5z"/><path d="M12 12.2v4.6"/>',
-        crown: '<path d="M3 17.5h18l-1.5-9.5-4.5 3.8-3-5.8-3 5.8-4.5-3.8L3 17.5z" fill="currentColor" fill-opacity="0.18"/><path d="M4.5 20.5h15"/>',
-        starFill: '<path d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3z" fill="currentColor" fill-opacity="0.88"/>',
-        star: '<path d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3z" fill="currentColor" fill-opacity="0.10"/>',
-        pin: '<path d="M9 4h6l-1 5.5 3 2.8v1.2H7v-1.2l3-2.8L9 4z" fill="currentColor" fill-opacity="0.18"/><path d="M12 13.5V21"/>',
-        flask: '<path d="M9.5 3h5M10.5 3v5.4L5.5 17a2.2 2.2 0 0 0 1.9 3.3h9.2a2.2 2.2 0 0 0 1.9-3.3l-5-8.6V3" fill="currentColor" fill-opacity="0.13"/><path d="M7.6 15.2h8.8"/>',
-        micro: '<path d="M6 19.5h12M10 19.5v-2.5M14.5 17a5.5 5.5 0 0 0-1-10.9"/><path d="M9.5 4.5l3 1.5-2.5 5-3-1.5 2.5-5z" fill="currentColor" fill-opacity="0.18"/><path d="M7 13.5h6"/>',
-        bookOpen: '<path d="M2.5 5.5C5 4.5 9 4.5 12 6.8c3-2.3 7-2.3 9.5-1.3v13c-2.5-1-6.5-1-9.5 1.2-3-2.2-7-2.2-9.5-1.2v-13z" fill="currentColor" fill-opacity="0.13"/><path d="M12 6.8v12.9"/>',
-        books: '<rect x="4" y="4" width="4.5" height="16" rx="1" fill="currentColor" fill-opacity="0.14"/><rect x="9.5" y="5.5" width="4.5" height="14.5" rx="1"/><path d="M15 5.2l4.2 14.3"/>',
-        calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="currentColor" fill-opacity="0.12"/><path d="M3.5 9.8h17M8 3v3.5M16 3v3.5M8.5 14h.01M12 14h.01M15.5 14h.01"/>',
-        clipboard: '<rect x="5" y="4.5" width="14" height="16.5" rx="2.2" fill="currentColor" fill-opacity="0.12"/><path d="M9 3h6v3H9V3zM9 11.5h6M9 15.5h4"/>',
-        check: '<circle cx="12" cy="12" r="8.8" fill="currentColor" fill-opacity="0.15"/><path d="M8.5 12.2l2.3 2.4 4.8-5.1"/>',
-        uncheck: '<rect x="4.5" y="4.5" width="15" height="15" rx="3.2" fill="currentColor" fill-opacity="0.06"/>',
-        crossCircle: '<circle cx="12" cy="12" r="8.8" fill="currentColor" fill-opacity="0.14"/><path d="M9 9l6 6M15 9l-6 6"/>',
-        print: '<path d="M6.5 9V3.5h11V9"/><rect x="4" y="9" width="16" height="7.5" rx="2" fill="currentColor" fill-opacity="0.14"/><path d="M7.5 14h9v6.5h-9z"/>',
-        doc: '<path d="M6 3.5h8.5L19.5 8.5V20.5H6z" fill="currentColor" fill-opacity="0.13"/><path d="M14.5 3.5V8.5h5M9 13h6M9 16.5h4"/>',
-        folder: '<path d="M3.5 6.5a2 2 0 0 1 2-2h4.2l2 2.2h6.8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-11.2z" fill="currentColor" fill-opacity="0.14"/>',
-        search: '<circle cx="11" cy="11" r="6.8" fill="currentColor" fill-opacity="0.10"/><path d="M19.8 19.8l-3.9-3.9"/>',
-        moon: '<path d="M20.2 14.4A8.4 8.4 0 1 1 9.6 3.8a6.7 6.7 0 0 0 10.6 10.6z" fill="currentColor" fill-opacity="0.18"/>',
-        sun: '<circle cx="12" cy="12" r="4" fill="currentColor" fill-opacity="0.18"/><path d="M12 2.2v2.4M12 19.4v2.4M5.1 5.1l1.7 1.7M17.2 17.2l1.7 1.7M2.2 12h2.4M19.4 12h2.4M5.1 18.9l1.7-1.7M17.2 6.8l1.7-1.7"/>',
-        amoled: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>',
-        orbit: '<circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(-28 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(28 12 12)"/>',
-        soundOn: '<path d="M11 5.5L6.5 9H3.5v6h3L11 18.5v-13z" fill="currentColor" fill-opacity="0.18"/><path d="M15.2 8.8a4.6 4.6 0 0 1 0 6.4M18.2 6a8.5 8.5 0 0 1 0 12"/>',
-        soundOff: '<path d="M11 5.5L6.5 9H3.5v6h3L11 18.5v-13z" fill="currentColor" fill-opacity="0.14"/><path d="M15.8 9.2l4.8 5.6M20.6 9.2l-4.8 5.6"/>',
-        music: '<path d="M9.5 17.5V5.2l10.5-1.8v12.2"/><circle cx="7" cy="17.5" r="2.5" fill="currentColor" fill-opacity="0.18"/><circle cx="17.5" cy="15.8" r="2.5" fill="currentColor" fill-opacity="0.18"/>',
-        bell: '<path d="M17.8 8.5a5.8 5.8 0 1 0-11.6 0c0 5.5-2 7.5-2 7.5h15.6s-2-2-2-7.5z" fill="currentColor" fill-opacity="0.15"/><path d="M10 19.8a2 2 0 0 0 4 0"/>',
-        bellOff: '<path d="M13.7 20.5a2 2 0 0 1-3.4 0"/><path d="M6.4 6.6A5.8 5.8 0 0 0 6.2 8.5c0 5.5-2 7.5-2 7.5h11.5"/><path d="M17.8 8.5a5.8 5.8 0 0 0-8.8-5"/><path d="M3 3l18 18"/>',
-        megaphone: '<path d="M4 11v2a1 1 0 0 0 1 1h2.5l7.5 4V6L7.5 10H5a1 1 0 0 0-1 1z" fill="currentColor" fill-opacity="0.16"/><path d="M18.5 9.2a4 4 0 0 1 0 5.6"/>',
-        send: '<path d="M21 3.5L10.2 14.2"/><path d="M21 3.5l-6.4 17.2-3.6-7.5L3.5 9.6 21 3.5z" fill="currentColor" fill-opacity="0.16"/>',
-        chat: '<path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5c-1.3 0-2.5-.3-3.6-.9L4 20l1.4-4.2A7.5 7.5 0 1 1 20 11.5z" fill="currentColor" fill-opacity="0.14"/>',
-        dhikr: '<path d="M12 3l2.1 4.9L19 10l-4.9 2.1L12 17l-2.1-4.9L5 10l4.9-2.1L12 3z" fill="currentColor" fill-opacity="0.18"/><circle cx="18.2" cy="18.2" r="1.4" fill="currentColor" stroke="none"/>',
-        leaf: '<path d="M5 19.5c8 0 14-5.8 14-13.8V4h-2C9 4 4.2 8.8 4.2 16.8v2.7H5z" fill="currentColor" fill-opacity="0.16"/><path d="M5 19.5l8.8-8.8"/>',
-        trash: '<path d="M4.5 7h15M9 7V4.2h6V7"/><path d="M6.5 7l1 13h9l1-13" fill="currentColor" fill-opacity="0.12"/><path d="M10.2 11v5.5M13.8 11v5.5"/>',
-        play: '<path d="M7.5 5.2L19 12l-11.5 6.8V5.2z" fill="currentColor" fill-opacity="0.88"/>',
-        pause: '<rect x="6.5" y="5" width="3.8" height="14" rx="1.2" fill="currentColor" fill-opacity="0.88"/><rect x="13.7" y="5" width="3.8" height="14" rx="1.2" fill="currentColor" fill-opacity="0.88"/>',
-        refresh: '<path d="M19.8 12a7.8 7.8 0 1 1-2.2-5.4"/><path d="M19.8 4.2v4.8H15"/>',
-        shuffle: '<path d="M16 4.5h3.8v3.8M4.2 19.2L19.8 4.5M19.8 15.8v3.8H16M14.2 14.2l5.6 5.4M4.2 4.8l5 5"/>',
-        rocket: '<path d="M19 5c-4.4.3-8 2.4-10.8 5.9l4.9 4.9C16.6 13 18.7 9.4 19 5z" fill="currentColor" fill-opacity="0.18"/><path d="M14.2 9.8L4.5 19.5M6.2 12.2l-2.8 1 2 2M11.8 17.8l-1 2.8-2-2"/>',
-        ai: '<rect x="4.5" y="7" width="15" height="11" rx="3.5" fill="currentColor" fill-opacity="0.15"/><path d="M12 3.2V7M9.2 12.2h.01M14.8 12.2h.01M9.5 15.2c.8.6 1.6.8 2.5.8s1.7-.2 2.5-.8"/><circle cx="12" cy="3" r="1" fill="currentColor" stroke="none"/>',
-        flag: '<path d="M5.5 21V4.2"/><path d="M5.5 4.5h12.2l-2.2 4.3 2.2 4.3H5.5" fill="currentColor" fill-opacity="0.18"/>',
-        shield: '<path d="M12 3l7 2.8v6.2c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V5.8L12 3z" fill="currentColor" fill-opacity="0.15"/><path d="M9.2 12l2 2 3.8-4"/>',
-        chart: '<path d="M4 20h16"/><rect x="6" y="11.5" width="3" height="8.5" rx="0.8" fill="currentColor" fill-opacity="0.16"/><rect x="10.5" y="7" width="3" height="13" rx="0.8" fill="currentColor" fill-opacity="0.22"/><rect x="15" y="9.5" width="3" height="10.5" rx="0.8" fill="currentColor" fill-opacity="0.16"/>',
-        map: '<path d="M3.5 6.2L9 4.2l6 2 5.5-2v13.6L15 19.8l-6-2-5.5 2V6.2z" fill="currentColor" fill-opacity="0.12"/><path d="M9 4.2v13.6M15 6.2v13.6"/>',
-        edit: '<path d="M16.2 3.8l4 4L8.2 19.8H4.2v-4L16.2 3.8z" fill="currentColor" fill-opacity="0.16"/>',
-        link: '<path d="M10 13.2a4.8 4.8 0 0 0 6.8 0l2.1-2.1a4.8 4.8 0 0 0-6.8-6.8L10.8 5.6"/><path d="M14 10.8a4.8 4.8 0 0 0-6.8 0l-2.1 2.1a4.8 4.8 0 0 0 6.8 6.8l1.3-1.3"/>',
-        steth: '<path d="M6 3.5v4.8a4 4 0 0 0 8 0V3.5M10 12.3v3.7a4 4 0 0 0 8 0v-2.2"/><circle cx="18" cy="11.8" r="2" fill="currentColor" fill-opacity="0.18"/>',
-        order: '<path d="M9.5 6.5h10.5M9.5 12h10.5M9.5 17.5h10.5"/><circle cx="5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="5" cy="17.5" r="1.2" fill="currentColor" stroke="none"/>',
-        eye: '<path d="M2.2 12s3.8-6.2 9.8-6.2 9.8 6.2 9.8 6.2-3.8 6.2-9.8 6.2-9.8-6.2-9.8-6.2z" fill="currentColor" fill-opacity="0.12"/><circle cx="12" cy="12" r="2.8" fill="currentColor" fill-opacity="0.22"/>',
-        zen: '<circle cx="12" cy="12" r="8.2" fill="currentColor" fill-opacity="0.10"/><circle cx="12" cy="12" r="3.4" fill="currentColor" fill-opacity="0.24"/>',
-        lock: '<rect x="5" y="10.8" width="14" height="9.4" rx="2.2" fill="currentColor" fill-opacity="0.16"/><path d="M8.2 10.8V7.4a3.8 3.8 0 0 1 7.6 0v3.4"/>',
-        key: '<circle cx="8" cy="12" r="3.6" fill="currentColor" fill-opacity="0.16"/><path d="M11.6 12h9M17.5 12v3M20 12v2.2"/>',
-        bulb: '<path d="M12 3a6 6 0 0 0-3.5 10.8c.7.6 1 1.3 1 2.1h5c0-.8.3-1.5 1-2.1A6 6 0 0 0 12 3z" fill="currentColor" fill-opacity="0.16"/><path d="M9.5 18.5h5M10.5 21h3"/>',
-        warn: '<path d="M12 3.2L2.6 19.5h18.8L12 3.2z" fill="currentColor" fill-opacity="0.16"/><path d="M12 10v4.4M12 17.3h.01"/>',
-        camera: '<path d="M4 8.2h3l1.8-2.4h6.4l1.8 2.4h3a1.5 1.5 0 0 1 1.5 1.5v8.8a1.5 1.5 0 0 1-1.5 1.5H4a1.5 1.5 0 0 1-1.5-1.5V9.7A1.5 1.5 0 0 1 4 8.2z" fill="currentColor" fill-opacity="0.14"/><circle cx="12" cy="13.8" r="3.2"/>',
-        spark: '<path d="M12 2.5l1.9 5.5 5.5 1.9-5.5 1.9L12 17.3l-1.9-5.5-5.5-1.9 5.5-1.9L12 2.5z" fill="currentColor" fill-opacity="0.22"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z" fill="currentColor" stroke="none"/>',
-        arrowLeft: '<path d="M19 12H5.5M11 6.5L5.5 12 11 17.5"/>',
-        arrowRight: '<path d="M5 12h13.5M13 6.5L18.5 12 13 17.5"/>',
-        arrowDown: '<path d="M12 5v13.5M6.5 13L12 18.5 17.5 13"/>',
-        plus: '<path d="M12 5v14M5 12h14"/>',
-        minus: '<path d="M5 12h14"/>',
-        coffee: '<path d="M4.5 9h11.5v5.5a4.5 4.5 0 0 1-4.5 4.5H9a4.5 4.5 0 0 1-4.5-4.5V9z" fill="currentColor" fill-opacity="0.16"/><path d="M16 10.5h2a2 2 0 0 1 0 4h-2M8 5.2c0 1 1 1.2 1 2M12 5.2c0 1 1 1.2 1 2"/>',
-        medical: '<rect x="9.5" y="4" width="5" height="16" rx="1.2" fill="currentColor" fill-opacity="0.18"/><rect x="4" y="9.5" width="16" height="5" rx="1.2" fill="currentColor" fill-opacity="0.18"/>',
-        palette: '<circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity="0.12"/><circle cx="8.8" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="12.5" cy="8.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.6" cy="11.2" r="1.1" fill="currentColor" stroke="none"/>',
-        diamond: '<path d="M6.2 4.5h11.6L21.5 9.8 12 20 2.5 9.8 6.2 4.5z" fill="currentColor" fill-opacity="0.18"/><path d="M2.5 9.8h19"/>',
-        dotGreen: '<circle cx="12" cy="12" r="6.5" fill="#10b981" fill-opacity="0.28" stroke="#34d399"/><circle cx="12" cy="12" r="2.8" fill="#34d399" stroke="none"/>',
-        dotAmber: '<circle cx="12" cy="12" r="6.5" fill="#f59e0b" fill-opacity="0.28" stroke="#fbbf24"/><circle cx="12" cy="12" r="2.8" fill="#fbbf24" stroke="none"/>',
-        dotRed: '<circle cx="12" cy="12" r="6.5" fill="#ef4444" fill-opacity="0.28" stroke="#f87171"/><circle cx="12" cy="12" r="2.8" fill="#f87171" stroke="none"/>'
-    };
-
-    const MAP = {
-        '🏛️': 'portal', '🏛': 'portal',
-        '🏠': 'home',
-        '⚙️': 'gear', '⚙': 'gear',
-        '👤': 'user',
-        '🃏': 'cards',
-        '🧩': 'puzzle',
-        '🎯': 'target',
-        '⏱️': 'stopwatch', '⏱': 'stopwatch', '🍅': 'stopwatch',
-        '⏰': 'alarm',
-        '⏳': 'hourglass',
-        '⚡': 'bolt',
-        '⚔️': 'swords', '⚔': 'swords',
-        '🖼️': 'atlas', '🖼': 'atlas',
-        '🔥': 'flame',
-        '🏆': 'trophy',
-        '👑': 'crown',
-        '🥇': 'medal', '🥈': 'medal', '🥉': 'medal',
-        '⭐': 'starFill', '🌟': 'starFill', '☆': 'star',
-        '📌': 'pin',
-        '🧪': 'flask',
-        '🔬': 'micro',
-        '📖': 'bookOpen', '📚': 'books', '📅': 'calendar',
-        '✅': 'check', '✔️': 'check', '✔': 'check', '☑️': 'check', '☑': 'check',
-        '☐': 'uncheck',
-        '❌': 'crossCircle',
-        '🖨️': 'print', '🖨': 'print',
-        '📄': 'doc', '📋': 'clipboard',
-        '📂': 'folder',
-        '🔍': 'search',
-        '🌙': 'moon',
-        '☀️': 'sun', '☀': 'sun', '🔆': 'sun',
-        '🖤': 'amoled',
-        '🌌': 'orbit',
-        '🔊': 'soundOn',
-        '🔇': 'soundOff',
-        '🎵': 'music',
-        '🔔': 'bell',
-        '🔕': 'bellOff',
-        '📢': 'megaphone',
-        '✈️': 'send', '✈': 'send', '📤': 'send',
-        '💬': 'chat',
-        '📿': 'dhikr', '🤲': 'dhikr', '🕋': 'dhikr',
-        '🌿': 'leaf', '🌱': 'leaf', '🤍': 'spark',
-        '🗑️': 'trash', '🗑': 'trash',
-        '▶️': 'play', '▶': 'play',
-        '⏸️': 'pause', '⏸': 'pause',
-        '🔄': 'refresh', '🔁': 'refresh',
-        '🔀': 'shuffle',
-        '🚀': 'rocket',
-        '🤖': 'ai',
-        '🚩': 'flag',
-        '🛡️': 'shield', '🛡': 'shield',
-        '📊': 'chart',
-        '🗺️': 'map', '🗺': 'map',
-        '📝': 'edit', '✍️': 'edit', '✍': 'edit', '✏️': 'edit', '✏': 'edit',
-        '🔗': 'link',
-        '🩺': 'steth',
-        '🔢': 'order',
-        '👁️': 'eye', '👁': 'eye',
-        '🧘': 'zen',
-        '🔒': 'lock',
-        '🔑': 'key',
-        '💡': 'bulb',
-        '⚠️': 'warn', '⚠': 'warn',
-        '📸': 'camera',
-        '✨': 'spark', '🎉': 'spark', '💪': 'bolt', '🤝': 'spark',
-        '🎨': 'palette',
-        '💎': 'diamond',
-        '☕': 'coffee',
-        '⚕️': 'medical', '⚕': 'medical',
-        '➕': 'plus', '➖': 'minus',
-        '👇': 'arrowDown',
-        '🟢': 'dotGreen', '🟡': 'dotAmber', '🔴': 'dotRed',
-        '⬅️': 'arrowLeft', '⬅': 'arrowLeft',
-        '➡️': 'arrowRight', '➡': 'arrowRight'
-    };
-
-    const keys = Object.keys(MAP).sort((a, b) => b.length - a.length);
-    const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const EMOJI_RE = new RegExp(keys.map(escRe).join('|'), 'g');
-    const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'SELECT', 'OPTION', 'SVG', 'PATH', 'CODE', 'PRE']);
-    const SKIP_SELECTORS = '#q-text, #q-answer, #mcq-container, #mq-q-text, #mq-ans-content, #mq-why-content, [data-med26-no-ico]';
-
-    function makeIcoNode(name) {
-        const sp = document.createElement('span');
-        sp.className = 'med26-ico';
-        sp.setAttribute('aria-hidden', 'true');
-        sp.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${PATHS[name] || PATHS.spark}</svg>`;
-        return sp;
-    }
-
-    function upgradeNodeTree(root) {
-        if (!root) return;
-        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-        const toReplace = [];
-        let n;
-        while ((n = walker.nextNode())) {
-            const p = n.parentElement;
-            if (!p || SKIP_TAGS.has(p.tagName)) continue;
-            if (p.closest(SKIP_SELECTORS) || p.closest('.med26-ico')) continue;
-            const v = n.nodeValue;
-            if (!v) continue;
-            EMOJI_RE.lastIndex = 0;
-            if (EMOJI_RE.test(v)) toReplace.push(n);
-        }
-        toReplace.forEach(textNode => {
-            const val = textNode.nodeValue;
-            if (!val || !textNode.parentNode) return;
-            EMOJI_RE.lastIndex = 0;
-            const frag = document.createDocumentFragment();
-            let last = 0, m;
-            while ((m = EMOJI_RE.exec(val)) !== null) {
-                if (m.index > last) frag.appendChild(document.createTextNode(val.slice(last, m.index)));
-                frag.appendChild(makeIcoNode(MAP[m[0]]));
-                last = m.index + m[0].length;
-            }
-            if (last < val.length) frag.appendChild(document.createTextNode(val.slice(last)));
-            textNode.parentNode.replaceChild(frag, textNode);
-        });
-    }
-
-    let _isUpgradingIco = false;
-    const safeUpgradeTree = (root) => {
-        if (!root || _isUpgradingIco) return;
-        _isUpgradingIco = true;
-        try { upgradeNodeTree(root); } finally { _isUpgradingIco = false; }
-    };
-    window.upgradeMed26Icons = safeUpgradeTree;
-
-    let pendingTimer = null;
-    const pendingRoots = new Set();
-    const IGNORE_MUT_IDS = /^(cd-|pomo-|timer-|mq-counter|station-timer)/;
-    const scheduleUpgrade = (targetNode) => {
-        if (!targetNode || _isUpgradingIco) return;
-        const el = targetNode.nodeType === 1 ? targetNode : targetNode.parentElement;
-        if (!el || SKIP_TAGS.has(el.tagName)) return;
-        if (el.id && IGNORE_MUT_IDS.test(el.id)) return;
-        if (el.closest && (el.closest(SKIP_SELECTORS) || el.closest('.med26-ico'))) return;
-        const txt = el.textContent || '';
-        EMOJI_RE.lastIndex = 0;
-        if (!EMOJI_RE.test(txt)) return;
-        pendingRoots.add(el);
-        if (pendingTimer) return;
-        pendingTimer = setTimeout(() => {
-            pendingTimer = null;
-            const batch = Array.from(pendingRoots);
-            pendingRoots.clear();
-            for (const node of batch) {
-                if (node && node.isConnected) safeUpgradeTree(node);
-            }
-        }, 90);
-    };
-
-    const boot = () => {
-        safeUpgradeTree(document.body);
-        if (typeof MutationObserver !== 'undefined' && document.body) {
-            new MutationObserver(muts => {
-                if (_isUpgradingIco) return;
-                for (const m of muts) {
-                    if (m.type === 'childList' && m.addedNodes.length) {
-                        for (const nd of m.addedNodes) {
-                            if (nd.nodeType === 1 && nd.classList && nd.classList.contains('med26-ico')) continue;
-                            scheduleUpgrade(nd.nodeType === 1 ? nd : m.target);
-                        }
-                    } else if (m.type === 'characterData' && m.target && m.target.nodeValue) {
-                        EMOJI_RE.lastIndex = 0;
-                        if (EMOJI_RE.test(m.target.nodeValue)) scheduleUpgrade(m.target);
-                    }
-                }
-            }).observe(document.body, { childList: true, subtree: true, characterData: true });
-        }
-    };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-    else boot();
-})();
 
 // ================= دعم زر الرجوع في المتصفح للتبديل الداخلي بين الأقسام =================
 window.addEventListener('popstate', (e) => {

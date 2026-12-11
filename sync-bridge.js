@@ -1491,6 +1491,16 @@
     window.openStudentReportModal = function() {
         const q = (typeof currentList !== 'undefined' && currentList[currentIndex]) ? currentList[currentIndex] : null;
         if (!q) return;
+        if (typeof window.openMed26SmartReportModal === 'function') {
+            window.openMed26SmartReportModal({
+                track: q.track || CURRENT_TRACK,
+                subject: q.subject || '',
+                lab: q.lab || '',
+                qId: q.id,
+                qSnippet: q.q || ''
+            });
+            return;
+        }
         document.getElementById('rep-modal-q-info').innerText = `السؤال #${q.id} • ${q.subject} (${q.lab})`;
         document.getElementById('rep-error-note').value = '';
         document.getElementById('student-report-modal').classList.add('open');

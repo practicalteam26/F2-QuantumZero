@@ -4691,38 +4691,68 @@ body[data-track="ai"].light-mode .med26-sb-val-badge { color: #be185d !important
         background: rgba(24, 8, 13, 0.98) !important;
     }
 
-    /* إلغاء filter: blur الضخم والأنيميشن المستمرة في الخلفية لراحة المعالج وسلاسة 60fps */
+    /* أنيميشن خفيف جداً ومتناغم (GPU Transform/Opacity فقط — بدون blur للحفاظ على 60fps على الجوال والآيباد) */
     .med26-portal-orb,
     .fog-layer {
         filter: none !important;
-        animation: none !important;
-        opacity: 0.40 !important;
-        will-change: auto !important;
+        opacity: 0.42 !important;
+        animation: med26MobOrbBreath 18s ease-in-out infinite alternate !important;
+        will-change: transform, opacity;
     }
-    .med26-silk-svg-a,
+    .med26-silk-svg-a {
+        animation: med26MobSilkDrift 20s ease-in-out infinite alternate !important;
+        will-change: transform;
+    }
     .med26-silk-svg-b,
-    .med26-beam-line,
-    .med26-gold-mote,
     .med26-site-watermark,
-    .med26-hero-wave-layer,
     .med26-obsidian-card::after {
         animation: none !important;
         will-change: auto !important;
     }
-    .med26-beam-line,
-    .med26-gold-mote {
+    .med26-beam-2,
+    .med26-beam-3,
+    .med26-mote-2,
+    .med26-mote-4 {
         display: none !important;
     }
+    .med26-beam-1 {
+        opacity: 0.36 !important;
+        animation: med26BeamDrop 12s linear infinite !important;
+    }
+    .med26-mote-1,
+    .med26-mote-3 {
+        opacity: 0.42 !important;
+        animation: med26MobMoteFloat 14s ease-in-out infinite alternate !important;
+    }
     .med26-hero-wave-layer {
-        opacity: 0.45 !important;
+        opacity: 0.54 !important;
+        animation: med26MobWaveBreath 16s ease-in-out infinite alternate !important;
     }
     .med26-reveal {
-        opacity: 1 !important;
-        transform: none !important;
-        transition: none !important;
-        will-change: auto !important;
+        opacity: 0;
+        transform: translate3d(0, 12px, 0);
+        transition:
+            opacity 0.46s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+            transform 0.48s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+        will-change: transform, opacity;
+    }
+    .med26-reveal.is-visible {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        will-change: auto;
     }
     .comp-editorial-row {
+        animation: none !important;
+        will-change: auto !important;
+        transition: opacity 0.22s ease, background 0.24s ease, border-color 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+    body.no-bg-motion .med26-portal-orb,
+    body.no-bg-motion .fog-layer,
+    body.no-bg-motion .med26-silk-svg-a,
+    body.no-bg-motion .med26-beam-1,
+    body.no-bg-motion .med26-mote-1,
+    body.no-bg-motion .med26-mote-3,
+    body.no-bg-motion .med26-hero-wave-layer {
         animation: none !important;
         will-change: auto !important;
     }
@@ -4881,7 +4911,7 @@ body[data-track="ai"].light-mode .med26-sb-val-badge { color: #be185d !important
     }
     .comp-editorial-row:hover,
     .comp-editorial-row.is-active {
-        transform: none !important;
+        transform: translate3d(-2px, 0, 0) !important;
     }
     .comp-row-title {
         font-size: clamp(1.04rem, 3.8vw, 1.38rem) !important;
@@ -4913,4 +4943,28 @@ body[data-track="ai"].light-mode .med26-sb-val-badge { color: #be185d !important
         font-size: 10.5px !important;
         white-space: nowrap !important;
     }
+}
+
+/* حركة ناعمة وخفيفة جداً مخصّصة للجوال والآيباد (Pure GPU Compositor) */
+@keyframes med26MobOrbBreath {
+    0%   { transform: translate3d(0, 0, 0) scale(0.97); opacity: 0.34; }
+    100% { transform: translate3d(-10px, 10px, 0) scale(1.04); opacity: 0.48; }
+}
+@keyframes med26MobSilkDrift {
+    0%   { transform: translate3d(-1.5%, -1%, 0) scale(1.00); }
+    100% { transform: translate3d(1.5%, 1.5%, 0) scale(1.025); }
+}
+@keyframes med26MobMoteFloat {
+    0%   { transform: translate3d(0, 0, 0) scale(0.92); opacity: 0.24; }
+    100% { transform: translate3d(6px, -12px, 0) scale(1.08); opacity: 0.56; }
+}
+@keyframes med26MobWaveBreath {
+    0%   { transform: translate3d(0, 0, 0); opacity: 0.44; }
+    100% { transform: translate3d(0, -4px, 0); opacity: 0.62; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .med26-portal-orb, .fog-layer, .med26-silk-svg-a, .med26-beam-1, .med26-mote-1, .med26-mote-3, .med26-hero-wave-layer {
+        animation: none !important;
+    }
+    .med26-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
 }

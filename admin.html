@@ -6,7 +6,7 @@
     <title>مركز تحكم المنصة الشامل | MED26 Admin Console</title>
     <link rel="icon" type="image/png" href="favicon.png?v=2">
     <link rel="apple-touch-icon" href="favicon.png?v=2">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="tailwind-compiled.css?v=1">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Oswald:wght@700&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -4696,7 +4696,7 @@ const BADGE_PRESET_OPTIONS = [
                 const res = await fetch(`${REPORTS_URL}?t=${Date.now()}`, { cache: 'no-store' });
                 const data = (res.ok ? await res.json() : {}) || {};
                 const all = Object.values(data).filter(Boolean);
-                const list = all.filter(r => r && r.qId !== undefined && (currentAllowedTrack === 'both' || (r.track || 'practical') === currentAllowedTrack)).reverse();
+                const list = all.filter(r => r && r.qId !== undefined && (currentAllowedTrack === 'both' || (r.track || 'practical') === currentAllowedTrack || isFlashcardTrack(r.track))).reverse();
                 const badge = document.getElementById('reports-count-badge');
                 if (badge) { badge.innerText = list.length; badge.classList.toggle('hidden', list.length === 0); }
 
@@ -4713,7 +4713,7 @@ const BADGE_PRESET_OPTIONS = [
                             <p class="text-[11px] text-slate-400 text-left line-clamp-1" dir="ltr">${r.qSnippet || ''}</p>
                         </div>
                         <div class="flex flex-wrap gap-1.5 shrink-0">
-                            <button type="button" onclick="openReportedQuestion(${r.qId}, '${r.id}', '${r.track || 'practical'}')" class="emerald-btn px-4 py-2 rounded-xl text-xs">✏️ فتح وتعديل مباشر</button>
+                            <button type="button" onclick="openReportedQuestion('${String(r.qId).replace(/'/g, "\\'")}', '${r.id}', '${r.track || 'practical'}')" class="emerald-btn px-4 py-2 rounded-xl text-xs">✏️ فتح وتعديل مباشر</button>
                             <button type="button" onclick="resolveErrorReport('${r.id}')" class="cyan-pill px-3 py-2 rounded-xl text-xs text-emerald-300">✅ تم الحل</button>
                         </div>
                     </div>
@@ -4724,13 +4724,21 @@ const BADGE_PRESET_OPTIONS = [
         }
 
         function openReportedQuestion(qId, repId, track) {
-            if (track && currentAllowedTrack === 'both' && track !== activeTrack) {
-                switchActiveTrack(track, true);
-            }
+            const trk = track || 'practical';
             activeReportResolveId = repId;
-            const found = questionsDB.find(q => q.id === qId);
+            if (typeof isFlashcardTrack === 'function' && isFlashcardTrack(trk)) {
+                if (trk !== activeTrack) switchActiveTrack(trk, true);
+                if (typeof openFlashcardEditor === 'function') {
+                    openFlashcardEditor(String(qId));
+                    return;
+                }
+            }
+            if (trk && currentAllowedTrack === 'both' && trk !== activeTrack) {
+                switchActiveTrack(trk, true);
+            }
+            const found = questionsDB.find(q => String(q.id) === String(qId));
             if (!found) { showToast('⚠️ هذا السؤال غير موجود في البنك الحالي.', 'red'); return; }
-            openStudentEditor('live', qId);
+            openStudentEditor('live', found.id);
         }
 
         async function resolveErrorReport(repId, silent = false) {
