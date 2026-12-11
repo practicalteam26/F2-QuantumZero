@@ -707,7 +707,7 @@ window.resetLabChecklistWithConfirm = async function() {
     <div id="disclaimer-modal" ${isSubPage ? 'style="display:none;"' : ''}></div>
 
     <!-- شريط علوي رفيع + شريط أدوات مصغّر بصف واحد مطابق 100% للبوابة الرئيسية الفخمة -->
-    <header id="main-header" class="sticky top-0 z-40 med26-luxury-header">
+    <header id="main-header" class="relative z-40 med26-luxury-header">
         <div class="med26-site-topstrip">MED26 JAZAN UNIVERSITY • FOUNDATION 2 INTERACTIVE PORTAL • دفعة 26 • طب جازان</div>
         <div id="main-header-inner" class="med26-slim-nav">
             <!-- اليمين: الشعار والعنوان المضغوط -->
@@ -1446,6 +1446,10 @@ window.resetLabChecklistWithConfirm = async function() {
         </div>
     </footer>`;
 
+    const _bgStageEl = document.getElementById('bg-Stage');
+    if (_bgStageEl && _bgStageEl.parentElement !== document.body) {
+        document.body.insertBefore(_bgStageEl, document.body.firstChild);
+    }
     updateThemeLabelsUI(localStorage.getItem('med26_theme_mode') || 'dark');
     updateBgMotionLabelsUI(getBgMotionEnabled());
 })();
@@ -1714,13 +1718,7 @@ function resetZoomTransform() {
         }, { passive: true });
     }
 
-    let lastY = window.scrollY;
-    window.addEventListener('scroll', () => {
-        const h = document.getElementById('main-header');
-        if (!h || h.classList.contains('hidden')) return;
-        h.classList.toggle('header-hidden', window.scrollY > lastY && window.scrollY > 90);
-        lastY = window.scrollY;
-    }, { passive: true });
+    // الشريط العلوي ثابت في أعلى الصفحة دائماً (بدون إخفاء أو تحريك أثناء التمرير)
 
     document.addEventListener('click', e => {
         const w = document.getElementById('my-tools-dropdown-wrap'), m = document.getElementById('my-tools-menu');
@@ -3206,11 +3204,9 @@ window.addEventListener('DOMContentLoaded', () => {
             const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
             const pct = Math.min(1, Math.max(0, sy / docH));
             if (bar) bar.style.transform = `scaleX(${pct})`;
-            const hdr = document.getElementById('main-header');
-            if (hdr) hdr.classList.toggle('is-scrolled', sy > 14);
-
-            // بارالاكس سلس للخلفية على الكمبيوتر فقط (معطّل على الجوال والآيباد لأداء 60fps)
-            if (!document.body.classList.contains('no-bg-motion') && !document.documentElement.classList.contains('is-ipad-or-touch') && window.innerWidth > 1024) {
+            // بارالاكس سلس للخلفية على الكمبيوتر غير اللمسي فقط (معطّل كلياً على الجوال والآيباد لمنع قفز الخلفية)
+            const _isTouchDev = document.documentElement.classList.contains('is-ipad-or-touch') || (navigator.maxTouchPoints > 0);
+            if (!document.body.classList.contains('no-bg-motion') && !_isTouchDev && window.innerWidth > 1024) {
                 const wm = document.querySelector('#bg-Stage .med26-site-watermark');
                 if (wm) wm.style.transform = `translate(-50%, calc(-50% + ${(sy * 0.08).toFixed(1)}px))`;
                 const silkA = document.querySelector('#bg-Stage .med26-silk-bg');

@@ -1725,8 +1725,8 @@
                 const bar = document.getElementById('med26-scroll-progress');
                 const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
                 if (bar) bar.style.transform = `scaleX(${Math.min(1, Math.max(0, sy / docH))})`;
-                document.getElementById('main-header')?.classList.toggle('is-scrolled', sy > 14);
-                if (!document.body.classList.contains('no-bg-motion') && !document.documentElement.classList.contains('is-ipad-or-touch') && window.innerWidth > 1024) {
+                const _isTouchDev = document.documentElement.classList.contains('is-ipad-or-touch') || (navigator.maxTouchPoints > 0);
+                if (!document.body.classList.contains('no-bg-motion') && !_isTouchDev && window.innerWidth > 1024) {
                     const wm = document.querySelector('#bg-Stage .med26-site-watermark');
                     if (wm) wm.style.transform = `translate(-50%, calc(-50% + ${(sy * 0.08).toFixed(1)}px))`;
                     const silk = document.querySelector('#bg-Stage .med26-silk-bg');

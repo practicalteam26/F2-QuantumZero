@@ -1828,9 +1828,18 @@ body.no-bg-motion #med26-site-cursor-glow { display: none !important; }
 /* المسرح المعماري الداكن خلف الصفحة (مطابق للبوابة الرئيسية 100% بدون صورة) */
 #bg-Stage.med26-site-stage {
     position: fixed !important;
-    inset: 0 !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: auto !important;
     width: 100% !important;
-    height: 100% !important;
+    height: 100vh !important;
+    height: 100lvh !important;
+    transform: translate3d(0, 0, 0) !important;
+    -webkit-transform: translate3d(0, 0, 0) !important;
+    backface-visibility: hidden !important;
+    -webkit-backface-visibility: hidden !important;
+    contain: layout style paint !important;
     z-index: 0 !important;
     pointer-events: none !important;
     overflow: hidden !important;
@@ -4959,4 +4968,78 @@ body.med26-zen-mode #ai-floating-btn {
         animation: none !important;
     }
     .med26-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+}
+
+/* ============================================================================================
+   3. تثبيت الشريط العلوي أعلى الصفحة فقط (لا يتحرك مع النزول) + منع قفز الخلفية المتحركة في الآيباد
+   ============================================================================================ */
+#main-header,
+#main-header.med26-luxury-header {
+    position: relative !important;
+    top: auto !important;
+    transform: none !important;
+}
+#main-header.header-hidden {
+    transform: none !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
+
+/* منع قفز الخلفية على الآيباد والجوال (بما في ذلك iPad Pro بالوضع العرضي > 1024px) */
+html.is-ipad-or-touch,
+html.is-ipad-or-touch body {
+    background-attachment: scroll !important;
+}
+html.is-ipad-or-touch body[data-track="practical"]:not(.light-mode):not(.amoled-mode),
+html.is-ipad-or-touch body[data-track="theory"]:not(.light-mode):not(.amoled-mode),
+html.is-ipad-or-touch body[data-track="anki"]:not(.light-mode):not(.amoled-mode),
+html.is-ipad-or-touch body[data-track="islamic2"]:not(.light-mode):not(.amoled-mode),
+html.is-ipad-or-touch body[data-track="ai"]:not(.light-mode):not(.amoled-mode),
+html.is-ipad-or-touch body:not(.light-mode):not(.amoled-mode) {
+    background-attachment: scroll !important;
+    background-image: none !important;
+}
+
+/* نقل تدرج الخلفية الأساسي داخل #bg-Stage المثبّت بارتفاع ثابت (100lvh) لمنع أي تغير مفاجئ أثناء التمرير على الآيباد */
+html.is-ipad-or-touch body:not(.light-mode):not(.amoled-mode):not([data-track="theory"]):not([data-track="anki"]):not([data-track="islamic2"]):not([data-track="ai"]) #bg-Stage.med26-site-stage {
+    background-color: #090807;
+    background-image:
+        radial-gradient(ellipse at 50% -6%, rgba(212, 165, 84, 0.22) 0%, transparent 52%),
+        radial-gradient(ellipse at 18% 82%, rgba(184, 134, 52, 0.14) 0%, transparent 56%),
+        radial-gradient(ellipse at 50% 0%, #241b10 0%, #0b0a08 55%, #060504 100%);
+}
+html.is-ipad-or-touch body[data-track="theory"]:not(.light-mode):not(.amoled-mode) #bg-Stage.med26-site-stage {
+    background-color: #0c0407;
+    background-image:
+        radial-gradient(ellipse at 50% -6%, rgba(225, 29, 72, 0.24) 0%, transparent 54%),
+        radial-gradient(ellipse at 18% 84%, rgba(159, 18, 57, 0.18) 0%, transparent 58%),
+        radial-gradient(ellipse at 50% 0%, #260710 0%, #100408 55%, #070204 100%);
+}
+html.is-ipad-or-touch body[data-track="anki"]:not(.light-mode):not(.amoled-mode) #bg-Stage.med26-site-stage {
+    background-color: #040912;
+    background-image:
+        radial-gradient(ellipse at 50% -6%, rgba(14, 165, 233, 0.28) 0%, transparent 54%),
+        radial-gradient(ellipse at 18% 84%, rgba(2, 132, 199, 0.22) 0%, transparent 58%),
+        radial-gradient(ellipse at 50% 0%, #0b223d 0%, #06101f 55%, #03070e 100%);
+}
+html.is-ipad-or-touch body[data-track="islamic2"]:not(.light-mode):not(.amoled-mode) #bg-Stage.med26-site-stage {
+    background-color: #050c09;
+    background-image:
+        radial-gradient(ellipse at 50% -6%, rgba(16, 185, 129, 0.22) 0%, transparent 54%),
+        radial-gradient(ellipse at 18% 84%, rgba(5, 150, 105, 0.18) 0%, transparent 58%),
+        radial-gradient(ellipse at 50% 0%, #0b261c 0%, #06140e 55%, #030906 100%);
+}
+html.is-ipad-or-touch body[data-track="ai"]:not(.light-mode):not(.amoled-mode) #bg-Stage.med26-site-stage {
+    background-color: #0d060a;
+    background-image:
+        radial-gradient(ellipse at 50% -6%, rgba(236, 72, 153, 0.22) 0%, transparent 54%),
+        radial-gradient(ellipse at 18% 84%, rgba(219, 39, 119, 0.18) 0%, transparent 58%),
+        radial-gradient(ellipse at 50% 0%, #2b0c1c 0%, #150710 55%, #090407 100%);
+}
+html.is-ipad-or-touch #bg-Stage.med26-site-stage .med26-portal-orb,
+html.is-ipad-or-touch .fog-layer {
+    filter: none !important;
+}
+html.is-ipad-or-touch #bg-Stage.med26-site-stage .med26-silk-bg {
+    transform: none !important;
 }
