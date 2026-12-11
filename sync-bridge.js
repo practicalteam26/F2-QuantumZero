@@ -932,7 +932,7 @@
                 pointer-events: none;
                 z-index: 2;
             }
-            .gold-btn, .med26-pledge-btn, .med26-preview-cta {
+            .gold-btn:not(#ai-floating-btn), .med26-pledge-btn, .med26-preview-cta {
                 position: relative;
                 overflow: hidden;
             }
@@ -1207,7 +1207,7 @@
             .stealth-admin-link { position: absolute; bottom: 10px; right: 14px; font-size: 10px; font-weight: 800; color: #94a3b8; opacity: 0.28; text-decoration: none; padding: 2px 6px; border-radius: 6px; z-index: 50; }
             .stealth-admin-link:hover { opacity: 0.95; color: #0f172a; }
             footer .stealth-admin-link:hover { color: var(--gold-bright); }
-            #ai-floating-btn { display: inline-flex !important; visibility: visible !important; opacity: 1 !important; }
+            body:not(.med26-zen-mode) #ai-floating-btn { position: fixed !important; left: 16px !important; right: auto !important; top: auto !important; display: inline-flex !important; visibility: visible !important; opacity: 1 !important; }
             #admin-urgent-banner { background: linear-gradient(90deg, rgba(245, 158, 11, 0.2), rgba(16, 185, 129, 0.2)); border-bottom: 1.5px solid rgba(207, 169, 107, 0.5); }
             #student-report-modal { position: fixed; inset: 0; z-index: 100000; background: rgba(10, 9, 8, 0.85); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px; }
             #student-report-modal.open { display: flex !important; }

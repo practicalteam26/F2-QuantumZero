@@ -753,41 +753,9 @@
                 background: linear-gradient(155deg, rgba(22, 18, 15, 0.94) 0%, rgba(11, 9, 8, 0.97) 100%) !important;
                 box-shadow: 0 16px 36px -18px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 245, 220, 0.14) !important;
             }
+            /* حركة الخلفية بنفس سرعة الكمبيوتر تماماً مع إلغاء blur الثقيل للسلاسة */
             .med26-portal-orb {
                 filter: none !important;
-                opacity: 0.40 !important;
-                animation: med26MobOrbBreath 18s ease-in-out infinite alternate !important;
-                will-change: transform, opacity;
-            }
-            .med26-beam-2,
-            .med26-mote-2,
-            .med26-mote-4 {
-                display: none !important;
-            }
-            .med26-beam-1 {
-                opacity: 0.38 !important;
-                animation: med26BeamDrop 12s linear infinite !important;
-            }
-            .med26-mote-1,
-            .med26-mote-3 {
-                opacity: 0.45 !important;
-                animation: med26MobMoteFloat 14s ease-in-out infinite alternate !important;
-            }
-            .med26-silk-svg-a {
-                animation: med26MobSilkDrift 20s ease-in-out infinite alternate !important;
-                will-change: transform;
-            }
-            .med26-silk-svg-b,
-            .med26-portal-watermark {
-                animation: none !important;
-                will-change: auto !important;
-            }
-            .med26-royal-poem-plaque::after {
-                animation: med26PlaqueSheen 14s ease-in-out infinite !important;
-                opacity: 0.55;
-            }
-            .med26-reel-slide.is-moving {
-                animation: med26MobKb 14s linear forwards !important;
             }
             .med26-reveal {
                 opacity: 0;
@@ -839,24 +807,8 @@
         .med26-pledge-btn .med26-ico, .med26-preview-cta .med26-ico, .med26-editorial-row.is-active .med26-editorial-arrow .med26-ico { color: currentColor !important; }
 
 
-        @keyframes med26MobOrbBreath {
-            0%   { transform: translate3d(0, 0, 0) scale(0.97); opacity: 0.34; }
-            100% { transform: translate3d(-10px, 10px, 0) scale(1.04); opacity: 0.48; }
-        }
-        @keyframes med26MobSilkDrift {
-            0%   { transform: translate3d(-1.5%, -1%, 0) scale(1.00); }
-            100% { transform: translate3d(1.5%, 1.5%, 0) scale(1.025); }
-        }
-        @keyframes med26MobMoteFloat {
-            0%   { transform: translate3d(0, 0, 0) scale(0.92); opacity: 0.24; }
-            100% { transform: translate3d(6px, -12px, 0) scale(1.08); opacity: 0.56; }
-        }
-        @keyframes med26MobKb {
-            0%   { transform: scale(1.00) translate3d(0, 0, 0); }
-            100% { transform: scale(1.045) translate3d(-0.6%, -0.4%, 0); }
-        }
         @media (prefers-reduced-motion: reduce) {
-            .med26-portal-orb, .med26-silk-svg-a, .med26-beam-1, .med26-mote-1, .med26-mote-3, .med26-reel-slide.is-moving, .med26-royal-poem-plaque::after {
+            .med26-portal-orb, .med26-silk-svg-a, .med26-silk-svg-b, .med26-beam-line, .med26-gold-mote, .med26-portal-watermark, .med26-reel-slide.is-moving, .med26-royal-poem-plaque::after {
                 animation: none !important;
             }
             .med26-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
