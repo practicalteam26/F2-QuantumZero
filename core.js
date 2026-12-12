@@ -728,7 +728,7 @@ window.resetLabChecklistWithConfirm = async function() {
                     <button onclick="switchView('atlas')" id="nav-atlas" class="med26-nav-link ${defView === 'atlas' ? 'active' : ''}">الأطلس البصري</button>
                     <button onclick="openLabChecklistModal()" id="nav-checklist-btn" type="button" class="med26-nav-link inline-flex items-center gap-1"><span>Checklist</span><span id="nav-cl-badge" class="med26-nav-count">0/12</span></button>
                     <button onclick="startTraining({source:'mistakes'})" id="nav-mistakes-btn" type="button" class="med26-nav-link inline-flex items-center gap-1"><span>أخطائي</span><span id="nav-mistakes-badge" class="med26-nav-count">0</span></button>
-                    <button onclick="switchView('scoreboard')" id="nav-scoreboard" class="med26-nav-link ${defView === 'scoreboard' ? 'active' : ''}">Score Board</button>
+                    <button onclick="switchView('scoreboard')" id="nav-scoreboard" class="med26-nav-link inline-flex items-center gap-1 ${defView === 'scoreboard' ? 'active' : ''}"><span>🏆 المتصدرين</span></button>
                 </div>
             </nav>
 
@@ -750,7 +750,7 @@ window.resetLabChecklistWithConfirm = async function() {
                         <button onclick="printCustomPDF('both');document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/5 flex items-center justify-between"><span>🖨️ طباعة PDF</span><span>📄</span></button>
                         <button onclick="toggleTheme();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/5 flex items-center justify-between"><span id="desktop-theme-label">🖤 تبديل المظهر</span><span>🎨</span></button>
                         <button onclick="toggleBgMotion();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/5 flex items-center justify-between"><span id="desktop-bg-motion-label">⏸️ إيقاف حركة الخلفية</span><span>🌌</span></button>
-                        <button onclick="toggleSoundMute();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/5 flex items-center justify-between"><span id="desktop-sound-label">🔊 الأصوات الهادئة: مفعّلة</span><span>🎵</span></button>
+                        <button onclick="toggleSoundMute();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/5 flex items-center justify-between"><span id="desktop-sound-label">🔊 الأصوات: مفعّلة</span><span>🎵</span></button>
                         <button onclick="toggleMistakeToastsPref();document.getElementById('my-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/5 flex items-center justify-between"><span id="toggle-mistake-toasts-label">🔕 إيقاف إشعارات الأخطاء</span><span>🔔</span></button>
                         <a href="https://t.me/Med26JU_bot" target="_blank" class="w-full text-right px-3 py-2 rounded-xl text-xs font-extrabold hover:bg-white/5 flex items-center justify-between text-[var(--gold-bright)] border-t border-[var(--border-color)]/60 pt-2"><span>✈️ بوت الدفعة</span><span dir="ltr">@Med26JU_bot</span></a>
                     </div>
@@ -765,7 +765,7 @@ window.resetLabChecklistWithConfirm = async function() {
                         <button onclick="printCustomPDF('both');document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/5 flex items-center justify-between"><span>🖨️ طباعة PDF</span><span>📄</span></button>
                         <button onclick="toggleTheme();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/5 flex items-center justify-between"><span id="mob-theme-label">🖤 تبديل المظهر</span><span>🎨</span></button>
                         <button onclick="toggleBgMotion();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/5 flex items-center justify-between"><span id="mob-bg-motion-label">⏸️ إيقاف حركة الخلفية</span><span>🌌</span></button>
-                        <button onclick="toggleSoundMute();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/5 flex items-center justify-between"><span id="mob-sound-label">🔊 الأصوات الهادئة: مفعّلة</span><span>🎵</span></button>
+                        <button onclick="toggleSoundMute();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/5 flex items-center justify-between"><span id="mob-sound-label">🔊 الأصوات: مفعّلة</span><span>🎵</span></button>
                         <button onclick="toggleMistakeToastsPref();document.getElementById('mob-tools-menu').classList.add('hidden')" class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/5 flex items-center justify-between"><span id="mob-toggle-mistake-toasts-label">🔕 إيقاف إشعارات الأخطاء</span><span>🔔</span></button>
                         <a href="https://t.me/Med26JU_bot" target="_blank" class="w-full text-right px-3 py-2 rounded-xl text-xs font-extrabold hover:bg-white/5 flex items-center justify-between text-[var(--gold-bright)] border-t border-[var(--border-color)]/60 pt-2"><span>✈️ بوت الدفعة</span><span dir="ltr">@Med26JU_bot</span></a>
                     </div>
@@ -780,7 +780,7 @@ window.resetLabChecklistWithConfirm = async function() {
                 <button onclick="switchView('atlas')" id="mob-atlas" class="med26-mob-tab ${defView === 'atlas' ? 'active' : ''}">🖼️ الأطلس</button>
                 <button onclick="openLabChecklistModal()" id="mob-top-checklist-btn" type="button" class="med26-mob-tab">✅ <span id="mob-cl-badge">0/12</span></button>
                 <button onclick="startTraining({source:'mistakes'})" id="mob-top-mistakes-btn" type="button" class="med26-mob-tab">🎯 (<span id="mob-top-mistake-count">0</span>)</button>
-                <button onclick="switchView('scoreboard')" id="mob-scoreboard" class="med26-mob-tab ${defView === 'scoreboard' ? 'active' : ''}">🔥 المتصدرين</button>
+                <button onclick="switchView('scoreboard')" id="mob-scoreboard" class="med26-mob-tab ${defView === 'scoreboard' ? 'active' : ''}">🏆 المتصدرين</button>
             </div>
         </div>
     </header>
@@ -1458,7 +1458,7 @@ var _med26AudioCtx = null;
 function isSoundMuted() { return localStorage.getItem('med26_sound_muted') === '1'; }
 function updateSoundMuteLabelsUI() {
     const muted = isSoundMuted();
-    const txt = muted ? '🔇 الأصوات: مكتومة' : '🔊 الأصوات الهادئة: مفعّلة';
+    const txt = muted ? '🔇 الأصوات: مكتومة' : '🔊 الأصوات: مفعّلة';
     ['desktop-sound-label', 'mob-sound-label'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerText = txt;

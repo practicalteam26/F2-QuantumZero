@@ -941,6 +941,7 @@
             </div>
             <div class="flex items-center gap-2">
                 <button type="button" onclick="openMed26BackupModal()" class="med26-portal-nav-btn inline-flex items-center gap-1.5" title="نسخ احتياطي ونقل التقدّم بين الجوال والآيباد والكمبيوتر"><span>💾</span><span>نقل تقدّمي</span></button>
+                <button type="button" id="med26-lang-toggle-btn" onclick="if(typeof toggleMed26Lang==='function')toggleMed26Lang()" class="med26-portal-nav-btn inline-flex items-center gap-1.5" title="Switch the entire site to English"><span>🌐</span><span id="med26-lang-toggle-label">English</span></button>
                 <a href="admin.html" class="med26-portal-nav-btn hidden sm:inline-flex items-center gap-1" style="opacity:0.55;" title="لوحة الإدارة">🔒</a>
             </div>
         </nav>
@@ -1209,10 +1210,10 @@
                 visualBg: 'linear-gradient(145deg, #3b0d26 0%, #160610 100%)',
                 logo: 'logo-ai.png?v=1',
                 emoji: '🤖',
-                badge: 'CSIT-101 AI • 1086 بطاقة (تجميعات + تدريبات)',
+                badge: 'CSIT-101 AI • 1128 بطاقة (تجميعات + تدريبات)',
                 badgeColor: '#fbcfe8',
-                desc: 'بنك مقرر الذكاء الاصطناعي (CSIT-101 AI) الشامل: 1086 سؤالاً تشمل تجميعات الاختبارات الرسمية (فاينال + ميدتيرم + بلاكبورد) و1000 بطاقة تدريبية وبنوك شباتر مقسّمة على 5 فصول (MCQ + T/F + Match + Word Bank) مع 208 سلايد مرجعي وخوارزمية SM-2.',
-                tags: ['🔥 تجميعات (فاينال • ميد • بلاكبورد)', '1086 بطاقة شاملة', '5 فصول + بنوك شباتر', 'MCQ • T/F • Match • Word Bank', '208 سلايد مرجعي'],
+                desc: 'بنك مقرر الذكاء الاصطناعي (CSIT-101 AI) الشامل: 1128 سؤالاً تشمل تجميعات الاختبارات الرسمية (فاينال + ميدتيرم + بلاكبورد) و1000 بطاقة تدريبية وبنوك شباتر مقسّمة على 5 فصول (MCQ + T/F + Match + Word Bank) مع 208 سلايد مرجعي وخوارزمية SM-2.',
+                tags: ['🔥 تجميعات (فاينال • ميد • بلاكبورد)', '1128 بطاقة شاملة', '5 فصول + بنوك شباتر', 'MCQ • T/F • Match • Word Bank', '208 سلايد مرجعي'],
                 ctaLabel: 'دخول بطاقات Artificial Intelligence',
                 ctaBg: 'linear-gradient(135deg, #f472b6 0%, #db2777 100%)',
                 ctaInk: '#ffffff'
@@ -1586,5 +1587,6 @@
 
     </script>
     <script src="med26-tools.js?v=1"></script>
+    <script src="med26-i18n.js?v=3"></script>
 </body>
 </html>
