@@ -1125,12 +1125,64 @@
     function getPageBestStreak() {
         return Math.max(
             parseInt(localStorage.getItem('med26_best_streak') || '0', 10),
+            parseInt(localStorage.getItem('med26_theory_best_streak') || '0', 10),
             parseInt(localStorage.getItem('med26_mq_best_streak') || '0', 10),
             parseInt(localStorage.getItem('med26_isl2_best_streak') || '0', 10),
             parseInt(localStorage.getItem('med26_ai_best_streak') || '0', 10),
             mqCurrentStreak
         );
     }
+    function updateUnifiedLocalScoreboardCache(mySolved, myBestStreak) {
+        const rawUser = (localStorage.getItem('med26_username') || '').trim();
+        if (!rawUser || rawUser === 'طالب MED26') return;
+        const lowName = rawUser.toLowerCase();
+        const fbKey = (localStorage.getItem(PAGE_SB_CFG.fbKeyStore) || '').trim();
+        let list = [];
+        try {
+            const c = JSON.parse(localStorage.getItem(PAGE_SB_CFG.cacheKey) || '[]');
+            if (Array.isArray(c)) list = c;
+        } catch (e) {}
+        const idx = list.findIndex(p => p && ((fbKey && p._key === fbKey) || String(p.name || '').trim().toLowerCase() === lowName));
+        if (idx !== -1) {
+            list[idx].solved = Math.max(Number(list[idx].solved) || 0, mySolved);
+            list[idx].bestStreak = Math.max(Number(list[idx].bestStreak) || 0, myBestStreak);
+            list[idx].name = rawUser;
+            list[idx].updatedAt = Date.now();
+        } else if (mySolved > 0 || myBestStreak > 0) {
+            list.push({ _key: fbKey || lowName, name: rawUser, solved: mySolved, bestStreak: myBestStreak, updatedAt: Date.now() });
+        }
+        pageSbPlayers = list;
+        localStorage.setItem(PAGE_SB_CFG.cacheKey, JSON.stringify(list));
+        localStorage.setItem('med26_sb_dirty', '1');
+    }
+    let _mqSbDebounceTimer = null;
+    function scheduleUnifiedScoreboardSync() {
+        clearTimeout(_mqSbDebounceTimer);
+        _mqSbDebounceTimer = setTimeout(() => { syncAnkiProgressToScoreboard(true); }, 1200);
+    }
+    function flushUnifiedScoreboardOnLeave() {
+        if (mqPendingSbSyncCount <= 0 && localStorage.getItem('med26_sb_dirty') !== '1') return;
+        const rawUser = (localStorage.getItem('med26_username') || '').trim();
+        const fbKey = (localStorage.getItem(PAGE_SB_CFG.fbKeyStore) || '').trim();
+        if (!rawUser || rawUser === 'طالب MED26' || !fbKey) return;
+        const mySolved = getPageSolvedCount(), myBestStreak = getPageBestStreak();
+        if (mySolved <= 0 && myBestStreak <= 0) return;
+        const payload = { name: rawUser, solved: mySolved, bestStreak: myBestStreak, updatedAt: Date.now() };
+        try {
+            fetch(`${FB_URL}/${PAGE_SB_CFG.fbNode}/${encodeURIComponent(fbKey)}.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+                keepalive: true
+            });
+            localStorage.removeItem('med26_sb_dirty');
+            mqPendingSbSyncCount = 0;
+        } catch (e) {}
+    }
+    window.addEventListener('pagehide', flushUnifiedScoreboardOnLeave);
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') flushUnifiedScoreboardOnLeave();
+    });
     async function fetchPageScoreboardPlayers(forceFetch = false) {
         const CACHE_TTL_MS = 300000;
         if (!pageSbPlayers.length) {
@@ -1196,9 +1248,13 @@
             localStorage.setItem(PAGE_SB_CFG.solvedKey, String(mySolved));
             localStorage.setItem(PAGE_SB_CFG.streakKey, String(myBestStreak));
             const payload = { name: rawUser, solved: mySolved, bestStreak: myBestStreak, updatedAt: Date.now() };
-            await fetch(`${FB_URL}/${PAGE_SB_CFG.fbNode}/${encodeURIComponent(fbKey)}.json`, {
+            const putRes = await fetch(`${FB_URL}/${PAGE_SB_CFG.fbNode}/${encodeURIComponent(fbKey)}.json`, {
                 method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
             });
+            if (putRes && putRes.ok) localStorage.removeItem('med26_sb_dirty');
+            if (!pageSbPlayers.length) {
+                try { const cached = JSON.parse(localStorage.getItem(PAGE_SB_CFG.cacheKey) || 'null'); if (Array.isArray(cached) && cached.length) pageSbPlayers = cached; } catch (e) {}
+            }
             const idx = pageSbPlayers.findIndex(p => p && (p._key === fbKey || String(p.name || '').trim().toLowerCase() === lowName));
             if (idx !== -1) pageSbPlayers[idx] = { _key: fbKey, ...payload };
             else pageSbPlayers.push({ _key: fbKey, ...payload });
@@ -1208,30 +1264,56 @@
     }
     function buildAnkiScoreboardHTML() {
         const user = (localStorage.getItem('med26_username') || '').trim() || 'طالب MED26';
+        const uLow = user.toLowerCase();
         const uEl = document.getElementById('anki-sb-current-user'), con = document.getElementById('anki-scoreboard-lists'), stripEl = document.getElementById('anki-sb-my-summary');
         if (uEl) uEl.innerText = user;
         if (!con) return;
         const mySolved = getPageSolvedCount(), myBestS = getPageBestStreak();
-        const allPlayers = (Array.isArray(pageSbPlayers) ? pageSbPlayers : []).filter(p => p && p.name);
-        const rankList = allPlayers.filter(p => p.solved > 0).map(p => ({ name: p.name, val: p.solved, me: p.name.toLowerCase() === user.toLowerCase() }));
-        if (mySolved > 0 && !rankList.some(i => i.me)) rankList.push({ name: user, val: mySolved, me: true });
-        rankList.sort((a, z) => z.val - a.val);
+        const dedupMap = new Map();
+        (Array.isArray(pageSbPlayers) ? pageSbPlayers : []).forEach(p => {
+            if (!p || !p.name) return;
+            const cleanName = String(p.name).trim();
+            if (!cleanName) return;
+            const k = cleanName.toLowerCase();
+            const prev = dedupMap.get(k);
+            const s = Number(p.solved) || 0, b = Number(p.bestStreak) || 0;
+            if (!prev) dedupMap.set(k, { name: cleanName, solved: s, bestStreak: b });
+            else {
+                prev.solved = Math.max(prev.solved, s);
+                prev.bestStreak = Math.max(prev.bestStreak, b);
+            }
+        });
+        const allPlayers = Array.from(dedupMap.values());
+        const buildUnifiedBoard = (field, myVal) => {
+            const out = allPlayers
+                .map(p => {
+                    const isMe = p.name.toLowerCase() === uLow;
+                    const val = isMe ? Math.max(Number(p[field]) || 0, myVal) : (Number(p[field]) || 0);
+                    return { name: p.name, val, me: isMe };
+                })
+                .filter(i => i.val > 0);
+            if (myVal > 0 && !out.some(i => i.me)) out.push({ name: user, val: myVal, me: true });
+            out.sort((a, z) => z.val - a.val);
+            return out;
+        };
+        const rankList = buildUnifiedBoard('solved', mySolved);
         const myRankIdx = rankList.findIndex(i => i.me);
+        const displayMySolved = myRankIdx !== -1 ? Math.max(mySolved, rankList[myRankIdx].val) : mySolved;
+        const streakRankList = buildUnifiedBoard('bestStreak', myBestS);
+        const myStreakItem = streakRankList.find(i => i.me);
+        const displayMyBestS = myStreakItem ? Math.max(myBestS, myStreakItem.val) : myBestS;
         if (stripEl) {
             stripEl.innerHTML = `
                 <div class="med26-sb-my-tile"><div class="text-lg sm:text-2xl font-black text-[var(--gold-bright)]" dir="ltr">${myRankIdx !== -1 ? `#${myRankIdx + 1}` : '—'}</div><div class="text-[10.5px] text-[var(--text-muted)] font-extrabold mt-0.5">🏆 ترتيبك الموحّد</div></div>
-                <div class="med26-sb-my-tile"><div class="text-lg sm:text-2xl font-black text-white" dir="ltr">${mySolved}</div><div class="text-[10.5px] text-[var(--text-muted)] font-extrabold mt-0.5">✅ مجموع أسئلتك</div></div>
-                <div class="med26-sb-my-tile"><div class="text-lg sm:text-2xl font-black text-[var(--gold-bright)]" dir="ltr">🔥 ${myBestS}</div><div class="text-[10.5px] text-[var(--text-muted)] font-extrabold mt-0.5">⚡ أعلى سلسلة</div></div>`;
+                <div class="med26-sb-my-tile"><div class="text-lg sm:text-2xl font-black text-white" dir="ltr">${displayMySolved}</div><div class="text-[10.5px] text-[var(--text-muted)] font-extrabold mt-0.5">✅ مجموع أسئلتك</div></div>
+                <div class="med26-sb-my-tile"><div class="text-lg sm:text-2xl font-black text-[var(--gold-bright)]" dir="ltr">🔥 ${displayMyBestS}</div><div class="text-[10.5px] text-[var(--text-muted)] font-extrabold mt-0.5">⚡ أعلى سلسلة</div></div>`;
         }
         const boards = [
-            { title: PAGE_SB_CFG.solvedTitle, unit: 'سؤال', f: 'solved', my: mySolved },
-            { title: '🔥 أعلى 15 في الـ Streak', unit: 'متتالية', f: 'bestStreak', my: myBestS }
+            { title: PAGE_SB_CFG.solvedTitle, unit: 'سؤال', f: 'solved', my: displayMySolved },
+            { title: '🔥 أعلى 15 في الـ Streak', unit: 'متتالية', f: 'bestStreak', my: displayMyBestS }
         ];
         con.innerHTML = boards.map(b => {
-            let list = allPlayers.filter(p => p[b.f] > 0).map(p => ({ name: p.name, val: p[b.f], me: p.name.toLowerCase() === user.toLowerCase() }));
-            if (b.my > 0 && !list.some(i => i.me)) list.push({ name: user, val: b.my, me: true });
-            list.sort((a, z) => z.val - a.val);
-            list = list.slice(0, 15);
+            const list = buildUnifiedBoard(b.f, b.my).slice(0, 15);
             if (!list.length) return `<div class="med26-sb-board-col"><h3 class="text-sm sm:text-base font-black text-[var(--gold-bright)] border-b border-white/10 pb-2.5">${b.title}</h3><div class="text-center py-6 text-xs text-[var(--text-muted)] font-bold">لا توجد نتائج مسجلة بعد — كن أول المتصدرين! 🚀</div></div>`;
             const top3 = list.slice(0, 3), podOrder = top3.length === 3 ? [1, 0, 2] : top3.map((_, i) => i), medals = ['👑 🥇', '⚡ 🥈', '🔥 🥉'];
             const podiumHtml = `<div class="med26-sb-podium-grid">${podOrder.map(rIdx => {
@@ -1244,13 +1326,29 @@
     }
     async function renderAnkiScoreboard(forceRefresh = false) {
         const con = document.getElementById('anki-scoreboard-lists');
+        try {
+            const cached = JSON.parse(localStorage.getItem(PAGE_SB_CFG.cacheKey) || 'null');
+            if (Array.isArray(cached) && cached.length) pageSbPlayers = cached;
+        } catch (e) {}
         if (con && (forceRefresh || !pageSbPlayers.length)) {
             con.innerHTML = Array.from({ length: 2 }).map(() => `<div class="bg-black/25 border border-[var(--border-color)] rounded-2xl p-4 space-y-3"><div class="med26-skel h-5 w-48"></div><div class="space-y-2">${Array.from({ length: 5 }).map(() => `<div class="med26-skel h-10 w-full"></div>`).join('')}</div></div>`).join('');
         } else buildAnkiScoreboardHTML();
+        const isDirty = localStorage.getItem('med26_sb_dirty') === '1';
         await syncAnkiProgressToScoreboard(true);
-        await fetchPageScoreboardPlayers(forceRefresh || !pageSbPlayers.length);
+        await fetchPageScoreboardPlayers(forceRefresh || isDirty || !pageSbPlayers.length);
         buildAnkiScoreboardHTML();
     }
+    window.addEventListener('storage', (ev) => {
+        if (!ev || !ev.key) return;
+        if (ev.key === PAGE_SB_CFG.solvedKey || ev.key === PAGE_SB_CFG.streakKey || ev.key === PAGE_SB_CFG.cacheKey || ev.key === 'med26_username') {
+            try {
+                const cached = JSON.parse(localStorage.getItem(PAGE_SB_CFG.cacheKey) || 'null');
+                if (Array.isArray(cached) && cached.length) pageSbPlayers = cached;
+            } catch (e) {}
+            const sbSec = document.getElementById('view-anki-scoreboard');
+            if (sbSec && !sbSec.classList.contains('hidden')) buildAnkiScoreboardHTML();
+        }
+    });
     function openAnkiScoreboard() { setViewMode('scoreboard'); renderAnkiScoreboard(false); }
     async function changeAnkiUsername() {
         const cur = (localStorage.getItem('med26_username') || '').trim();
@@ -1283,13 +1381,14 @@
             if (!mqMasteredIds.includes(card.id)) mqMasteredIds.push(card.id);
             mqMistakeIds = mqMistakeIds.filter(x => x !== card.id);
             if (newlySolved) {
-                localStorage.setItem(PAGE_SB_CFG.solvedKey, String(getPageSolvedCount() + 1));
+                const nextSolved = getPageSolvedCount() + 1;
+                localStorage.setItem(PAGE_SB_CFG.solvedKey, String(nextSolved));
                 mqCurrentStreak++;
-                if (mqCurrentStreak > parseInt(localStorage.getItem(PAGE_SB_CFG.streakKey) || '0', 10)) {
-                    localStorage.setItem(PAGE_SB_CFG.streakKey, String(mqCurrentStreak));
-                }
+                const nextBestS = Math.max(getPageBestStreak(), mqCurrentStreak);
+                localStorage.setItem(PAGE_SB_CFG.streakKey, String(nextBestS));
+                updateUnifiedLocalScoreboardCache(nextSolved, nextBestS);
                 mqPendingSbSyncCount++;
-                if (mqPendingSbSyncCount >= 5) syncAnkiProgressToScoreboard(false);
+                scheduleUnifiedScoreboardSync();
             }
             playSoftChime([493.88, 659.25], 0.032, 0.08, 0.30);
         } else {

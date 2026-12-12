@@ -2893,7 +2893,12 @@
                 const hasRealUser = !!(rawUser && rawUser !== 'طالب MED26');
                 let allObj = null;
 
-                if (forceFetch || pushMyScore || !Array.isArray(window.globalLivePlayers) || !window.globalLivePlayers.length) {
+                let fbKeyCached = (localStorage.getItem(cfg.fbKeyStorage) || '').trim();
+                const needFullFetch = forceFetch
+                    || (!fbKeyCached && pushMyScore && hasRealUser)
+                    || (!pushMyScore && (!Array.isArray(window.globalLivePlayers) || !window.globalLivePlayers.length));
+
+                if (needFullFetch) {
                     const res = await fetch(`${FB_URL}/${cfg.fbNode}.json?t=${Date.now()}`, { cache: 'no-store' });
                     if (res.ok) {
                         allObj = (await res.json()) || {};
@@ -2918,13 +2923,14 @@
                         : parseInt(localStorage.getItem(cfg.solvedKey) || '0', 10);
                     let myBestStreak = Math.max(
                         parseInt(localStorage.getItem('med26_best_streak') || '0', 10),
+                        parseInt(localStorage.getItem('med26_theory_best_streak') || '0', 10),
                         parseInt(localStorage.getItem('med26_mq_best_streak') || '0', 10),
                         parseInt(localStorage.getItem('med26_isl2_best_streak') || '0', 10),
                         parseInt(localStorage.getItem('med26_ai_best_streak') || '0', 10),
                         typeof currentStreak !== 'undefined' ? (Number(currentStreak) || 0) : 0
                     );
 
-                    let fbKey = (localStorage.getItem(cfg.fbKeyStorage) || '').trim();
+                    let fbKey = fbKeyCached;
                     const lowName = rawUser.toLowerCase();
                     if (allObj && typeof allObj === 'object') {
                         const matchEntry = Object.entries(allObj).find(([k, v]) => !k.startsWith('_') && v && String(v.name || '').trim().toLowerCase() === lowName);
@@ -2933,6 +2939,17 @@
                             mySolved = Math.max(mySolved, Number(matchEntry[1].solved) || 0);
                             myBestStreak = Math.max(myBestStreak, Number(matchEntry[1].bestStreak) || 0);
                         }
+                    } else if (fbKey) {
+                        try {
+                            const rMe = await fetch(`${FB_URL}/${cfg.fbNode}/${encodeURIComponent(fbKey)}.json?t=${Date.now()}`, { cache: 'no-store' });
+                            if (rMe.ok) {
+                                const cur = await rMe.json();
+                                if (cur && typeof cur === 'object') {
+                                    mySolved = Math.max(mySolved, Number(cur.solved) || 0);
+                                    myBestStreak = Math.max(myBestStreak, Number(cur.bestStreak) || 0);
+                                }
+                            }
+                        } catch (e) {}
                     }
                     if (!fbKey) fbKey = getUnifiedScoreboardKey(rawUser);
                     localStorage.setItem(cfg.fbKeyStorage, fbKey);
@@ -2946,14 +2963,18 @@
                             bestStreak: myBestStreak,
                             updatedAt: Date.now()
                         };
-                        await fetch(`${FB_URL}/${cfg.fbNode}/${encodeURIComponent(fbKey)}.json`, {
+                        const putRes = await fetch(`${FB_URL}/${cfg.fbNode}/${encodeURIComponent(fbKey)}.json`, {
                             method: 'PUT',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify(cleanPayload)
                         });
+                        if (putRes && putRes.ok) localStorage.removeItem('med26_sb_dirty');
 
-                        const list = Array.isArray(window.globalLivePlayers) ? [...window.globalLivePlayers] : [];
-                        const idx = list.findIndex(p => p._key === fbKey || String(p.name || '').trim().toLowerCase() === lowName);
+                        let list = Array.isArray(window.globalLivePlayers) && window.globalLivePlayers.length ? [...window.globalLivePlayers] : [];
+                        if (!list.length) {
+                            try { list = JSON.parse(localStorage.getItem(cfg.cacheKey) || '[]') || []; } catch (e) { list = []; }
+                        }
+                        const idx = list.findIndex(p => p && (p._key === fbKey || String(p.name || '').trim().toLowerCase() === lowName));
                         if (idx !== -1) list[idx] = { _key: fbKey, ...cleanPayload };
                         else list.push({ _key: fbKey, ...cleanPayload });
                         window.globalLivePlayers = list;
@@ -2966,6 +2987,35 @@
         };
     }
     installCleanScoreboardSync();
+    if (!window._med26SbLeaveFlushBound) {
+        window._med26SbLeaveFlushBound = true;
+        const flushCoreSbOnLeave = () => {
+            if (localStorage.getItem('med26_sb_dirty') !== '1') return;
+            const rawUser = (localStorage.getItem('med26_username') || '').trim();
+            const fbKey = (localStorage.getItem('med26_score_fb_key') || '').trim();
+            if (!rawUser || rawUser === 'طالب MED26' || !fbKey) return;
+            const mySolved = typeof getTotalSolvedCount === 'function'
+                ? getTotalSolvedCount()
+                : parseInt(localStorage.getItem('med26_total_solved_count') || '0', 10);
+            const myBestStreak = typeof getUnifiedBestStreak === 'function'
+                ? getUnifiedBestStreak()
+                : parseInt(localStorage.getItem('med26_best_streak') || '0', 10);
+            if (mySolved <= 0 && myBestStreak <= 0) return;
+            try {
+                fetch(`${FB_URL}/scores/${encodeURIComponent(fbKey)}.json`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: rawUser, solved: mySolved, bestStreak: myBestStreak, updatedAt: Date.now() }),
+                    keepalive: true
+                });
+                localStorage.removeItem('med26_sb_dirty');
+            } catch (e) {}
+        };
+        window.addEventListener('pagehide', flushCoreSbOnLeave);
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') flushCoreSbOnLeave();
+        });
+    }
 
    function applyLesterCrestCredits() {
         const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);

@@ -1768,9 +1768,55 @@ function getTotalSolvedCount() {
     if (actual !== saved) localStorage.setItem('med26_total_solved_count', String(actual));
     return actual;
 }
+function getUnifiedBestStreak() {
+    return Math.max(
+        parseInt(localStorage.getItem('med26_best_streak') || '0', 10),
+        parseInt(localStorage.getItem('med26_theory_best_streak') || '0', 10),
+        parseInt(localStorage.getItem('med26_mq_best_streak') || '0', 10),
+        parseInt(localStorage.getItem('med26_isl2_best_streak') || '0', 10),
+        parseInt(localStorage.getItem('med26_ai_best_streak') || '0', 10),
+        typeof currentStreak !== 'undefined' ? (Number(currentStreak) || 0) : 0
+    );
+}
+function updateUnifiedCoreScoreboardCache(mySolved, myBestS) {
+    localStorage.setItem('med26_sb_dirty', '1');
+    const rawUser = (localStorage.getItem('med26_username') || '').trim();
+    if (!rawUser || rawUser === 'طالب MED26') return;
+    const cfg = getTrackScoreboardCfg();
+    const lowName = rawUser.toLowerCase();
+    const fbKey = (localStorage.getItem(cfg.fbKeyStorage) || '').trim();
+    let list = [];
+    try {
+        const cached = JSON.parse(localStorage.getItem(cfg.cacheKey) || '[]');
+        if (Array.isArray(cached) && cached.length) list = cached;
+    } catch (e) {}
+    if (!list.length && Array.isArray(globalLivePlayers) && globalLivePlayers.length) list = [...globalLivePlayers];
+    const idx = list.findIndex(p => p && ((fbKey && p._key === fbKey) || String(p.name || '').trim().toLowerCase() === lowName));
+    if (idx !== -1) {
+        list[idx].solved = Math.max(Number(list[idx].solved) || 0, mySolved);
+        list[idx].bestStreak = Math.max(Number(list[idx].bestStreak) || 0, myBestS);
+        list[idx].name = rawUser;
+        list[idx].updatedAt = Date.now();
+    } else if (mySolved > 0 || myBestS > 0) {
+        list.push({ _key: fbKey || lowName, name: rawUser, solved: mySolved, bestStreak: myBestS, updatedAt: Date.now() });
+    }
+    globalLivePlayers = list;
+    window.globalLivePlayers = list;
+    localStorage.setItem(cfg.cacheKey, JSON.stringify(list));
+}
+function scheduleCoreScoreboardSync() {
+    clearTimeout(window._med26CoreSbSyncTimer);
+    window._med26CoreSbSyncTimer = setTimeout(() => {
+        if (typeof window.syncLiveScoreboard === 'function') window.syncLiveScoreboard(true, false);
+    }, 1200);
+}
 function incrementTotalSolvedCount() {
     const next = getTotalSolvedCount() + 1;
     localStorage.setItem('med26_total_solved_count', String(next));
+    const bestS = getUnifiedBestStreak();
+    localStorage.setItem('med26_best_streak', String(bestS));
+    updateUnifiedCoreScoreboardCache(next, bestS);
+    scheduleCoreScoreboardSync();
     return next;
 }
 var MED26_RANK_TIERS = [
@@ -1857,12 +1903,26 @@ function updateStatsUI() {
         hr.innerHTML = `<span class="rank-crest">${rank.icon}</span><span>${rank.title}</span><span class="rank-tier-tag" dir="ltr">${progressTag}</span>`;
     }
 
-    const _sbCfg = getTrackScoreboardCfg(); const bestS = Math.max(parseInt(localStorage.getItem(_sbCfg.streakKey) || '0', 10), currentStreak);
+    const _sbCfg = getTrackScoreboardCfg();
+    const bestS = getUnifiedBestStreak();
     setT('hero-quick-streak', `🔥 ${bestS} متتالية`);
-    const uLow = user.toLowerCase();
-    let players = Array.isArray(globalLivePlayers) ? globalLivePlayers.filter(p => p && p.name && typeof p.solved === 'number') : [];
-    players.sort((a, b) => (b.solved || 0) - (a.solved || 0));
-    const rIdx = players.findIndex(p => (p.name || '').toLowerCase() === uLow);
+    const uLow = user.trim().toLowerCase();
+    if (!Array.isArray(globalLivePlayers) || !globalLivePlayers.length) {
+        try {
+            const cached = JSON.parse(localStorage.getItem(_sbCfg.cacheKey) || 'null');
+            if (Array.isArray(cached) && cached.length) globalLivePlayers = cached;
+        } catch (e) {}
+    }
+    const dedup = new Map();
+    (Array.isArray(globalLivePlayers) ? globalLivePlayers : []).forEach(p => {
+        if (!p || !p.name) return;
+        const k = String(p.name).trim().toLowerCase();
+        const v = Number(p.solved) || 0;
+        dedup.set(k, Math.max(dedup.get(k) || 0, v));
+    });
+    if (solved > 0) dedup.set(uLow, Math.max(dedup.get(uLow) || 0, solved));
+    const players = Array.from(dedup.entries()).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+    const rIdx = players.findIndex(([k]) => k === uLow);
     setT('hero-quick-rank', rIdx !== -1 ? `🏆 المركز #${rIdx + 1}` : (solved > 0 ? '🏆 المركز #1' : '🏆 ابدأ لتتصدر'));
 
 
@@ -2451,6 +2511,9 @@ function markQuestion(isMastered, autoAdvance = true) {
     if (isMastered) {
         currentStreak++;
         if (currentStreak > maxSessionStreak) maxSessionStreak = currentStreak;
+        const nextBestS = getUnifiedBestStreak();
+        localStorage.setItem('med26_best_streak', String(nextBestS));
+        updateUnifiedCoreScoreboardCache(getTotalSolvedCount(), nextBestS);
 
         if (smartMistakesMap[idKey]) {
             smartMistakesMap[idKey].streak = (smartMistakesMap[idKey].streak || 0) + 1;
@@ -2954,30 +3017,56 @@ function buildScoreboardHTML() {
         currentStreak
     );
 
-    const allPlayers = (Array.isArray(globalLivePlayers) ? globalLivePlayers : []).filter(p => p && p.name);
-    const rankList = allPlayers.filter(p => p.solved > 0).map(p => ({ name: p.name, val: p.solved, me: p.name.toLowerCase() === user.toLowerCase() }));
-    if (mySolved > 0 && !rankList.some(i => i.me)) rankList.push({ name: user, val: mySolved, me: true });
-    rankList.sort((a, z) => z.val - a.val);
+    const uLow = user.trim().toLowerCase();
+    const dedupMap = new Map();
+    (Array.isArray(globalLivePlayers) ? globalLivePlayers : []).forEach(p => {
+        if (!p || !p.name) return;
+        const cleanName = String(p.name).trim();
+        if (!cleanName) return;
+        const k = cleanName.toLowerCase();
+        const prev = dedupMap.get(k);
+        const s = Number(p.solved) || 0, b = Number(p.bestStreak) || 0;
+        if (!prev) dedupMap.set(k, { name: cleanName, solved: s, bestStreak: b });
+        else {
+            prev.solved = Math.max(prev.solved, s);
+            prev.bestStreak = Math.max(prev.bestStreak, b);
+        }
+    });
+    const allPlayers = Array.from(dedupMap.values());
+    const buildUnifiedBoard = (field, myVal, desc = true) => {
+        const out = allPlayers
+            .map(p => {
+                const isMe = p.name.toLowerCase() === uLow;
+                const val = isMe ? Math.max(Number(p[field]) || 0, myVal) : (Number(p[field]) || 0);
+                return { name: p.name, val, me: isMe };
+            })
+            .filter(i => i.val > 0);
+        if (myVal > 0 && !out.some(i => i.me)) out.push({ name: user, val: myVal, me: true });
+        out.sort((a, z) => desc ? z.val - a.val : a.val - z.val);
+        return out;
+    };
+    const rankList = buildUnifiedBoard('solved', mySolved, true);
     const myRankIdx = rankList.findIndex(i => i.me);
     const myRankStr = myRankIdx !== -1 ? `#${myRankIdx + 1}` : '—';
+    const displayMySolved = myRankIdx !== -1 ? Math.max(mySolved, rankList[myRankIdx].val) : mySolved;
+    const streakRankList = buildUnifiedBoard('bestStreak', myBestS, true);
+    const myStreakItem = streakRankList.find(i => i.me);
+    const displayMyBestS = myStreakItem ? Math.max(myBestS, myStreakItem.val) : myBestS;
 
     if (stripEl) {
         stripEl.innerHTML = `
             <div class="med26-sb-my-tile"><div class="text-lg sm:text-2xl font-black text-[var(--gold-bright)]" dir="ltr">${myRankStr}</div><div class="text-[10.5px] text-[var(--text-muted)] font-extrabold mt-0.5">🏆 ترتيبك الموحّد</div></div>
-            <div class="med26-sb-my-tile"><div class="text-lg sm:text-2xl font-black text-white" dir="ltr">${mySolved}</div><div class="text-[10.5px] text-[var(--text-muted)] font-extrabold mt-0.5">✅ مجموع أسئلتك</div></div>
-            <div class="med26-sb-my-tile"><div class="text-lg sm:text-2xl font-black text-[var(--gold-bright)]" dir="ltr">🔥 ${myBestS}</div><div class="text-[10.5px] text-[var(--text-muted)] font-extrabold mt-0.5">⚡ أعلى سلسلة</div></div>`;
+            <div class="med26-sb-my-tile"><div class="text-lg sm:text-2xl font-black text-white" dir="ltr">${displayMySolved}</div><div class="text-[10.5px] text-[var(--text-muted)] font-extrabold mt-0.5">✅ مجموع أسئلتك</div></div>
+            <div class="med26-sb-my-tile"><div class="text-lg sm:text-2xl font-black text-[var(--gold-bright)]" dir="ltr">🔥 ${displayMyBestS}</div><div class="text-[10.5px] text-[var(--text-muted)] font-extrabold mt-0.5">⚡ أعلى سلسلة</div></div>`;
     }
 
     const boards = [
-        { title: cfg.solvedTitle, unit: cfg.unit, desc: true, f: 'solved', my: mySolved },
-        { title: '🔥 أعلى 15 في الـ Streak', unit: 'متتالية', desc: true, f: 'bestStreak', my: myBestS }
+        { title: cfg.solvedTitle, unit: cfg.unit, desc: true, f: 'solved', my: displayMySolved },
+        { title: '🔥 أعلى 15 في الـ Streak', unit: 'متتالية', desc: true, f: 'bestStreak', my: displayMyBestS }
     ];
 
     con.innerHTML = boards.map(b => {
-        let list = allPlayers.filter(p => p[b.f] > 0).map(p => ({ name: p.name, val: p[b.f], me: p.name.toLowerCase() === user.toLowerCase() }));
-        if (b.my > 0 && !list.some(i => i.me)) list.push({ name: user, val: b.my, me: true });
-        list.sort((a, z) => b.desc ? z.val - a.val : a.val - z.val);
-        list = list.slice(0, 15);
+        const list = buildUnifiedBoard(b.f, b.my, b.desc).slice(0, 15);
 
         if (!list.length) {
             return `<div class="med26-sb-board-col"><h3 class="text-sm sm:text-base font-black text-[var(--gold-bright)] border-b border-white/10 pb-2.5">${b.title}</h3><div class="text-center py-6 text-xs text-[var(--text-muted)] font-bold">لا توجد نتائج مسجلة بعد — كن أول المتصدرين! 🚀</div></div>`;
@@ -3016,15 +3105,14 @@ async function renderScoreboardLists(forceRefresh = false) {
     const cfg = getTrackScoreboardCfg();
     const con = document.getElementById('scoreboard-four-lists');
     const CACHE_TTL_MS = 300000;
-    if (!globalLivePlayers.length) {
-        try {
-            const cached = JSON.parse(localStorage.getItem(cfg.cacheKey) || 'null');
-            if (Array.isArray(cached) && cached.length) globalLivePlayers = cached;
-        } catch (e) {}
-    }
+    try {
+        const cached = JSON.parse(localStorage.getItem(cfg.cacheKey) || 'null');
+        if (Array.isArray(cached) && cached.length) globalLivePlayers = cached;
+    } catch (e) {}
     const cachedTs = parseInt(localStorage.getItem(cfg.cacheTsKey) || '0', 10);
     const lastTs = Math.max(lastScoreboardFetchTime, cachedTs);
-    const needFetch = forceRefresh || (!isFetchingScores && (Date.now() - lastTs > CACHE_TTL_MS || !globalLivePlayers.length));
+    const isDirty = localStorage.getItem('med26_sb_dirty') === '1';
+    const needFetch = forceRefresh || isDirty || (!isFetchingScores && (Date.now() - lastTs > CACHE_TTL_MS || !globalLivePlayers.length));
     if (con && (!globalLivePlayers.length || forceRefresh) && needFetch) {
         renderScoreboardSkeleton(con);
     } else {
@@ -3032,8 +3120,9 @@ async function renderScoreboardLists(forceRefresh = false) {
     }
     if (needFetch) {
         isFetchingScores = true; lastScoreboardFetchTime = Date.now();
-        try { if (typeof window.syncLiveScoreboard === 'function') await window.syncLiveScoreboard(false, true); } catch (e) {}
+        try { if (typeof window.syncLiveScoreboard === 'function') await window.syncLiveScoreboard(true, true); } catch (e) {}
         buildScoreboardHTML();
+        updateStatsUI();
         isFetchingScores = false;
     }
 }
@@ -3048,7 +3137,30 @@ function updateAiTutorStationContext() {}
 function askAiPreset() {}
 function configureUserApiKey() {}
 function sendCustomAiMessage() {}
-function changeUsernamePrompt() {}
+async function changeUsernamePrompt() {
+    const cur = (localStorage.getItem('med26_username') || '').trim();
+    const next = prompt('اكتب اسمك أو لقبك للظهور في لوحة المتصدرين الموحّدة:', cur === 'طالب MED26' ? '' : cur);
+    if (!next || !next.trim()) return;
+    const clean = next.trim().slice(0, 32);
+    localStorage.setItem('med26_username', clean);
+    localStorage.removeItem('med26_score_fb_key');
+    localStorage.setItem('med26_sb_dirty', '1');
+    if (typeof med26Toast === 'function') med26Toast(`✅ تم تحديث اسمك إلى: ${clean}`, 'success');
+    updateStatsUI();
+    await renderScoreboardLists(true);
+}
+window.addEventListener('storage', (ev) => {
+    if (!ev || !ev.key) return;
+    if (ev.key === 'med26_total_solved_count' || ev.key === 'med26_best_streak' || ev.key === 'med26_scoreboard_cache_v1' || ev.key === 'med26_username') {
+        try {
+            const cached = JSON.parse(localStorage.getItem('med26_scoreboard_cache_v1') || 'null');
+            if (Array.isArray(cached) && cached.length) globalLivePlayers = cached;
+        } catch (e) {}
+        updateStatsUI();
+        const sbSec = document.getElementById('view-scoreboard');
+        if (sbSec && !sbSec.classList.contains('hidden')) buildScoreboardHTML();
+    }
+});
 function syncLiveScoreboard() {}
 
 function hideCohortToast() { document.getElementById('live-cohort-toast')?.classList.remove('toast-visible'); }
