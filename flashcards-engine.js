@@ -1366,11 +1366,16 @@
     function preloadNextAnkiSlides(fromIdx) {
         [fromIdx + 1, fromIdx + 2].forEach(i => {
             const nc = mqCurrentList[i];
-            if (!nc || !nc.sl) return;
-            const src = `${CFG.slidesDir}/${nc.sl}`;
-            if (_preloadedSlides.has(src)) return;
-            _preloadedSlides.add(src);
-            const im = new Image(); im.decoding = 'async'; im.src = src;
+            if (!nc) return;
+            const imgs = Array.isArray(nc.sls) && nc.sls.length
+                ? nc.sls.map(s => s && s.img).filter(Boolean)
+                : (nc.sl ? [nc.sl] : []);
+            imgs.forEach(img => {
+                const src = `${CFG.slidesDir}/${img}`;
+                if (_preloadedSlides.has(src)) return;
+                _preloadedSlides.add(src);
+                const im = new Image(); im.decoding = 'async'; im.src = src;
+            });
         });
     }
     function mqRecordResult(card, isCorrect) {
@@ -1557,7 +1562,9 @@
             if (slBtn) slBtn.classList.add('hidden');
             slWrap.innerHTML = slidesList.map(s => {
                 const safeImg = String(s.img || '').replace(/'/g, "\\'");
-                return `<button type="button" onclick="mqOpenSlideByFile('${safeImg}')" class="med26-slim-pill px-3 py-1.5 text-xs flex items-center gap-1.5"><span>📄</span><span>${mqEscapeHtml(s.lbl || 'عرض المرجع')}</span></button>`;
+                const isSum = /sum_p/i.test(safeImg) || String(s.lbl || '').includes('ملخص');
+                const ico = isSum ? '📘' : '📄';
+                return `<button type="button" onclick="mqOpenSlideByFile('${safeImg}')" class="med26-slim-pill px-3 py-1.5 text-xs flex items-center gap-1.5"><span>${ico}</span><span>${mqEscapeHtml(s.lbl || 'عرض المرجع')}</span></button>`;
             }).join('');
         } else if (!slWrap && card.sl && slBtn) {
             if (slLbl) slLbl.innerText = `عرض السلايد المرجعي (${card.sll || 'Slide'})`;
