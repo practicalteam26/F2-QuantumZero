@@ -1377,14 +1377,47 @@
         ['معمل', 'محاضرة']
     ];
 
+    const THEORY_EN_REPLACEMENTS = [
+        ['FOUNDATION 2 OSPE', 'THEORY QUESTION BANK'],
+        ['F2 OSPE Exam:', 'Theory Exam:'],
+        ['F2 OSPE Countdown (Dec 27 - 8:00 AM):', 'Theory Exam Countdown (MED26):'],
+        ['F2 OSPE Lab Completion Checklist', 'Theory Lectures Checklist'],
+        ['Interactive OSPE Platform | F2', 'Theory Question Bank | MED26'],
+        ['F2 OSPE', 'Theory'],
+        ['OSPE Simulator', 'Theory Simulator'],
+        ['OSPE', 'Theory'],
+        ['STATION QUESTION:', 'THEORY QUESTION:'],
+        ['Lab Title', 'Lecture Title'],
+        ['Visual Atlas & Buzzwords', 'Quick Review & Questions'],
+        ['Visual Atlas', 'Quick Review'],
+        ['Practical Team Note', 'Theory Team Note'],
+        ['Practical Team', 'Theory Team'],
+        ['Previous Station', 'Previous Question'],
+        ['Next Station', 'Next Question'],
+        ['Station Map:', 'Question Map:'],
+        ['Correct Stations', 'Correct Questions'],
+        ['Practice This Lab', 'Practice This Lecture'],
+        ['Weakness Breakdown by Lab:', 'Weakness Breakdown by Lecture:']
+    ];
+
     function translateStringToTheory(str) {
         if (!str || typeof str !== 'string') return str;
+        const isEn = document.documentElement.lang === 'en' || localStorage.getItem('med26_lang') === 'en';
         let out = str;
+        if (isEn && !/[\u0600-\u06FF]/.test(out)) {
+            for (const [from, to] of THEORY_EN_REPLACEMENTS) {
+                if (out.includes(from)) out = out.split(from).join(to);
+            }
+            return out;
+        }
         for (const [from, to] of THEORY_TEXT_REPLACEMENTS) {
             if (out.includes(from)) out = out.split(from).join(to);
         }
         // استبدال كلمة "لاب" المنفصلة فقط دون المساس بكلمة "الطلاب" أو "طلاب"
         out = out.replace(/(^|[\s\d(\/])لاب(?=$|[\s.,،)\/!:])/g, '$1محاضرة');
+        if (isEn && typeof window.med26TranslateText === 'function') {
+            out = window.med26TranslateText(out);
+        }
         return out;
     }
 

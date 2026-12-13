@@ -20,8 +20,8 @@
     const RELIGIOUS_RE = /[﴿﴾]|اللَّهُمَّ|اللهم\s+صل|سُبْحَانَ\s+اللَّهِ|سبحان\s+الله|أَسْتَغْفِرُ\s+اللَّهَ|أستغفر\s+الله|لَا\s+حَوْلَ|لا\s+حول\s+ولا\s+قوة|لَا\s+إِلَهَ\s+إِلَّا|حَسْبِيَ\s+اللَّهُ|يَا\s+حَيُّ\s+يَا\s+قَيُّومُ|رَضِيتُ\s+بِاللَّهِ|رَبِّ\s+أَدْخِلْنِي|يَا\s+مُقَلِّبَ/;
 
     // Strip leading/trailing emojis, arrows, variation selectors, and bullets so lookups match even after med26-tools.js turns emojis into SVG <span>s
-    const LEAD_SYM_RE = /^[\s\uFE0F\u200D\u200E\u200F✦❖•▸▾▴▼▶◀★☆✓✔✕✖↻←→⬅➡⬆⬇🔄🔁🔀⚡🔥🎯🏆👑💎✨🌿🤲📖🕋🌱💡🌟🤍🌙📌🧪📝✅🩺🔗🔢📚⭐🃏⏰⏱️⚔️🖼️🖨️💾📲🗑️🚩🐞🔒🔔🔕🔊🔇🔇🔬🔆🔍📄🔑🗺️📊🧘⚙️🏛️🏠🧩🚀👤✏️☑️☐☕🍅💬✈️🛡️⏸️☀️🖤🌌]+/u;
-    const TRAIL_SYM_RE = /[\s\uFE0F\u200D\u200E\u200F✦❖•▸▾▴▼▶◀★☆✓✔✕✖↻←→⬅➡⬆⬇🔄🔁🔀⚡🔥🎯🏆👑💎✨🌿🤲📖🕋🌱💡🌟🤍🌙📌🧪📝✅🩺🔗🔢📚⭐🃏⏰⏱️⚔️🖼️🖨️💾📲🗑️🚩🐞🔒🔔🔕🔊🔇🔬🔆🔍📄🔑🗺️📊🧘⚙️🏛️🏠🧩🚀👤✏️☑️☐☕🍅💬✈️🛡️⏸️☀️🖤🌌]+$/u;
+    const LEAD_SYM_RE = /^[\s\uFE0F\u200D\u200E\u200F✦❖•▸▾▴▼▶◀★☆✓✔✕✖↻←→⬅➡⬆⬇🔄🔁🔀⚡🔥🎯🏆👑💎✨🌿🤲📖🕋🌱💡🌟🤍🌙📌🧪📝✅🩺🔗🔢📚⭐🃏⏰⏱️⚔️🖼️🖨️💾📲🗑️🚩🐞🔒🔔🔕🔊🔇🔇🔬🔆🔍📄🔑🗺️📊🧘⚙️🏛️🏠🧩🚀👤✏️☑️☐☕🍅💬✈️🛡️⏸️☀️🖤🌌📘📕📗📙]+/u;
+    const TRAIL_SYM_RE = /[\s\uFE0F\u200D\u200E\u200F✦❖•▸▾▴▼▶◀★☆✓✔✕✖↻←→⬅➡⬆⬇🔄🔁🔀⚡🔥🎯🏆👑💎✨🌿🤲📖🕋🌱💡🌟🤍🌙📌🧪📝✅🩺🔗🔢📚⭐🃏⏰⏱️⚔️🖼️🖨️💾📲🗑️🚩🐞🔒🔔🔕🔊🔇🔬🔆🔍📄🔑🗺️📊🧘⚙️🏛️🏠🧩🚀👤✏️☑️☐☕🍅💬✈️🛡️⏸️☀️🖤🌌📘📕📗📙]+$/u;
 
     function stripOuterSymbols(str) {
         return String(str || '').replace(LEAD_SYM_RE, '').replace(TRAIL_SYM_RE, '').trim();
@@ -652,7 +652,200 @@
         'لا توجد مواد مضافة في هذا القسم بعد — ستظهر تلقائياً فور إضافتها من لوحة الأدمن.': 'No subjects added yet — they will appear automatically once published.',
         'سيتم عرض سؤال اليوم هنا تلقائياً فور إضافة أول سؤال من لوحة الأدمن.': 'Question of the day will appear here automatically once the first question is added.',
         'بانتظار إضافة أسئلة النظري': 'Waiting for theory questions',
-        'لا توجد عينات': 'No specimens'
+        'لا توجد عينات': 'No specimens',
+
+        // Pledge stray conjunction & punctuation safety
+        'و': 'and ',
+        '،': ', ',
+        '(أنت': '(You',
+        '(أنت )': '(You)',
+        '(أنت ⭐)': '(You ⭐)',
+        'أنت': 'You',
+
+        // AI lecture titles (both unsplit & post-SVG-icon split fragments)
+        'تجميعات الاختبارات (فاينال + ميد + بلاكبورد)': 'Official Exam Compilations (Final + Midterm + Blackboard)',
+        'بنك الشابتر الشامل (تدريبات)': 'Comprehensive Chapter Bank (Practice)',
+        'بنك الشابتر': 'Chapter Bank',
+        'تجميعات الاختبارات': 'Official Exam Compilations',
+
+        // Theory countdown / misc safety
+        'تجميعات النظري Exam:': 'Theory Exam:',
+        'تجميعات النظري': 'Theory Compilations',
+        'النظري': 'Theory',
+        'العملي': 'Practical',
+        'العملي OSPE': 'Practical OSPE',
+        'النظري Theory': 'Theory Bank',
+        'بطاقات النظري (MedQuest)': 'Theory Flashcards (MedQuest)',
+        'المنصة': 'Platform',
+        'ثقافة إسلامية 2 • EMERALD EDITION': 'ISLAMIC CULTURE 2 • EMERALD EDITION',
+        'قسم بطاقات النظري التفاعلية | MED26': 'Interactive Theory Flashcards | MED26',
+        'جلسة بطاقات النظري التفاعلية | MED26': 'Theory Flashcards Session | MED26',
+        'قسم التدريبات العملية | MED26 OSPE': 'Practical Drills | MED26 OSPE',
+        'قسم التدريبات العملية • MED26': 'Practical Drills • MED26',
+        'قسم التدريبات العملية': 'Practical Drills',
+        'قسم التدريبات النظرية': 'Theory Drills',
+        'التدريبات العملية': 'Practical Drills',
+        'التدريبات النظرية': 'Theory Drills',
+        'فريق العملي': 'Practical Team',
+        'فريق التجميعات': 'Compilations Team',
+        'المناضل': 'Al-Munadil',
+
+        // Units & common short UI words
+        'مادة': 'Subject',
+        'مواد': 'Subjects',
+        'وحدة': 'Unit',
+        'وحدات': 'Units',
+        'فصل': 'Chapter',
+        'فصول': 'Chapters',
+        'درس': 'Lesson',
+        'دروس': 'Lessons',
+        'محاضرة': 'Lecture',
+        'محاضرات': 'Lectures',
+        'لاب': 'Lab',
+        'لابات': 'Labs',
+        'معمل': 'Lab',
+        'معامل': 'Labs',
+        'محطة': 'Station',
+        'محطات': 'Stations',
+        'سؤال': 'Question',
+        'أسئلة': 'Questions',
+        'متتالية': 'Streak',
+        'محاضرات المادة': 'Subject Lectures',
+        'محاضرات الفصل': 'Chapter Lectures',
+        'دروس الوحدة': 'Unit Lessons',
+        'الوحدة': 'Unit',
+        'الفصل': 'Chapter',
+        'بالكامل': 'Full',
+        'مسح': 'Clear',
+        'الصحيحة': 'Correct',
+        'الوقت': 'Time',
+        'التدريب الشامل': 'Full Practice',
+        'استئناف الجلسة': 'Resume Session',
+        'استئناف الجلسة السابقة': 'Resume Previous Session',
+        'استبعاد الخيار': 'Strike Out Option',
+        'إغلاق التنبيه': 'Dismiss Alert',
+        'إعادة المحاولة': 'Try Again',
+        'الصفحة المرجعية': 'Reference Page',
+        'الشرح والتوضيح:': 'Explanation:',
+        'توصيل تفاعلي': 'Interactive Matching',
+        'ترتيب خطوات': 'Step Ordering',
+        '← اختر مصطلحاً من الأعلى': '← Pick a term from above',
+        'محطة مشتركة': 'Shared Station',
+        'تدريب من الأطلس البصري': 'Visual Atlas Practice',
+        'محاكي الـ OSPE': 'OSPE Simulator',
+        'الأداء: ممتاز (100%)': 'Performance: Excellent (100%)',
+        'تحدي 60 ثانية': '60s Blitz Challenge',
+        'يحتاج تركيز:': 'Needs Focus:',
+        'متقن:': 'Mastered:',
+        'غير محدد': 'Not specified',
+        'بداية قوية!': 'Strong Start!',
+        'تركيز عالي': 'High Focus',
+        'وحش العملي': 'OSPE Beast',
+        'وحش النظري': 'Theory Beast',
+        'دكتور المستقبل': 'Future Doctor',
+        'أسطورة الـ OSPE': 'OSPE Legend',
+        'أسطورة النظري': 'Theory Legend',
+        'ابدأ بالتجميعات الأكثر تكراراً': 'Start with High-Yield Compilations',
+        'ابدأ بالمحطات الأكثر تكراراً': 'Start with High-Yield Stations',
+        'ابدأ بالأسئلة الأكثر تكراراً في النظري (High-Yield)': 'Start with High-Yield Theory Questions',
+        'سؤال اليوم السريع': 'Quick Question of the Day',
+        'محطة اليوم السريعة': 'Quick Station of the Day',
+        'سؤال عشوائي آخر': 'Another Random Question',
+        'عينة عشوائية أخرى': 'Another Random Specimen',
+        'تدرّب على هذه المحاضرة': 'Practice This Lecture',
+        'الأطلس البصري ومفاتيح البصم': 'Visual Atlas & Buzzwords',
+        'المراجعة السريعة والأسئلة': 'Quick Review & Questions',
+        'إجمالي المحطات': 'Total Stations',
+        'إجمالي الأسئلة': 'Total Questions',
+        'محطات أتقنتها': 'Mastered Stations',
+        'أسئلة أتقنتها': 'Mastered Questions',
+        'ختم اللابات': 'Lab Checklist',
+        'ختم المحاضرات': 'Lecture Checklist',
+        'فلترة اللابات': 'Filter Labs',
+        'فلترة المحاضرات': 'Filter Lectures',
+        'مراجعة المحطات الأكثر تكراراً': 'Review High-Yield Stations',
+        'مراجعة الأسئلة الأكثر تكراراً': 'Review High-Yield Questions',
+        'اختر المواد، المعامل، والسنوات': 'Select Subjects, Labs & Years',
+        'اختر المواد، المحاضرات، والسنوات': 'Select Subjects, Lectures & Years',
+        'اختر المواد واللابات الفرعية والسنوات': 'Select Subjects, Sub-Labs & Years',
+        'اختر المواد والمحاضرات الفرعية والسنوات': 'Select Subjects, Sub-Lectures & Years',
+        'المصحح التلقائي للإجابة': 'Auto Answer Grader',
+        'المصحح التلقائي للكتاب': 'Auto Answer Grader',
+        'بصمة "المناضل" السريعة': 'Quick Mnemonic Tip',
+        'ربط "المناضل" السريع': 'Quick Study Connection',
+        'شرح المحطة الحالية': 'Explain Current Station',
+        'شرح السؤال الحالي': 'Explain Current Question',
+        'كيف أفرقها عن المتشابهات؟': 'How to differentiate from look-alikes?',
+        'خطة وChecklist لابات F2 OSPE': 'F2 OSPE Labs Checklist',
+        'خطة وChecklist محاضرات النظري': 'Theory Lectures Checklist',
+        'سلسلة 3 صح!': '3 Correct Streak!',
+
+        // Empty track states
+        'القسم جاهز لاستقبال البطاقات': 'Section is ready for flashcards',
+        'سيتم إضافة البطاقات هنا قريباً بإذن الله.': 'Flashcards will be added here soon.',
+        'تمت أرشفة بطاقات الميد — القسم جاهز لبطاقات الفاينل': 'Midterm cards archived — ready for Final cards',
+        'سيتم إضافة بطاقات المراجعة الجديدة الخاصة بالفاينل هنا قريباً بإذن الله، وبمجرد رفعها ستظهر المواد والمحاضرات تلقائياً.': 'New Final review flashcards will be added here soon and will appear automatically.',
+        'صفحة بطاقات «Artificial Intelligence» جاهزة': 'Artificial Intelligence Flashcards page is ready',
+        'سيتم إضافة بطاقات وأسئلة كورس Artificial Intelligence هنا قريباً بإذن الله، وبمجرد رفعها ستظهر الفصول والمحاضرات تلقائياً.': 'AI course flashcards will be added here soon and will appear automatically.',
+        'صفحة بطاقات «ثقافة إسلامية 2» جاهزة': 'Islamic Culture 2 Flashcards page is ready',
+        'سيتم إضافة بطاقات وأسئلة مادة ثقافة إسلامية 2 هنا قريباً بإذن الله، وبمجرد رفعها ستظهر الوحدات والدروس تلقائياً.': 'Islamic Culture 2 flashcards will be added here soon and will appear automatically.',
+
+        // 1v1 VS Arena & Challenges
+        'نتيجة المواجهة المباشرة (1v1 VS MODE)': 'Direct Duel Result (1v1 VS MODE)',
+        'رابط تحدي 1v1 جاهز للإرسال!': '1v1 Challenge Link Ready to Share!',
+        'مواجهة 1v1 ضد': '1v1 Duel vs.',
+        'وضع إنشاء تحدي 1v1': '1v1 Challenge Creation Mode',
+        'أكمل المحطات الآن ليتم توليد رابط التحدي المشفّر باسمك ونتيجتك ووقتك!': 'Complete the stations now to generate an encoded challenge link with your name, score & time!',
+        'أكمل الأسئلة الآن ليتم توليد رابط التحدي المشفّر باسمك ونتيجتك ووقتك!': 'Complete the questions now to generate an encoded challenge link with your name, score & time!',
+        'عندما يفتح زميلك الرابط سيحل نفس المحطات وتظهر له شاشة مقارنة (VS) مباشرة ضد نتيجتك ووقتك.': 'When your friend opens the link, they will solve the same set and get a live VS comparison against your score & time.',
+        'عندما يفتح زميلك الرابط سيحل نفس الأسئلة وتظهر له شاشة مقارنة (VS) مباشرة ضد نتيجتك ووقتك.': 'When your friend opens the link, they will solve the same set and get a live VS comparison against your score & time.',
+        'نسخ رسالة ورابط التحدي للتلقرام': 'Copy Challenge Message & Link',
+        'نسخ الرابط فقط': 'Copy Link Only',
+        'نسخ رسالة ردّ التحدي 1v1': 'Copy 1v1 Rematch Message',
+        'إعادة نفس المواجهة': 'Rematch Same Duel',
+        'تم نسخ رسالة التحدي + الرابط! الصقها مباشرة في التلقرام أو الواتساب': 'Challenge message & link copied! Paste directly in Telegram or WhatsApp',
+        'لا توجد أسئلة نظري منشورة حالياً لبدء تحدي 1v1.': 'No published theory questions available yet to start a 1v1 duel.',
+        'لا توجد محطات عملي متاحة حالياً لبدء تحدي 1v1.': 'No practical stations available yet to start a 1v1 duel.',
+        'لا توجد أسئلة نظري مطابقة لهذا الخيار حالياً.': 'No matching theory questions for this selection yet.',
+        'لا توجد تجميعات مطابقة لهذا الخيار حالياً.': 'No matching compilations for this selection yet.',
+        'لا توجد تجميعات نظري مطابقة لهذا الخيار حالياً.': 'No matching theory compilations for this selection yet.',
+        'لا توجد محطات مطابقة لهذا الخيار حالياً.': 'No matching stations for this selection yet.',
+        'انسخ الرسالة والرابط:': 'Copy message & link:',
+        'انسخ رابط تحدي 1v1:': 'Copy 1v1 challenge link:',
+
+        // Backup & Transfer Modal (med26-tools.js)
+        'أو حمّل': 'or download a',
+        'كود النقل المختصر': 'Short Transfer Code',
+        'ملف JSON': 'JSON file',
+        'لنقله بضغطة زر.': 'to transfer with one click.',
+        'تعذّر توليد QR بدون إنترنت — استخدم كود النقل أو ملف JSON': 'Cannot generate QR offline — use the Transfer Code or JSON file',
+        'أدخل كود النقل أو اختر ملف JSON أولاً.': 'Enter a transfer code or select a JSON file first.',
+        'صيغة JSON غير صالحة.': 'Invalid JSON format.',
+        'كود النقل غير مكتمل أو تالف.': 'Transfer code is incomplete or corrupted.',
+        'كود غير معروف — يجب أن يبدأ بـ MED26Z1: أو MED26J1: أو يكون ملف JSON من المنصة.': 'Unknown code — must start with MED26Z1: or MED26J1: or be a valid platform JSON file.',
+        'متصفحك قديم لا يدعم فك الضغط، استخدم ملف JSON بدلاً من الكود.': 'Your browser does not support decompression — please use a JSON file instead.',
+        'تم تحديد كود النقل — انسخه الآن.': 'Transfer code selected — copy it now.',
+
+        // Smart Report Modal & Legacy Report Modal
+        'يُرفق تلقائياً [المسار | المادة | الدرس | رقم السؤال]': 'Auto-attaches [Track | Subject | Lesson | Question #]',
+        'بلاغ خطأ — منصة MED26': 'Error Report — MED26 Platform',
+        'الإبلاغ عن خطأ في السؤال': 'Report a Question Error',
+        'نوع الخطأ أو الملاحظة:': 'Error Type or Note:',
+        'خطأ إملائي أو نص غير واضح': 'Typo or unclear text',
+        'صورة غير مطابقة أو غير واضحة': 'Wrong or unclear image',
+        'تصنيف المحاضرة أو المادة غير صحيح': 'Wrong lecture or subject category',
+        'تصنيف اللاب أو المادة غير صحيح': 'Wrong lab or subject category',
+        'ملاحظة أخرى': 'Other note',
+        'إرسال البلاغ لفريق العملي': 'Submit Report to Practical Team',
+        'إرسال البلاغ لفريق التجميعات': 'Submit Report to Compilations Team',
+        'جاري الإرسال...': 'Sending...',
+        'افتح سؤالاً أو بطاقة أولاً للإبلاغ عن خطأ.': 'Open a question or flashcard first to report an error.',
+        'تم إرسال البلاغ بنجاح إلى صندوق البلاغات في لوحة الأدمن، شكراً لمساهمتك!': 'Report sent successfully to the admin inbox — thank you!',
+        'تعذر إرسال البلاغ، تأكد من اتصالك بالإنترنت.': 'Could not send report — please check your internet connection.',
+
+        // Username prompt
+        'اكتب اسمك أو لقبك للظهور في لوحة المتصدرين:': 'Enter your name or nickname for the leaderboard:',
+        'اكتب اسمك أو لقبك للظهور في لوحة المتصدرين الموحّدة:': 'Enter your name or nickname for the unified leaderboard:'
     };
 
     // Build dual lookup map (both raw and symbol-stripped)
@@ -665,7 +858,13 @@
 
     // 2. Dynamic pattern translators (matched against symbol-stripped core text so SVG-split emojis never break them!)
     const PATTERNS = [
-        [/^SM-2 تكرار متباعد • (\d+) بطاقة(?: • (\d+) (?:مادة|مواد|وحدة|وحدات|فصل|فصول))?$/, (_, a, b) => b ? `SM-2 Spaced Rep • ${a} Cards • ${b} Sections` : `SM-2 Spaced Rep • ${a} Cards`],
+        [/^SM-2 تكرار متباعد • (\d+) بطاقة(?: • (\d+) (مادة|مواد|وحدة|وحدات|فصل|فصول))?$/, (_, a, b, u) => {
+            if (!b) return `SM-2 Spaced Rep • ${a} Cards`;
+            const unit = (u === 'وحدة' || u === 'وحدات') ? (b === '1' ? 'Unit' : 'Units')
+                : (u === 'فصل' || u === 'فصول') ? (b === '1' ? 'Chapter' : 'Chapters')
+                : (b === '1' ? 'Subject' : 'Subjects');
+            return `SM-2 Spaced Rep • ${a} Cards • ${b} ${unit}`;
+        }],
         [/^(\d+) بطاقة • (\d+) (?:مادة|مواد)$/, (_, a, b) => `${a} Cards • ${b} Subjects`],
         [/^(\d+) بطاقة • (\d+) (?:وحدة|وحدات)$/, (_, a, b) => `${a} Cards • ${b} Units`],
         [/^(\d+) بطاقة • (\d+) (?:فصل|فصول)$/, (_, a, b) => `${a} Cards • ${b} Chapters`],
@@ -702,8 +901,13 @@
         [/^ابدأ المستحق اليوم \((\d+)\)$/, (_, n) => `Start Due Today (${n})`],
         [/^(?:محاضرات المادة|دروس الوحدة|محاضرات الفصل) \((\d+)\):$/, (_, n) => `Lessons & Lectures (${n}):`],
         [/^(\d+) بطاقة • أتقنت (\d+)(?: • ⏰? ?مستحق: (\d+))?$/, (_, a, b, c) => c ? `${a} cards • Mastered ${b} • Due: ${c}` : `${a} cards • Mastered ${b}`],
-        [/^0 · (?:🔥 )?تجميعات الاختبارات \(فاينال \+ ميد \+ بلاكبورد\)$/, () => '0 · Official Exam Compilations (Final + Midterm + Blackboard)'],
-        [/^(\d+) · (?:📚 )?بنك الشابتر$/, (_, n) => `${n} · Chapter Bank`],
+        [/^((?:\d{2}\.\s*)?)0\s*·\s*(?:🔥\s*)?تجميعات الاختبارات \(فاينال \+ ميد \+ بلاكبورد\)$/, (_, p) => `${p}0 · Official Exam Compilations (Final + Midterm + Blackboard)`],
+        [/^((?:\d{2}\.\s*)?)(\d+)\s*·\s*(?:📚\s*)?بنك الشابتر(?: الشامل \(تدريبات\))?$/, (_, p, n) => `${p}${n} · Comprehensive Chapter Bank (Practice)`],
+        [/^ملخص الذكاء الاصطناعي — ص (\d+) \(High-Yield\)$/, (_, p) => `AI Summary — Page ${p} (High-Yield)`],
+        [/^ملخص الذكاء الاصطناعي — ص (\d+)$/, (_, p) => `AI Summary — Page ${p}`],
+        [/^ملخص الثقافة الإسلامية — ص (\d+)$/, (_, p) => `Islamic Culture Summary — Page ${p}`],
+        [/^كتاب 102 سلم — ص (\d+)$/, (_, p) => `Textbook (102 SALM) — Page ${p}`],
+        [/^عرض السلايد المرجعي \((.+)\)$/, (_, x) => `View Reference Slide (${translateCore(x)})`],
         [/^الكل \($/, () => 'All ('],
         [/^تجميعات \($/, () => 'Exams ('],
         [/^تجميعات الاختبارات \($/, () => 'Exam Compilations ('],
@@ -728,8 +932,8 @@
         [/^دفعة (\d+)$/, (_, y) => `Batch ${y}`],
         [/^(\d+) متتالية$/, (_, n) => `${n} Streak`],
         [/^(\d+) إجابات صحيحة متتالية • (.+)$/, (_, n) => `${n} Correct Streak!`],
-        [/^(\d+)\/(\d+) لاب$/, (_, a, b) => `${a}/${b} Labs`],
-        [/^(\d+)\/(\d+) محاضرة$/, (_, a, b) => `${a}/${b} Lectures`],
+        [/^(\d+)\/(\d+) لاب(?: \((\d+)%\))?$/, (_, a, b, p) => p !== undefined ? `${a}/${b} Labs (${p}%)` : `${a}/${b} Labs`],
+        [/^(\d+)\/(\d+) محاضرة(?: \((\d+)%\))?$/, (_, a, b, p) => p !== undefined ? `${a}/${b} Lectures (${p}%)` : `${a}/${b} Lectures`],
         [/^المركز #(\d+)$/, (_, n) => `Rank #${n}`],
         [/^ابدأ لتتصدر$/, () => 'Start to Rank'],
         [/^رتبتك الحالية: (.+)$/, (_, t) => `Current Rank: ${EXACT_MAP[t] || t}`],
@@ -767,7 +971,46 @@
         [/^خطة وChecklist محاضرات النظري \((\d+) Lectures\)$/, (_, n) => `Theory Lectures Checklist (${n} Lectures)`],
         [/^أخطائي \((\d+)\/2\)$/, (_, n) => `Mistakes (${n}/2)`],
         [/^السؤال #(\d+) • (.+)$/, (_, n, rest) => `Question #${n} • ${rest}`],
-        [/^مشهد (\d+)$/, (_, n) => `Scene ${n}`]
+        [/^مشهد (\d+)$/, (_, n) => `Scene ${n}`],
+        [/^كل المادة \((\d+)\)$/, (_, n) => `All Subject (${n})`],
+        [/^كل التجميعات \((\d+)\)$/, (_, n) => `All Compilations (${n})`],
+        [/^كل التدريبات \((\d+)\)$/, (_, n) => `All Practice (${n})`],
+        [/^المحاكي \((\d+) (?:محطة|سؤال)\)$/, (_, n) => `Simulator (${n})`],
+        [/^تقرير \((\d+) (?:محطة|سؤال)\)$/, (_, n) => `Report (${n})`],
+        [/^1v1 ضد (.+)$/, (_, n) => `1v1 vs. ${n}`],
+        [/^إعادة المواجهة 1v1 ضد (.+)$/, (_, n) => `Rematch 1v1 vs. ${n}`],
+        [/^إعادة تحدي 1v1 \((\d+) (?:محطة|سؤال)\)$/, (_, n) => `Rematch 1v1 (${n})`],
+        [/^تحدي 1v1 \((\d+) (?:محطة|سؤال)\)$/, (_, n) => `1v1 Challenge (${n})`],
+        [/^تحدي صاحبي 1v1 \((\d+) (?:محطة|سؤال)\)$/, (_, n) => `1v1 Friend Duel (${n})`],
+        [/^تحدي 1v1 مخصص \((\d+) (?:محطة|سؤال)\)$/, (_, n) => `Custom 1v1 Challenge (${n})`],
+        [/^تحدي 1v1 المشترك \((\d+) (?:محطة|سؤال)\)$/, (_, n) => `Shared 1v1 Challenge (${n})`],
+        [/^مواجهة 1v1 ضد (.+) \((\d+) (?:محطة|سؤال)\)$/, (_, n, c) => `1v1 Duel vs. ${n} (${c})`],
+        [/^كفو يا بطل! هزمت (.+) في مواجهة 1v1!$/, (_, n) => `Well done! You beat ${n} in the 1v1 duel!`],
+        [/^تفوّق عليك (.+) هذه المرة!$/, (_, n) => `${n} edged ahead this time!`],
+        [/^تعادل تاريخي مع (.+)!$/, (_, n) => `Historic tie with ${n}!`],
+        [/^سجّلت (\d+)\/(\d+) في (\d+:\d+) — أرسل التحدي لصاحبك الآن!$/, (_, a, b, t) => `You scored ${a}/${b} in ${t} — send the challenge now!`],
+        [/^الهدف: أعلى من (\d+)\/(\d+) \(أو أسرع من (\d+:\d+)\)$/, (_, a, b, t) => `Target: beat ${a}/${b} (or faster than ${t})`],
+        [/^تفوّقت عليه بفارق (\d+) (?:محطات|أسئلة) صحيحة \((\d+)\/(\d+) مقابل (\d+)\/(\d+)\)$/, (_, d, a, b, c, e) => `You won by ${d} correct (${a}/${b} vs. ${c}/${e})`],
+        [/^تقدّم عليك بفارق (\d+) (?:محطات|أسئلة) \((\d+)\/(\d+) مقابل (\d+)\/(\d+)\) — جرب تردّها الآن!$/, (_, d, a, b, c, e) => `They led by ${d} (${a}/${b} vs. ${c}/${e}) — try a rematch!`],
+        [/^تعادلتما في الدرجة \((\d+)\/(\d+)\) لكنك حسمتها بسرعة بفارق (\d+) ثانية$/, (_, a, b, s) => `Tied at ${a}/${b}, but you won by being ${s}s faster!`],
+        [/^تعادلتما في الدرجة \((\d+)\/(\d+)\) لكنه كان أسرع منك بفارق (\d+) ثانية!$/, (_, a, b, s) => `Tied at ${a}/${b}, but they were ${s}s faster!`],
+        [/^نفس الدرجة \((\d+)\/(\d+)\) ونفس الوقت بالثانية \((\d+:\d+)\)!$/, (_, a, b, t) => `Exact same score (${a}/${b}) and exact same time (${t})!`],
+        [/^نسخة صالحة \((.+)\): (\d+) متقنة • (\d+) جدول SM-2 • (\d+) مفضلة • (\d+) أخطاء$/, (_, u, m, s, b, k) => `Valid Backup (${u}): ${m} mastered • ${s} SM-2 • ${b} bookmarks • ${k} mistakes`],
+        [/^قائمة مفضلة (.+) فارغة حالياً\.$/, (_, s) => `${EXACT_MAP[s] || s} bookmarks list is empty.`],
+        [/^لا توجد أخطاء مسجلة في (.+) حالياً — أحسنت!$/, (_, s) => `No recorded mistakes in ${EXACT_MAP[s] || s} — great job!`],
+        [/^اكتب كلمة للبحث داخل (.+)\.$/, (_, s) => `Enter a keyword to search in ${EXACT_MAP[s] || s}.`],
+        [/^هل تريد تصفير جميع إحصائيات وجدول المراجعة المتباعدة \(SM-2\) ومفضلة وأخطاء (.+)؟$/, (_, s) => `Reset all progress, SM-2 schedule, bookmarks & mistakes for ${EXACT_MAP[s] || s}?`],
+        [/^صور السلايدات المرجعية لم تُرفع بعد في مجلد (.+) على GitHub\.$/, (_, d) => `Reference slide images have not been uploaded to ${d} yet.`],
+        [/^لا توجد (?:محاضرات|لابات) مضافة حالياً — ستظهر تلقائياً فور إضافتها من الأدمن$/, () => 'No items added yet — they will appear automatically once published.'],
+        [/^تم نسخ بيانات البلاغ كاملة! يمكنك لصقها مباشرة في (.+)\.$/, (_, h) => `Full report copied! You can paste it directly into ${h}.`],
+        [/^تعذّر الإرسال المباشر — تم نسخ البلاغ تلقائياً لحافظتك لإرساله عبر (.+)\.$/, (_, h) => `Direct send failed — report copied automatically to send via ${h}.`],
+        [/^قسم التدريبات العملية • (.+)$/, (_, s) => `Practical Drills • ${s}`],
+        [/^قسم التدريبات النظرية • (.+)$/, (_, s) => `Theory Drills • ${s}`],
+        [/^تم نسخ رابط تحدي 1v1 \((\d+) (?:محطة|سؤال)\) متضمّناً اسمك ودرجتك \((\d+)\/(\d+)\) ووقتك \((\d+:\d+)\)!([\s\S]*)$/, (_, c, a, b, t) => `1v1 challenge link (${c} Qs) copied with your name, score (${a}/${b}) & time (${t})! Send it to your friend now!`],
+        [/^تم نسخ رابط تحدي 1v1 \((\d+) (?:محطة|سؤال)\)!.*$/, (_, c) => `1v1 challenge link (${c} Qs) copied! Finish a session to attach your score & time automatically.`],
+        [/^(.+) \((\d+) بطاقة\)$/, (_, s, n) => `${EXACT_MAP[s] || s} (${n} Cards)`],
+        [/^(.+) \(بالكامل\)$/, (_, s) => `${s} (Full)`],
+        [/^(.+) • (.+) \(السؤال (\d+) من (\d+)\)$/, (_, s, l, a, b) => `${s} • ${l} (Q ${a} of ${b})`]
     ];
 
     function translateCore(core) {
@@ -794,15 +1037,19 @@
         if (trimmed === '➡️') return raw.replace(trimmed, '←');
         if (!AR_RE.test(trimmed)) return raw;
 
-        // 1. Direct exact match on trimmed string
+        // 1. Direct exact match on trimmed or whitespace-collapsed string
+        const collapsed = trimmed.replace(/\s+/g, ' ');
         if (Object.prototype.hasOwnProperty.call(EXACT_MAP, trimmed)) {
             return raw.replace(trimmed, EXACT_MAP[trimmed]);
         }
+        if (collapsed !== trimmed && Object.prototype.hasOwnProperty.call(EXACT_MAP, collapsed)) {
+            return raw.replace(trimmed, EXACT_MAP[collapsed]);
+        }
 
         // 2. Preserve leading/trailing symbols/emojis and translate the core text
-        const leadMatch = trimmed.match(LEAD_SYM_RE);
+        const leadMatch = collapsed.match(LEAD_SYM_RE);
         const lead = leadMatch ? leadMatch[0] : '';
-        const rest = trimmed.slice(lead.length);
+        const rest = collapsed.slice(lead.length);
         const trailMatch = rest.match(TRAIL_SYM_RE);
         const trail = trailMatch ? trailMatch[0] : '';
         const core = rest.slice(0, rest.length - trail.length).trim();
@@ -1029,6 +1276,14 @@
                 return origConfirm(msg, opts);
             };
             window.med26Confirm._i18nWrapped = true;
+        }
+        if (typeof window.prompt === 'function' && !window.prompt._i18nWrapped) {
+            const origPrompt = window.prompt.bind(window);
+            const wrappedPrompt = function (msg, defVal) {
+                return origPrompt(currentLang === 'en' ? translateInline(String(msg || '')) : msg, defVal);
+            };
+            wrappedPrompt._i18nWrapped = true;
+            window.prompt = wrappedPrompt;
         }
     }
 
