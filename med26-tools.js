@@ -425,7 +425,7 @@
             '⏰': 'alarm', '⏳': 'hourglass', '⚡': 'bolt', '⚔️': 'swords', '⚔': 'swords', '🖼️': 'atlas', '🖼': 'atlas',
             '🔥': 'flame', '🏆': 'trophy', '👑': 'crown', '🥇': 'medal', '🥈': 'medal', '🥉': 'medal',
             '⭐': 'starFill', '🌟': 'starFill', '☆': 'star', '📌': 'pin', '🧪': 'flask', '🔬': 'micro',
-            '📖': 'bookOpen', '📚': 'books', '📅': 'calendar', '✅': 'check', '✔️': 'check', '✔': 'check',
+            '📖': 'bookOpen', '📘': 'bookOpen', '📚': 'books', '📅': 'calendar', '✅': 'check', '✔️': 'check', '✔': 'check',
             '☑️': 'check', '☑': 'check', '☐': 'uncheck', '❌': 'crossCircle', '🖨️': 'print', '🖨': 'print',
             '📄': 'doc', '📋': 'clipboard', '📂': 'folder', '🔍': 'search', '🌙': 'moon', '☀️': 'sun', '☀': 'sun',
             '🔆': 'sun', '🖤': 'amoled', '🌌': 'orbit', '🔊': 'soundOn', '🔇': 'soundOff', '🎵': 'music',
@@ -498,28 +498,17 @@
         };
         window.upgradeMed26Icons = safeUpgradeTree;
 
-        let pendingTimer = null;
-        const pendingRoots = new Set();
         const IGNORE_MUT_IDS = /^(cd-|pomo-|timer-|mq-counter|station-timer)/;
-        const scheduleUpgrade = (targetNode) => {
+        const collectUpgradeTarget = (targetNode, bucket) => {
             if (!targetNode || _isUpgradingIco) return;
             const el = targetNode.nodeType === 1 ? targetNode : targetNode.parentElement;
-            if (!el || SKIP_TAGS.has(el.tagName)) return;
+            if (!el || !el.isConnected || SKIP_TAGS.has(el.tagName)) return;
             if (el.id && IGNORE_MUT_IDS.test(el.id)) return;
             if (el.closest && (el.closest(SKIP_SELECTORS) || el.closest('.med26-ico'))) return;
             const txt = el.textContent || '';
             EMOJI_RE.lastIndex = 0;
             if (!EMOJI_RE.test(txt)) return;
-            pendingRoots.add(el);
-            if (pendingTimer) return;
-            pendingTimer = setTimeout(() => {
-                pendingTimer = null;
-                const batch = Array.from(pendingRoots);
-                pendingRoots.clear();
-                for (const node of batch) {
-                    if (node && node.isConnected) safeUpgradeTree(node);
-                }
-            }, 90);
+            bucket.add(el);
         };
 
         const boot = () => {
@@ -528,16 +517,22 @@
             if (typeof MutationObserver !== 'undefined' && document.body) {
                 new MutationObserver(muts => {
                     if (_isUpgradingIco) return;
+                    const batch = new Set();
                     for (const m of muts) {
                         if (m.type === 'childList' && m.addedNodes.length) {
                             for (const nd of m.addedNodes) {
                                 if (nd.nodeType === 1 && nd.classList && nd.classList.contains('med26-ico')) continue;
-                                scheduleUpgrade(nd.nodeType === 1 ? nd : m.target);
+                                collectUpgradeTarget(nd.nodeType === 1 ? nd : m.target, batch);
                             }
                         } else if (m.type === 'characterData' && m.target && m.target.nodeValue) {
                             EMOJI_RE.lastIndex = 0;
-                            if (EMOJI_RE.test(m.target.nodeValue)) scheduleUpgrade(m.target);
+                            if (EMOJI_RE.test(m.target.nodeValue)) collectUpgradeTarget(m.target, batch);
                         }
+                    }
+                    if (!batch.size) return;
+                    // ترقية الأيقونات فوراً داخل الـ Microtask قبل أن يرسم المتصفح أي إطار (Zero-Flicker)
+                    for (const node of batch) {
+                        if (node && node.isConnected) safeUpgradeTree(node);
                     }
                 }).observe(document.body, { childList: true, subtree: true, characterData: true });
             }

@@ -23,7 +23,8 @@
         {"id": "THEORY_BIOCHEMISTRY", "name": "Biochemistry", "color": "#fbbf24", "track": "theory", "era": "final", "hidden": false, "labs": ["Cell Death: Apoptosis and Necrosis (Tutorial)", "Tumor Markers"]},
         {"id": "THEORY_MICROBIOLOGY", "name": "Microbiology", "color": "#34d399", "track": "theory", "era": "final", "hidden": false, "labs": ["Bacteria and Mechanism of Antibiotic Resistance", "Human Herpesviruses", "Pathogenesis of Fungal Infections", "Introduction to Medical Parasitology", "Tutorial: Pathogenesis of Viral Infections", "Infection Prevention and Antimicrobial Stewardship"]},
         {"id": "THEORY_HISTOLOGY", "name": "Histology", "color": "#38bdf8", "track": "theory", "era": "final", "hidden": false, "labs": ["Chromosomes 1: Morphology and Structure", "Chromosomes 2: Karyotyping and Nomenclature", "Structure of Small Blood Vessels"]},
-        {"id": "THEORY_PHARMACOLOGY", "name": "Pharmacology", "color": "#f472b6", "track": "theory", "era": "final", "hidden": false, "labs": ["Inhibitors of Microbial Protein Synthesis", "β-Lactam Antibiotics and Other Cell-Wall Inhibitors", "Aminoglycosides", "Sulfonamides, Trimethoprim and Fluoroquinolones", "Anti-fungal Drugs", "Antimicrobial Stewardship: Two Clinical Cases", "Autocoids I", "Autocoids II: Histamine and Serotonin"]}
+        {"id": "THEORY_PHARMACOLOGY", "name": "Pharmacology", "color": "#f472b6", "track": "theory", "era": "final", "hidden": false, "labs": ["Inhibitors of Microbial Protein Synthesis", "β-Lactam Antibiotics and Other Cell-Wall Inhibitors", "Aminoglycosides", "Sulfonamides, Trimethoprim and Fluoroquinolones", "Anti-fungal Drugs", "Antimicrobial Stewardship: Two Clinical Cases", "Autocoids I", "Autocoids II: Histamine and Serotonin"]},
+        {"id": "THEORY_PHYSIOLOGY", "name": "Physiology", "color": "#2dd4bf", "track": "theory", "era": "final", "hidden": false, "labs": ["Hemostasis"]}
     ];
 
     const DEFAULT_SUBJECTS = [
@@ -1865,7 +1866,7 @@
             const highYieldOnly = !!document.getElementById('custom-highyield')?.checked;
 
             const checkedSubjectsLow = checkedSubjects.map(s => String(s || '').trim().toLowerCase());
-            return qArr.filter(q => {
+            const filteredCustom = qArr.filter(q => {
                 if (!checkedSubjectsLow.includes(String(q.subject || '').trim().toLowerCase())) return false;
                 if (hasSubLabs) {
                     const qLabLow = (q.lab || '').toLowerCase();
@@ -1881,6 +1882,7 @@
                 if (highYieldOnly && !q.highYield) return false;
                 return true;
             });
+            return IS_THEORY ? sortTheoryQuestionsForSession(filteredCustom) : filteredCustom;
         };
 
         if (typeof window.updateCustomCount === 'function') window.updateCustomCount();
