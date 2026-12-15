@@ -17,13 +17,95 @@
         window.MED26_MULTIPAGE_MODE = false;
     }
 
-    // المواد الافتراضية للعملي فقط — أما النظري فيبدأ فارغاً بالكامل ليضيفه فريق التجميعات من الأدمن
+    // المواد الافتراضية للعملي + مواد ومحاضرات الفاينال للنظري (مطابقة 100% لبطاقات النظري MedQuest)
+    const DEFAULT_THEORY_FINAL_SUBJECTS = [
+        {"id": "THEORY_PATHOLOGY", "name": "Pathology", "color": "#fb7185", "track": "theory", "era": "final", "hidden": false, "labs": ["Hemodynamic Disorders: Thrombosis, Embolism, Infarction and Shock", "Pathology of Fungal Infection", "Amyloidosis (Pathology Tutorial)", "Nutritional Diseases", "Pathology of Chronic Inflammation", "Granulomatous Diseases (Seminar)", "Healing and Repair", "Spread of Malignant Tumors", "Granulomatous Inflammation (CBL 3)", "Inflammation CBL: Acute Appendicitis"]},
+        {"id": "THEORY_BIOCHEMISTRY", "name": "Biochemistry", "color": "#fbbf24", "track": "theory", "era": "final", "hidden": false, "labs": ["Cell Death: Apoptosis and Necrosis (Tutorial)", "Tumor Markers"]},
+        {"id": "THEORY_MICROBIOLOGY", "name": "Microbiology", "color": "#34d399", "track": "theory", "era": "final", "hidden": false, "labs": ["Bacteria and Mechanism of Antibiotic Resistance", "Human Herpesviruses", "Pathogenesis of Fungal Infections", "Introduction to Medical Parasitology", "Tutorial: Pathogenesis of Viral Infections", "Infection Prevention and Antimicrobial Stewardship"]},
+        {"id": "THEORY_HISTOLOGY", "name": "Histology", "color": "#38bdf8", "track": "theory", "era": "final", "hidden": false, "labs": ["Chromosomes 1: Morphology and Structure", "Chromosomes 2: Karyotyping and Nomenclature", "Structure of Small Blood Vessels"]},
+        {"id": "THEORY_PHARMACOLOGY", "name": "Pharmacology", "color": "#f472b6", "track": "theory", "era": "final", "hidden": false, "labs": ["Inhibitors of Microbial Protein Synthesis", "β-Lactam Antibiotics and Other Cell-Wall Inhibitors", "Aminoglycosides", "Sulfonamides, Trimethoprim and Fluoroquinolones", "Anti-fungal Drugs", "Antimicrobial Stewardship: Two Clinical Cases", "Autocoids I", "Autocoids II: Histamine and Serotonin"]}
+    ];
+
     const DEFAULT_SUBJECTS = [
         { id: 'MICROBIOLOGY', name: 'MICROBIOLOGY', color: '#10b981', track: 'practical', hidden: false, labs: ['Gram-positive Bacteria', 'Gram-negative Bacteria', 'Antibiotic Susceptibility', 'Molecular Techniques', 'Parasitic Diseases'] },
         { id: 'PATHOLOGY', name: 'PATHOLOGY', color: '#f43f5e', track: 'practical', hidden: false, labs: ['Cell injury & Adaptation', 'Inflammation', 'Hemodynamic Disorders', 'Neoplasia'] },
         { id: 'HISTOLOGY', name: 'HISTOLOGY', color: '#a855f7', track: 'practical', hidden: false, labs: ['Loose Connective Tissues', 'Small Blood Vessels'] },
-        { id: 'SURGERY', name: 'SURGERY', color: '#0ea5e9', track: 'practical', hidden: false, labs: ['Breast Cancer'] }
+        { id: 'SURGERY', name: 'SURGERY', color: '#0ea5e9', track: 'practical', hidden: false, labs: ['Breast Cancer'] },
+        ...DEFAULT_THEORY_FINAL_SUBJECTS
     ];
+
+    function mergeWithDefaultTheorySubjects(activeNormalized) {
+        const defaults = normalizeSubjectsList(DEFAULT_THEORY_FINAL_SUBJECTS);
+        const merged = Array.isArray(activeNormalized) ? activeNormalized.map(s => Object.assign({}, s, { labs: (s.labs || []).map(l => Object.assign({}, l)) })) : [];
+        defaults.forEach(defSub => {
+            const existing = merged.find(s => (s.track || 'practical') === 'theory' && s.era === THEORY_ACTIVE_ERA && s.name.trim().toLowerCase() === defSub.name.trim().toLowerCase());
+            if (!existing) {
+                merged.push(defSub);
+            } else {
+                const existLabLow = new Set((existing.labs || []).map(l => l.name.trim().toLowerCase()));
+                (defSub.labs || []).forEach(dl => {
+                    if (!existLabLow.has(dl.name.trim().toLowerCase())) {
+                        existing.labs.push(dl);
+                        existLabLow.add(dl.name.trim().toLowerCase());
+                    }
+                });
+            }
+        });
+        return merged;
+    }
+
+    function parseTheoryQuestionYear(q) {
+        const raw = String(q?.year || q?.badgeText || '').trim();
+        const m4 = raw.match(/\b(20\d{2})\b/);
+        if (m4) return parseInt(m4[1], 10);
+        const m2 = raw.match(/(?:^|\D)(1[89]|2\d)(?:$|\D)/);
+        if (m2) return 2000 + parseInt(m2[1], 10);
+        return 0;
+    }
+
+    // الترتيب الإلزامي للنظري: التجميعات أولاً تنازلياً حسب السنة (2025 -> 2020/2019)، ثم التدريبات بالترتيب
+    function sortTheoryQuestionsForSession(list) {
+        if (!Array.isArray(list)) return [];
+        return list.map((q, idx) => ({ q, idx })).sort((a, b) => {
+            const aComp = String(a.q?.category || 'compilation').trim().toLowerCase() === 'compilation' ? 0 : 1;
+            const bComp = String(b.q?.category || 'compilation').trim().toLowerCase() === 'compilation' ? 0 : 1;
+            if (aComp !== bComp) return aComp - bComp;
+            if (aComp === 0) {
+                const ay = parseTheoryQuestionYear(a.q);
+                const by = parseTheoryQuestionYear(b.q);
+                if (ay !== by) return by - ay;
+            }
+            const ao = typeof a.q?.order === 'number' ? a.q.order : (Number(a.q?.id) || a.idx);
+            const bo = typeof b.q?.order === 'number' ? b.q.order : (Number(b.q?.id) || b.idx);
+            if (ao !== bo) return ao - bo;
+            return a.idx - b.idx;
+        }).map(x => x.q);
+    }
+    window.sortTheoryQuestionsForSession = sortTheoryQuestionsForSession;
+
+    const _preloadedTheoryRefSlides = new Set();
+    function preloadTheoryRefSlides(fromIdx) {
+        if (!IS_THEORY || !Array.isArray(currentList)) return;
+        [fromIdx + 1, fromIdx + 2].forEach(i => {
+            const nq = currentList[i];
+            if (!nq || !nq.refSlide || _preloadedTheoryRefSlides.has(nq.refSlide)) return;
+            _preloadedTheoryRefSlides.add(nq.refSlide);
+            const im = new Image(); im.decoding = 'async'; im.src = nq.refSlide;
+        });
+    }
+
+    window.openTheoryRefSlide = function(src) {
+        if (!src) return;
+        const zImg = document.getElementById('zoom-img');
+        if (zImg) {
+            zImg.onerror = function() {
+                this.onerror = null;
+                if (typeof closeZoomModal === 'function') closeZoomModal();
+                if (typeof med26Toast === 'function') med26Toast('📄 تعذر تحميل صورة السلايد المرجعي.');
+            };
+        }
+        if (typeof openZoomModal === 'function') openZoomModal(src);
+    };
 
     function getQuestionsArray() {
         if (typeof questionsDB !== 'undefined' && Array.isArray(questionsDB)) return questionsDB;
@@ -2191,22 +2273,29 @@
                     return;
                 }
 
-                grid.innerHTML = filtered.map(q => {
+                const sortedAtlas = sortTheoryQuestionsForSession(filtered);
+                grid.innerHTML = sortedAtlas.map(q => {
                     const imgHtml = q.customImage
                         ? `<div class="bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl p-2 flex items-center justify-center"><img src="${q.customImage}" loading="lazy" onclick="openZoomModal(this.src)" class="w-full h-40 object-contain rounded-lg cursor-zoom-in"></div>`
+                        : '';
+                    const tagMeta = q.badgeText || q.year || '';
+                    const safeRef = q.refSlide ? String(q.refSlide).replace(/'/g, "\'") : '';
+                    const refBtnHtml = q.refSlide
+                        ? `<button type="button" onclick="window.openTheoryRefSlide('${safeRef}')" class="pill-btn px-3 py-1.5 rounded-xl text-xs font-extrabold text-sky-300 border-sky-400/40">📄 ${q.refSlideLabel || 'Slide'}</button>`
                         : '';
                     return `
                         <div class="app-card rounded-2xl p-4 flex flex-col justify-between space-y-3">
                             <div class="space-y-2.5">
                                 <div class="flex justify-between items-center gap-1">
                                     <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase bg-rose-500/20 text-rose-200 border border-rose-400/40">${q.subject}</span>
-                                    <span class="text-[11px] text-[var(--text-muted)] font-bold truncate">${q.lab} (${q.year || ''})</span>
+                                    <span class="text-[11px] text-[var(--text-muted)] font-bold truncate">${q.lab}${tagMeta ? ' (' + tagMeta + ')' : ''}</span>
                                 </div>
                                 ${imgHtml}
                                 <div class="text-xs sm:text-sm font-extrabold text-white text-left leading-relaxed" dir="ltr">${q.q}</div>
                                 <div class="bg-emerald-950/35 border border-emerald-500/40 rounded-xl p-3 text-left text-xs font-bold leading-relaxed" dir="ltr">${q.a}</div>
                             </div>
-                            <div class="flex justify-end pt-2 border-t border-[var(--border-color)]">
+                            <div class="flex justify-between items-center gap-2 pt-2 border-t border-[var(--border-color)]">
+                                <div>${refBtnHtml}</div>
                                 <button onclick="openStationFromAtlas(${q.id})" class="gold-btn px-3.5 py-1.5 rounded-xl text-xs font-black">تدرّب على السؤال ⬅️</button>
                             </div>
                         </div>
@@ -2536,13 +2625,10 @@
 
     function applyAllSyncedUI(rawSubjectsList) {
         const normalized = normalizeSubjectsList(rawSubjectsList);
-        if (normalized.length > 0) {
-            const activeNormalized = normalized.filter(s => (s.track || 'practical') !== 'theory' || s.era === THEORY_ACTIVE_ERA);
-            window.MED26_ALL_SUBJECTS = activeNormalized;
-            window.MED26_DYNAMIC_SUBJECTS = activeNormalized.filter(s => (s.track || 'practical') === CURRENT_TRACK && !s.hidden);
-        } else {
-            window.MED26_DYNAMIC_SUBJECTS = [];
-        }
+        const baseFiltered = normalized.filter(s => (s.track || 'practical') !== 'theory' || s.era === THEORY_ACTIVE_ERA);
+        const activeNormalized = mergeWithDefaultTheorySubjects(baseFiltered);
+        window.MED26_ALL_SUBJECTS = activeNormalized;
+        window.MED26_DYNAMIC_SUBJECTS = activeNormalized.filter(s => (s.track || 'practical') === CURRENT_TRACK && !s.hidden);
         const visibleForTrack = window.MED26_DYNAMIC_SUBJECTS;
         syncChecklistLabs(visibleForTrack);
         syncHomeSubjectsGrid(visibleForTrack);
@@ -2688,6 +2774,39 @@
             const aiBtn = document.getElementById('ai-floating-btn');
             if (aiBtn) aiBtn.classList.remove('hidden');
 
+            // زر عرض السلايد المرجعي داخل صندوق الإجابة النموذجية (يظهر بعد الإجابة دون حرق السؤال)
+            const ansBoxEl = document.getElementById('answer-box');
+            const ansHeaderRow = ansBoxEl ? ansBoxEl.firstElementChild : null;
+            if (ansHeaderRow) {
+                let refBtn = document.getElementById('theory-slide-ref-btn');
+                if (!refBtn) {
+                    refBtn = document.createElement('button');
+                    refBtn.id = 'theory-slide-ref-btn';
+                    refBtn.type = 'button';
+                    refBtn.className = 'hidden pill-btn px-3 py-1 rounded-xl text-xs font-extrabold flex items-center gap-1.5 text-sky-300 border-sky-400/40';
+                    const speakBtn = ansHeaderRow.querySelector('button[onclick*="speakCurrentAnswer"]');
+                    if (speakBtn) {
+                        const actionsWrap = document.createElement('div');
+                        actionsWrap.className = 'flex flex-wrap items-center gap-2';
+                        speakBtn.parentNode.insertBefore(actionsWrap, speakBtn);
+                        actionsWrap.appendChild(refBtn);
+                        actionsWrap.appendChild(speakBtn);
+                    } else {
+                        ansHeaderRow.appendChild(refBtn);
+                    }
+                }
+                if (q.refSlide) {
+                    const lbl = q.refSlideLabel || 'Slide';
+                    const safeSrc = String(q.refSlide).replace(/'/g, "\'");
+                    refBtn.setAttribute('onclick', `window.openTheoryRefSlide('${safeSrc}')`);
+                    refBtn.innerHTML = `<span>📄</span><span>عرض السلايد المرجعي (${lbl})</span>`;
+                    refBtn.classList.remove('hidden');
+                } else {
+                    refBtn.classList.add('hidden');
+                }
+            }
+            preloadTheoryRefSlides(currentIndex);
+
             setTimeout(() => {
                 const ansBox = document.getElementById('answer-box');
                 if (ansBox) {
@@ -2733,7 +2852,7 @@
                     if (typeof currentStreak !== 'undefined') currentStreak = 0;
                     if (typeof maxSessionStreak !== 'undefined') maxSessionStreak = 0;
                     if (typeof updateStreakUI === 'function') updateStreakUI();
-                    currentList = matches; currentIndex = 0;
+                    currentList = IS_THEORY ? sortTheoryQuestionsForSession(matches) : matches; currentIndex = 0;
                     const unit = IS_THEORY ? 'سؤال' : 'محطة';
                     const titleEl = document.getElementById('trainer-title');
                     if (titleEl) {
@@ -2773,8 +2892,9 @@
                         med26Toast(IS_THEORY ? 'لا توجد أسئلة نظري مطابقة لهذا الخيار حالياً.' : 'لا توجد محطات مطابقة لهذا الخيار حالياً.');
                         return;
                     }
-                    if (filtered.length !== currentList.length) {
-                        currentList = filtered; currentIndex = 0; renderQuestion();
+                    const finalSorted = IS_THEORY ? sortTheoryQuestionsForSession(filtered) : filtered;
+                    if (IS_THEORY || finalSorted.length !== currentList.length) {
+                        currentList = finalSorted; currentIndex = 0; renderQuestion();
                     }
                 }
             }
