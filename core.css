@@ -4912,51 +4912,82 @@ body[data-track="ai"].light-mode .med26-sb-val-badge { color: #be185d !important
     }
 }
 
-/* تثبيت زر المناضل (AI) بشكل قاطع أسفل يسار الشاشة في الكمبيوتر والآيباد والجوال */
+/* زر المناضل (AI) مصغّر جداً (أيقونة دائرية أنيقة وغير مزعجة أسفل اليسار في جميع الأجهزة) */
 #ai-floating-btn {
     position: fixed !important;
     top: auto !important;
     right: auto !important;
-    left: 16px !important;
-    bottom: 18px !important;
+    left: 12px !important;
+    bottom: 14px !important;
     z-index: 45 !important;
-    width: auto !important;
-    max-width: max-content !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    max-width: 36px !important;
+    padding: 0 !important;
+    gap: 0 !important;
     overflow: hidden !important;
-    border-radius: 999px !important;
-    padding: 9px 15px !important;
-    font-size: 12px !important;
-    box-shadow: 0 14px 32px -8px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(235, 210, 164, 0.35) !important;
+    border-radius: 9999px !important;
+    justify-content: center !important;
+    align-items: center !important;
+    font-size: 15px !important;
+    line-height: 1 !important;
+    opacity: 0.72 !important;
+    box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(235, 210, 164, 0.32) !important;
+    transition: opacity 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+#ai-floating-btn:hover,
+#ai-floating-btn:focus-visible {
+    opacity: 1 !important;
+    transform: scale(1.08) !important;
+    box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.78), 0 0 0 1.5px rgba(235, 210, 164, 0.55) !important;
+}
+#ai-floating-btn .ai-btn-label {
+    display: none !important;
+}
+#ai-floating-btn > span:first-child {
+    font-size: 16px !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+#ai-floating-btn .med26-ico {
+    width: 17px !important;
+    height: 17px !important;
 }
 @media (max-width: 1279px) {
     body.in-trainer-view #ai-floating-btn,
     body.in-anki-player-view #ai-floating-btn {
-        bottom: 76px !important;
+        bottom: 72px !important;
     }
 }
 html.is-ipad-or-touch body.in-trainer-view #ai-floating-btn,
 html.is-ipad-or-touch body.in-anki-player-view #ai-floating-btn {
-    bottom: 76px !important;
+    bottom: 72px !important;
 }
 @media (max-width: 767px) {
     #ai-floating-btn {
-        width: 44px !important;
-        height: 44px !important;
+        width: 34px !important;
+        height: 34px !important;
+        min-width: 34px !important;
+        max-width: 34px !important;
         padding: 0 !important;
         border-radius: 9999px !important;
         justify-content: center !important;
-        left: 12px !important;
+        left: 10px !important;
         right: auto !important;
-        bottom: 14px !important;
+        bottom: 12px !important;
         top: auto !important;
         z-index: 45 !important;
     }
-    #ai-floating-btn .ai-btn-label {
-        display: none !important;
+    #ai-floating-btn .med26-ico {
+        width: 16px !important;
+        height: 16px !important;
     }
     body.in-trainer-view #ai-floating-btn,
     body.in-anki-player-view #ai-floating-btn {
-        bottom: 72px !important;
+        bottom: 66px !important;
     }
 }
 body.med26-zen-mode #ai-floating-btn {
