@@ -4723,8 +4723,7 @@ body[data-track="ai"].light-mode .med26-sb-val-badge { color: #be185d !important
         will-change: auto !important;
         transition: opacity 0.22s ease, background 0.24s ease, border-color 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
     }
-    .med26-obsidian-card,
-    .comp-preview-frame {
+    .med26-obsidian-card {
         contain: layout style;
     }
 }
@@ -4859,14 +4858,17 @@ body[data-track="ai"].light-mode .med26-sb-val-badge { color: #be185d !important
 @media (max-width: 1023px) {
     .comp-preview-frame {
         height: auto !important;
-        min-height: 320px !important;
+        min-height: 0 !important;
         max-height: none !important;
         overflow: visible !important;
+        contain: none !important;
     }
     .comp-lec-pathway {
-        max-height: 440px !important;
-        overflow-y: auto !important;
-        -webkit-overflow-scrolling: touch;
+        flex: none !important;
+        max-height: none !important;
+        overflow: visible !important;
+        -webkit-overflow-scrolling: auto !important;
+        touch-action: pan-y !important;
     }
     .comp-editorial-list {
         padding-right: 16px !important;
@@ -5073,4 +5075,95 @@ html.is-ipad-or-touch .fog-layer {
 }
 html.is-ipad-or-touch #bg-Stage.med26-site-stage .med26-silk-bg {
     transform: none !important;
+}
+
+
+/* ============================================================================================
+   4. إصلاح جذري لتعليق قائمة المحاضرات (.comp-lec-pathway) على الآيباد (الطولي والعرضي) والجوال
+   ============================================================================================ */
+html.is-ipad-or-touch .comp-preview-frame,
+html.is-ipad-or-touch .med26-obsidian-card,
+html.is-ipad-or-touch #main-header.med26-luxury-header {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    contain: none !important;
+}
+html.is-ipad-or-touch body:not(.light-mode):not(.amoled-mode) .comp-preview-frame {
+    background: linear-gradient(155deg, rgba(24, 20, 16, 0.95) 0%, rgba(12, 10, 9, 0.98) 100%) !important;
+    box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 245, 220, 0.14) !important;
+}
+html.is-ipad-or-touch body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .comp-preview-frame {
+    background: linear-gradient(155deg, rgba(32, 10, 16, 0.95) 0%, rgba(14, 5, 8, 0.98) 100%) !important;
+}
+html.is-ipad-or-touch body[data-track="anki"]:not(.light-mode):not(.amoled-mode) .comp-preview-frame {
+    background: linear-gradient(155deg, rgba(11, 25, 46, 0.95) 0%, rgba(6, 14, 26, 0.98) 100%) !important;
+}
+html.is-ipad-or-touch body[data-track="islamic2"]:not(.light-mode):not(.amoled-mode) .comp-preview-frame {
+    background: linear-gradient(155deg, rgba(11, 29, 22, 0.95) 0%, rgba(5, 14, 10, 0.98) 100%) !important;
+}
+html.is-ipad-or-touch body[data-track="ai"]:not(.light-mode):not(.amoled-mode) .comp-preview-frame {
+    background: linear-gradient(155deg, rgba(31, 13, 23, 0.95) 0%, rgba(15, 6, 11, 0.98) 100%) !important;
+}
+
+/* إلغاء طبقات GPU المتراكمة (will-change + animation + sticky :hover transform) داخل قائمة المحاضرات على الأجهزة اللمسية */
+html.is-ipad-or-touch .comp-panel-animate,
+html.is-ipad-or-touch .comp-lec-item {
+    animation: none !important;
+    will-change: auto !important;
+    transition: border-color 0.18s ease, background-color 0.18s ease !important;
+}
+html.is-ipad-or-touch .comp-lec-item:hover,
+html.is-ipad-or-touch .comp-lec-item.is-open,
+html[lang="en"].is-ipad-or-touch .comp-lec-item:hover,
+html[lang="en"].is-ipad-or-touch .comp-lec-item.is-open {
+    transform: none !important;
+    box-shadow: none !important;
+}
+html.is-ipad-or-touch .comp-lec-item:hover .comp-lec-node,
+html.is-ipad-or-touch .comp-lec-item.is-open .comp-lec-node {
+    transform: none !important;
+}
+html.is-ipad-or-touch .comp-lec-action-btn:hover {
+    transform: none !important;
+}
+
+/* فتح وإغلاق درج المحاضرة بسلاسة فورية بدون تعليق grid-template-rows أثناء التمرير على iOS/iPadOS */
+html.is-ipad-or-touch .comp-lec-drawer {
+    display: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+}
+html.is-ipad-or-touch .comp-lec-item.is-open .comp-lec-drawer {
+    display: block !important;
+}
+
+/* على الآيباد بالوضع العرضي (>= 1024px): تمرير داخلي أصيل ومعزول بدون -webkit-overflow-scrolling: touch القديم */
+@media (min-width: 1024px) {
+    html.is-ipad-or-touch .comp-lec-pathway {
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        -webkit-overflow-scrolling: auto !important;
+        overscroll-behavior-y: contain !important;
+        touch-action: pan-y !important;
+        transform: translateZ(0);
+    }
+}
+
+/* نفس الحماية حتى لو تم فتح الموقع بمتصفح جوال/تابلت بدون كلاس is-ipad-or-touch */
+@media (hover: none) and (pointer: coarse) {
+    .comp-panel-animate,
+    .comp-lec-item {
+        animation: none !important;
+        will-change: auto !important;
+    }
+    .comp-lec-item:hover,
+    .comp-lec-item.is-open {
+        transform: none !important;
+        box-shadow: none !important;
+    }
+    .comp-lec-pathway {
+        -webkit-overflow-scrolling: auto !important;
+        overscroll-behavior-y: contain !important;
+        touch-action: pan-y !important;
+    }
 }

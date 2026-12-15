@@ -172,8 +172,9 @@
         try {
             const ua = navigator.userAgent || '';
             const isIPad = /iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const isMobUa = /Android|iPhone|iPod|Mobile|Tablet/i.test(ua);
             const isCoarseTouch = !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
-            if (isIPad || isCoarseTouch) document.documentElement.classList.add('is-ipad-or-touch');
+            if (isIPad || isMobUa || isCoarseTouch) document.documentElement.classList.add('is-ipad-or-touch');
         } catch (e) {}
         applyThemeMode(localStorage.getItem('med26_theme_mode') || 'dark');
         applyBgMotionPref(localStorage.getItem('med26_bg_motion_v2') !== 'off');
@@ -667,6 +668,8 @@
         });
     }
     function hoverAnkiSubjectRow(subName) {
+        if (document.documentElement.classList.contains('is-ipad-or-touch')) return;
+        if (window.matchMedia && window.matchMedia('(hover: none)').matches) return;
         if (selectedAnkiSubject === subName) return;
         clearTimeout(ankiHoverTimer);
         ankiHoverTimer = setTimeout(() => selectAnkiSubjectRow(subName), 75);

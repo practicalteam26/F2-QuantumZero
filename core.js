@@ -434,8 +434,9 @@ function toggleHomeExtrasDrawer() {
     try {
         const ua = navigator.userAgent || '';
         const isIPad = /iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const isMobUa = /Android|iPhone|iPod|Mobile|Tablet/i.test(ua);
         const isCoarseTouch = !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
-        if (isIPad || isCoarseTouch) document.documentElement.classList.add('is-ipad-or-touch');
+        if (isIPad || isMobUa || isCoarseTouch) document.documentElement.classList.add('is-ipad-or-touch');
     } catch (e) {}
 })();
 

@@ -2092,6 +2092,8 @@
     }
 
     window.hoverCompSubjectRow = function(subName) {
+        if (document.documentElement.classList.contains('is-ipad-or-touch')) return;
+        if (window.matchMedia && window.matchMedia('(hover: none)').matches) return;
         if (selectedCompSubjectName === subName) return;
         clearTimeout(compHoverIntentTimer);
         compHoverIntentTimer = setTimeout(() => {
