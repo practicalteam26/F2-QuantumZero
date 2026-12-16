@@ -17,14 +17,14 @@
         window.MED26_MULTIPAGE_MODE = false;
     }
 
-    // المواد الافتراضية للعملي + مواد ومحاضرات الفاينال للنظري (مطابقة 100% لبطاقات النظري MedQuest)
+    // المواد والمحاضرات المعتمدة للنظري حسب توزيع بنك الفاينال MED26 (6 مواد • 31 محاضرة)
     const DEFAULT_THEORY_FINAL_SUBJECTS = [
-        {"id": "THEORY_PATHOLOGY", "name": "Pathology", "color": "#fb7185", "track": "theory", "era": "final", "hidden": false, "labs": ["Hemodynamic Disorders: Thrombosis, Embolism, Infarction and Shock", "Pathology of Fungal Infection", "Amyloidosis (Pathology Tutorial)", "Nutritional Diseases", "Pathology of Chronic Inflammation", "Granulomatous Diseases (Seminar)", "Healing and Repair", "Spread of Malignant Tumors", "Granulomatous Inflammation (CBL 3)", "Inflammation CBL: Acute Appendicitis"]},
-        {"id": "THEORY_BIOCHEMISTRY", "name": "Biochemistry", "color": "#fbbf24", "track": "theory", "era": "final", "hidden": false, "labs": ["Cell Death: Apoptosis and Necrosis (Tutorial)", "Tumor Markers"]},
-        {"id": "THEORY_MICROBIOLOGY", "name": "Microbiology", "color": "#34d399", "track": "theory", "era": "final", "hidden": false, "labs": ["Bacteria and Mechanism of Antibiotic Resistance", "Human Herpesviruses", "Pathogenesis of Fungal Infections", "Introduction to Medical Parasitology", "Tutorial: Pathogenesis of Viral Infections", "Infection Prevention and Antimicrobial Stewardship"]},
-        {"id": "THEORY_HISTOLOGY", "name": "Histology", "color": "#38bdf8", "track": "theory", "era": "final", "hidden": false, "labs": ["Chromosomes 1: Morphology and Structure", "Chromosomes 2: Karyotyping and Nomenclature", "Structure of Small Blood Vessels"]},
-        {"id": "THEORY_PHARMACOLOGY", "name": "Pharmacology", "color": "#f472b6", "track": "theory", "era": "final", "hidden": false, "labs": ["Inhibitors of Microbial Protein Synthesis", "β-Lactam Antibiotics and Other Cell-Wall Inhibitors", "Aminoglycosides", "Sulfonamides, Trimethoprim and Fluoroquinolones", "Anti-fungal Drugs", "Antimicrobial Stewardship: Two Clinical Cases", "Autocoids I", "Autocoids II: Histamine and Serotonin"]},
-        {"id": "THEORY_PHYSIOLOGY", "name": "Physiology", "color": "#2dd4bf", "track": "theory", "era": "final", "hidden": false, "labs": ["Hemostasis"]}
+        {"id": "THEORY_BIOCHEMISTRY", "name": "Biochemistry", "color": "#fbbf24", "track": "theory", "era": "final", "hidden": false, "labs": ["Oncogenes", "Carcinogenesis", "Tumor Markers", "Tumor Suppressor"]},
+        {"id": "THEORY_PHYSIOLOGY", "name": "Physiology", "color": "#2dd4bf", "track": "theory", "era": "final", "hidden": false, "labs": ["Hemostasis"]},
+        {"id": "THEORY_HISTOLOGY", "name": "Histology", "color": "#38bdf8", "track": "theory", "era": "final", "hidden": false, "labs": ["Chromosomes 1", "Chromosomes II", "Structure of Small Vessels"]},
+        {"id": "THEORY_MICROBIOLOGY", "name": "Microbiology", "color": "#34d399", "track": "theory", "era": "final", "hidden": false, "labs": ["Bacteria and Mechanism of Antibiotic Resistance", "Herpesviruses", "Pathogenesis of Fungal Infection", "Pathogenicity of Viral Infections", "Pathology of Fungal Infections", "Medical Parasitology"]},
+        {"id": "THEORY_PATHOLOGY", "name": "Pathology", "color": "#fb7185", "track": "theory", "era": "final", "hidden": false, "labs": ["Chronic Inflammation", "Healing and Repair", "Neoplasia", "Spread of Malignant Tumors", "Hemodynamic Disorders-1", "Nutritional Pathology", "Hemodynamic Disorders-2", "Edema", "Shock", "Clinical Aspects of Tumours"]},
+        {"id": "THEORY_PHARMACOLOGY", "name": "Pharmacology", "color": "#f472b6", "track": "theory", "era": "final", "hidden": false, "labs": ["Beta-Lactam Antibiotics", "Inhibitors of Microbial Protein Synthesis", "Aminoglycosides", "Sulfonamides, Trimethoprim and Fluoroquinolones", "Anti-Viral Drugs", "Autacoid Drugs I-II", "Anti-Fungal Drugs", "Anti-Cancer & Anti-TB Drugs"]}
     ];
 
     const DEFAULT_SUBJECTS = [
@@ -37,22 +37,32 @@
 
     function mergeWithDefaultTheorySubjects(activeNormalized) {
         const defaults = normalizeSubjectsList(DEFAULT_THEORY_FINAL_SUBJECTS);
-        const merged = Array.isArray(activeNormalized) ? activeNormalized.map(s => Object.assign({}, s, { labs: (s.labs || []).map(l => Object.assign({}, l)) })) : [];
-        defaults.forEach(defSub => {
-            const existing = merged.find(s => (s.track || 'practical') === 'theory' && s.era === THEORY_ACTIVE_ERA && s.name.trim().toLowerCase() === defSub.name.trim().toLowerCase());
-            if (!existing) {
-                merged.push(defSub);
-            } else {
-                const existLabLow = new Set((existing.labs || []).map(l => l.name.trim().toLowerCase()));
-                (defSub.labs || []).forEach(dl => {
-                    if (!existLabLow.has(dl.name.trim().toLowerCase())) {
-                        existing.labs.push(dl);
-                        existLabLow.add(dl.name.trim().toLowerCase());
+        const input = Array.isArray(activeNormalized) ? activeNormalized : [];
+        const practicalOnly = input
+            .filter(s => (s.track || 'practical') !== 'theory')
+            .map(s => Object.assign({}, s, { labs: (s.labs || []).map(l => Object.assign({}, l)) }));
+        const cloudTheory = input.filter(s => (s.track || 'practical') === 'theory' && s.era === THEORY_ACTIVE_ERA);
+        const theoryMerged = defaults.map(defSub => {
+            const cMatch = cloudTheory.find(s => s.name.trim().toLowerCase() === defSub.name.trim().toLowerCase());
+            const labs = (defSub.labs || []).map(l => Object.assign({}, l));
+            if (cMatch && Array.isArray(cMatch.labs)) {
+                const seen = new Set(labs.map(l => l.name.trim().toLowerCase()));
+                cMatch.labs.forEach(cl => {
+                    if (cl && cl.name && !seen.has(cl.name.trim().toLowerCase())) {
+                        labs.push(Object.assign({}, cl));
+                        seen.add(cl.name.trim().toLowerCase());
                     }
                 });
             }
+            return Object.assign({}, defSub, { labs });
         });
-        return merged;
+        const defSubNames = new Set(defaults.map(d => d.name.trim().toLowerCase()));
+        cloudTheory.forEach(cs => {
+            if (!defSubNames.has(cs.name.trim().toLowerCase())) {
+                theoryMerged.push(Object.assign({}, cs, { labs: (cs.labs || []).map(l => Object.assign({}, l)) }));
+            }
+        });
+        return [...practicalOnly, ...theoryMerged];
     }
 
     function parseTheoryQuestionYear(q) {
@@ -1899,7 +1909,9 @@
         const qLabLow = String(q?.lab || '').trim().toLowerCase();
         const labLow = String(labName || '').trim().toLowerCase();
         if (!labLow) return false;
-        return qLabLow === labLow || qLabLow.includes(labLow) || (qLabLow.length > 3 && labLow.includes(qLabLow));
+        if (qLabLow === labLow) return true;
+        if (IS_THEORY) return false;
+        return qLabLow.includes(labLow) || (qLabLow.length > 3 && labLow.includes(qLabLow));
     }
 
     function updateCompIndicatorPos() {
