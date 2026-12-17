@@ -5243,11 +5243,36 @@ html.is-ipad-or-touch #med26-scroll-progress,
 html.is-ipad-or-touch #cinematic-fog-stage {
     display: none !important;
 }
-html.is-ipad-or-touch .med26-silk-svg-a,
-html.is-ipad-or-touch .med26-silk-svg-b,
+/* تشغيل الموجات فقط بشكل بسيط وخفيف جداً (Pure GPU translate3d بدون تدوير أو تكبير أو blur) */
+@keyframes med26LiteWaveA {
+    0%   { transform: translate3d(-2.5%, -1.5%, 0); }
+    100% { transform: translate3d(2.5%, 2.5%, 0); }
+}
+@keyframes med26LiteWaveB {
+    0%   { transform: translate3d(2.5%, 2%, 0); }
+    100% { transform: translate3d(-2.5%, -2%, 0); }
+}
+html.is-ipad-or-touch #bg-Stage.med26-site-stage .med26-silk-svg-a {
+    animation: med26LiteWaveA 14s ease-in-out infinite alternate !important;
+    will-change: transform !important;
+    opacity: 0.72;
+}
+html.is-ipad-or-touch #bg-Stage.med26-site-stage .med26-silk-svg-b {
+    animation: med26LiteWaveB 18s ease-in-out infinite alternate !important;
+    will-change: transform !important;
+    opacity: 0.58;
+}
 html.is-ipad-or-touch .med26-hero-wave-svg {
+    animation: med26LiteWaveA 16s ease-in-out infinite alternate !important;
+    will-change: transform !important;
+    opacity: 0.70;
+}
+html.is-ipad-or-touch body.no-bg-motion #bg-Stage.med26-site-stage .med26-silk-svg-a,
+html.is-ipad-or-touch body.no-bg-motion #bg-Stage.med26-site-stage .med26-silk-svg-b,
+html.is-ipad-or-touch body.no-bg-motion .med26-hero-wave-svg {
+    animation: none !important;
+    will-change: auto !important;
     transform: none !important;
-    opacity: 0.55;
 }
 
 /* إظهار العناصر فوراً بدون تعليق IntersectionObserver أثناء التمرير السريع + تخفيف الظلال الثقيلة */
@@ -5309,15 +5334,36 @@ html.is-ipad-or-touch footer {
         transform: none !important;
         -webkit-transform: none !important;
     }
-    #bg-Stage.med26-site-stage *,
+    #bg-Stage.med26-site-stage *:not(.med26-silk-svg-a):not(.med26-silk-svg-b),
     .med26-gold-foil-text,
-    .med26-hero-wave-svg,
     .med26-obsidian-card::after,
     .footer-marquee-track,
     .med26-rank-badge.has-sheen::after {
         animation: none !important;
         will-change: auto !important;
         filter: none !important;
+    }
+    #bg-Stage.med26-site-stage .med26-silk-svg-a {
+        animation: med26LiteWaveA 14s ease-in-out infinite alternate !important;
+        will-change: transform !important;
+        opacity: 0.72;
+    }
+    #bg-Stage.med26-site-stage .med26-silk-svg-b {
+        animation: med26LiteWaveB 18s ease-in-out infinite alternate !important;
+        will-change: transform !important;
+        opacity: 0.58;
+    }
+    .med26-hero-wave-svg {
+        animation: med26LiteWaveA 16s ease-in-out infinite alternate !important;
+        will-change: transform !important;
+        opacity: 0.70;
+    }
+    body.no-bg-motion #bg-Stage.med26-site-stage .med26-silk-svg-a,
+    body.no-bg-motion #bg-Stage.med26-site-stage .med26-silk-svg-b,
+    body.no-bg-motion .med26-hero-wave-svg {
+        animation: none !important;
+        will-change: auto !important;
+        transform: none !important;
     }
     .med26-obsidian-card::after,
     .med26-beam-line,
@@ -5331,5 +5377,18 @@ html.is-ipad-or-touch footer {
         transform: none !important;
         transition: none !important;
         will-change: auto !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.is-ipad-or-touch #bg-Stage.med26-site-stage .med26-silk-svg-a,
+    html.is-ipad-or-touch #bg-Stage.med26-site-stage .med26-silk-svg-b,
+    html.is-ipad-or-touch .med26-hero-wave-svg,
+    #bg-Stage.med26-site-stage .med26-silk-svg-a,
+    #bg-Stage.med26-site-stage .med26-silk-svg-b,
+    .med26-hero-wave-svg {
+        animation: none !important;
+        will-change: auto !important;
+        transform: none !important;
     }
 }

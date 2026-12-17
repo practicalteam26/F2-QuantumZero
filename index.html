@@ -832,7 +832,7 @@
         html.is-ipad-or-touch .med26-portal-orb {
             filter: none !important;
         }
-        /* إصلاح التمرير وهبوط الفريمات واختفاء الشريط العلوي على الجوال والآيباد في البوابة الرئيسية */
+        /* البوابة الرئيسية: إبقاء كامل أنيميشن البوابة يعمل بالطريقة السابقة مع حماية التمرير وثبات الشريط العلوي */
         html.is-ipad-or-touch,
         html.is-ipad-or-touch body {
             overflow-x: hidden !important;
@@ -840,22 +840,6 @@
         }
         html.is-ipad-or-touch { overflow-y: auto !important; }
         html.is-ipad-or-touch body { overflow-y: visible !important; }
-        html.is-ipad-or-touch .med26-portal-bg-fixed {
-            contain: none !important;
-            transform: none !important;
-            -webkit-transform: none !important;
-        }
-        html.is-ipad-or-touch .med26-portal-bg-fixed *,
-        html.is-ipad-or-touch .med26-gold-foil-text,
-        html.is-ipad-or-touch .med26-royal-poem-plaque::after,
-        html.is-ipad-or-touch .med26-reel-slide.is-moving {
-            animation: none !important;
-            will-change: auto !important;
-            filter: none !important;
-        }
-        html.is-ipad-or-touch .med26-beam-line,
-        html.is-ipad-or-touch .med26-gold-mote,
-        html.is-ipad-or-touch .med26-royal-poem-plaque::after,
         html.is-ipad-or-touch #portal-scroll-progress {
             display: none !important;
         }
@@ -878,12 +862,6 @@
             background: rgba(14, 12, 10, 0.97) !important;
             opacity: 1 !important;
             visibility: visible !important;
-        }
-        html.is-ipad-or-touch .med26-reveal {
-            opacity: 1 !important;
-            transform: none !important;
-            transition: none !important;
-            will-change: auto !important;
         }
     </style>
 </head>
@@ -1595,9 +1573,7 @@
                     });
                 }, { passive: true });
             }
-            if (_isTouchPortal) {
-                document.querySelectorAll('.med26-reveal').forEach(el => el.classList.add('is-visible'));
-            } else if ('IntersectionObserver' in window) {
+            if ('IntersectionObserver' in window) {
                 const io = new IntersectionObserver((entries) => {
                     entries.forEach(en => {
                         if (en.isIntersecting) {
