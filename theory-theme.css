@@ -327,3 +327,32 @@ body[data-track="theory"]:not(.light-mode):not(.amoled-mode) #header-actions-gro
     background: rgba(255, 228, 230, 0.035) !important;
     border-color: rgba(251, 113, 133, 0.26) !important;
 }
+
+
+/* حماية أداء الجوال والآيباد داخل صفحة النظري (تجاوز background-attachment: fixed والظلال الثقيلة) */
+html.is-ipad-or-touch body[data-track="theory"]:not(.light-mode):not(.amoled-mode) {
+    background-attachment: scroll !important;
+    background-image: none !important;
+}
+html.is-ipad-or-touch body[data-track="theory"]:not(.light-mode):not(.amoled-mode) #main-header.med26-luxury-header {
+    background: rgba(20, 6, 10, 0.97) !important;
+}
+html.is-ipad-or-touch body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .med26-obsidian-card,
+html.is-ipad-or-touch body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .comp-preview-frame {
+    background: linear-gradient(155deg, rgba(32, 10, 16, 0.96) 0%, rgba(14, 5, 8, 0.98) 100%) !important;
+    box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(254, 205, 211, 0.14) !important;
+}
+@media (max-width: 1199px), (hover: none) and (pointer: coarse) {
+    body[data-track="theory"]:not(.light-mode):not(.amoled-mode) {
+        background-attachment: scroll !important;
+        background-image: none !important;
+    }
+    body[data-track="theory"]:not(.light-mode):not(.amoled-mode) #main-header.med26-luxury-header {
+        background: rgba(20, 6, 10, 0.97) !important;
+    }
+    body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .med26-obsidian-card,
+    body[data-track="theory"]:not(.light-mode):not(.amoled-mode) .comp-preview-frame {
+        background: linear-gradient(155deg, rgba(32, 10, 16, 0.96) 0%, rgba(14, 5, 8, 0.98) 100%) !important;
+        box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(254, 205, 211, 0.14) !important;
+    }
+}

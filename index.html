@@ -10,7 +10,7 @@
         (function() {
             try {
                 var ua = navigator.userAgent || '';
-                var isIPad = /iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+                var isIPad = /iPad|iPhone|iPod|Android|Mobile|Tablet/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
                 var isTouch = !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
                 if (isIPad || isTouch) document.documentElement.classList.add('is-ipad-or-touch');
             } catch (e) {}
@@ -832,6 +832,59 @@
         html.is-ipad-or-touch .med26-portal-orb {
             filter: none !important;
         }
+        /* إصلاح التمرير وهبوط الفريمات واختفاء الشريط العلوي على الجوال والآيباد في البوابة الرئيسية */
+        html.is-ipad-or-touch,
+        html.is-ipad-or-touch body {
+            overflow-x: hidden !important;
+            scrollbar-gutter: auto !important;
+        }
+        html.is-ipad-or-touch { overflow-y: auto !important; }
+        html.is-ipad-or-touch body { overflow-y: visible !important; }
+        html.is-ipad-or-touch .med26-portal-bg-fixed {
+            contain: none !important;
+            transform: none !important;
+            -webkit-transform: none !important;
+        }
+        html.is-ipad-or-touch .med26-portal-bg-fixed *,
+        html.is-ipad-or-touch .med26-gold-foil-text,
+        html.is-ipad-or-touch .med26-royal-poem-plaque::after,
+        html.is-ipad-or-touch .med26-reel-slide.is-moving {
+            animation: none !important;
+            will-change: auto !important;
+            filter: none !important;
+        }
+        html.is-ipad-or-touch .med26-beam-line,
+        html.is-ipad-or-touch .med26-gold-mote,
+        html.is-ipad-or-touch .med26-royal-poem-plaque::after,
+        html.is-ipad-or-touch #portal-scroll-progress {
+            display: none !important;
+        }
+        html.is-ipad-or-touch .med26-portal-nav,
+        html.is-ipad-or-touch .med26-royal-poem-plaque,
+        html.is-ipad-or-touch .med26-pledge-card,
+        html.is-ipad-or-touch .med26-editorial-row,
+        html.is-ipad-or-touch .med26-preview-frame {
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+        html.is-ipad-or-touch .med26-portal-nav {
+            position: relative !important;
+            z-index: 50 !important;
+            isolation: isolate;
+            transform: translate3d(0, 0, 0) !important;
+            -webkit-transform: translate3d(0, 0, 0) !important;
+            backface-visibility: hidden !important;
+            -webkit-backface-visibility: hidden !important;
+            background: rgba(14, 12, 10, 0.97) !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
+        html.is-ipad-or-touch .med26-reveal {
+            opacity: 1 !important;
+            transform: none !important;
+            transition: none !important;
+            will-change: auto !important;
+        }
     </style>
 </head>
 <body class="flex flex-col min-h-screen">
@@ -1527,15 +1580,24 @@
                 }, { passive: true });
             });
 
-            // أنيميشن التمرير بالاتجاهين + شريط التقدم
-            window.addEventListener('scroll', () => {
-                const bar = document.getElementById('portal-scroll-progress');
-                const h = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-                if (bar) bar.style.transform = `scaleX(${Math.min(1, Math.max(0, window.scrollY / h))})`;
-            }, { passive: true });
-
             const _isTouchPortal = document.documentElement.classList.contains('is-ipad-or-touch') || window.innerWidth <= 1024;
-            if ('IntersectionObserver' in window) {
+            // شريط التقدّم للكمبيوتر فقط (صفر عمل JS أثناء التمرير على الجوال والآيباد)
+            if (!_isTouchPortal) {
+                let pTick = false;
+                window.addEventListener('scroll', () => {
+                    if (pTick) return;
+                    pTick = true;
+                    requestAnimationFrame(() => {
+                        pTick = false;
+                        const bar = document.getElementById('portal-scroll-progress');
+                        const h = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+                        if (bar) bar.style.transform = `scaleX(${Math.min(1, Math.max(0, window.scrollY / h))})`;
+                    });
+                }, { passive: true });
+            }
+            if (_isTouchPortal) {
+                document.querySelectorAll('.med26-reveal').forEach(el => el.classList.add('is-visible'));
+            } else if ('IntersectionObserver' in window) {
                 const io = new IntersectionObserver((entries) => {
                     entries.forEach(en => {
                         if (en.isIntersecting) {

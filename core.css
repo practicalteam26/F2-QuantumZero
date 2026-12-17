@@ -5167,3 +5167,169 @@ html.is-ipad-or-touch .comp-lec-item.is-open .comp-lec-drawer {
         touch-action: pan-y !important;
     }
 }
+
+
+/* ============================================================================================
+   5. الإصلاح النهائي الشامل لهبوط الفريمات واختفاء الشريط العلوي عند التمرير على الجوال والآيباد
+   ============================================================================================ */
+#app-root {
+    position: relative;
+    z-index: 2;
+}
+
+/* استهداف فوري للجوال والآيباد (الطولي والعرضي بما في ذلك iPad Pro و Samsung S25) */
+html.is-ipad-or-touch,
+html.is-ipad-or-touch body {
+    overflow-x: hidden !important;
+    scrollbar-gutter: auto !important;
+    background-attachment: scroll !important;
+}
+html.is-ipad-or-touch {
+    overflow-y: auto !important;
+}
+html.is-ipad-or-touch body {
+    overflow-y: visible !important;
+}
+
+/* تثبيت الشريط العلوي فوق الخلفية ومنع اختفائه أو تفريغه (Tile Eviction) أثناء التمرير السريع صعوداً وهبوطاً */
+html.is-ipad-or-touch #main-header,
+html.is-ipad-or-touch #main-header.med26-luxury-header {
+    position: relative !important;
+    top: auto !important;
+    z-index: 50 !important;
+    isolation: isolate;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: translate3d(0, 0, 0) !important;
+    -webkit-transform: translate3d(0, 0, 0) !important;
+    backface-visibility: hidden !important;
+    -webkit-backface-visibility: hidden !important;
+    transition: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+html.is-ipad-or-touch #main-header.header-hidden {
+    transform: translate3d(0, 0, 0) !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
+
+/* عزل الخلفية الثابتة أسفل المحتوى تماماً وإيقاف جميع الأنيميشنات الـ 15 المستمرة (مع بقاء نفس التصميم الفاخر ثابتاً) */
+html.is-ipad-or-touch #bg-Stage.med26-site-stage {
+    z-index: 0 !important;
+    contain: none !important;
+    transform: none !important;
+    -webkit-transform: none !important;
+    will-change: auto !important;
+}
+html.is-ipad-or-touch #bg-Stage.med26-site-stage *,
+html.is-ipad-or-touch #cinematic-fog-stage,
+html.is-ipad-or-touch #cinematic-fog-stage *,
+html.is-ipad-or-touch .med26-gold-foil-text,
+html.is-ipad-or-touch .med26-hero-wave-svg,
+html.is-ipad-or-touch .med26-obsidian-card::after,
+html.is-ipad-or-touch .footer-marquee-track,
+html.is-ipad-or-touch .med26-rank-badge.has-sheen::after {
+    animation: none !important;
+    will-change: auto !important;
+    filter: none !important;
+}
+html.is-ipad-or-touch .med26-obsidian-card::after,
+html.is-ipad-or-touch .med26-beam-line,
+html.is-ipad-or-touch .med26-gold-mote,
+html.is-ipad-or-touch .med26-rank-badge.has-sheen::after,
+html.is-ipad-or-touch #med26-site-cursor-glow,
+html.is-ipad-or-touch #med26-scroll-progress,
+html.is-ipad-or-touch #cinematic-fog-stage {
+    display: none !important;
+}
+html.is-ipad-or-touch .med26-silk-svg-a,
+html.is-ipad-or-touch .med26-silk-svg-b,
+html.is-ipad-or-touch .med26-hero-wave-svg {
+    transform: none !important;
+    opacity: 0.55;
+}
+
+/* إظهار العناصر فوراً بدون تعليق IntersectionObserver أثناء التمرير السريع + تخفيف الظلال الثقيلة */
+html.is-ipad-or-touch .med26-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    will-change: auto !important;
+}
+html.is-ipad-or-touch .med26-obsidian-card,
+html.is-ipad-or-touch .comp-preview-frame,
+html.is-ipad-or-touch .app-card,
+html.is-ipad-or-touch #station-card {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.09) !important;
+}
+html.is-ipad-or-touch body.light-mode .med26-obsidian-card,
+html.is-ipad-or-touch body.light-mode .comp-preview-frame,
+html.is-ipad-or-touch body.light-mode .app-card,
+html.is-ipad-or-touch body.light-mode #station-card {
+    box-shadow: 0 8px 20px -12px rgba(100, 74, 28, 0.16) !important;
+}
+html.is-ipad-or-touch #main-header,
+html.is-ipad-or-touch #my-tools-menu,
+html.is-ipad-or-touch #mob-tools-menu,
+html.is-ipad-or-touch #mobile-trainer-sticky-bar,
+html.is-ipad-or-touch #mq-sticky-bar,
+html.is-ipad-or-touch .med26-footer-ribbon,
+html.is-ipad-or-touch footer {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+/* نفس الحماية تلقائياً لأي شاشة جوال/تابلت أو لمس حتى بدون كلاس JS */
+@media (max-width: 1199px), (hover: none) and (pointer: coarse) {
+    html, body {
+        overflow-x: hidden !important;
+        scrollbar-gutter: auto !important;
+    }
+    html { overflow-y: auto !important; }
+    #main-header,
+    #main-header.med26-luxury-header {
+        position: relative !important;
+        z-index: 50 !important;
+        isolation: isolate;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: translate3d(0, 0, 0) !important;
+        -webkit-transform: translate3d(0, 0, 0) !important;
+        backface-visibility: hidden !important;
+        -webkit-backface-visibility: hidden !important;
+        transition: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+    #bg-Stage.med26-site-stage {
+        contain: none !important;
+        transform: none !important;
+        -webkit-transform: none !important;
+    }
+    #bg-Stage.med26-site-stage *,
+    .med26-gold-foil-text,
+    .med26-hero-wave-svg,
+    .med26-obsidian-card::after,
+    .footer-marquee-track,
+    .med26-rank-badge.has-sheen::after {
+        animation: none !important;
+        will-change: auto !important;
+        filter: none !important;
+    }
+    .med26-obsidian-card::after,
+    .med26-beam-line,
+    .med26-gold-mote,
+    #med26-site-cursor-glow,
+    #med26-scroll-progress {
+        display: none !important;
+    }
+    .med26-reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+        will-change: auto !important;
+    }
+}

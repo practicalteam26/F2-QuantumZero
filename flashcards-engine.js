@@ -1824,25 +1824,28 @@
 
     // ================= 10. محرك الانسيابية الفائقة للكمبيوتر (معطّل تلقائياً على الجوال والآيباد) =================
     (function initAnkiButterMotion() {
-        let scrollTicking = false;
-        window.addEventListener('scroll', () => {
-            if (scrollTicking) return;
-            scrollTicking = true;
-            requestAnimationFrame(() => {
-                scrollTicking = false;
-                const sy = window.scrollY || 0;
-                const bar = document.getElementById('med26-scroll-progress');
-                const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-                if (bar) bar.style.transform = `scaleX(${Math.min(1, Math.max(0, sy / docH))})`;
-                const _isTouchDev = document.documentElement.classList.contains('is-ipad-or-touch') || (navigator.maxTouchPoints > 0);
-                if (!document.body.classList.contains('no-bg-motion') && !_isTouchDev && window.innerWidth > 1024) {
-                    const wm = document.querySelector('#bg-Stage .med26-site-watermark');
-                    if (wm) wm.style.transform = `translate(-50%, calc(-50% + ${(sy * 0.08).toFixed(1)}px))`;
-                    const silk = document.querySelector('#bg-Stage .med26-silk-bg');
-                    if (silk) silk.style.transform = `translate3d(0, ${(-sy * 0.06).toFixed(1)}px, 0)`;
-                }
-            });
-        }, { passive: true });
+        const _isTouchInitial = document.documentElement.classList.contains('is-ipad-or-touch');
+        if (!_isTouchInitial) {
+            let scrollTicking = false;
+            window.addEventListener('scroll', () => {
+                if (document.documentElement.classList.contains('is-ipad-or-touch')) return;
+                if (scrollTicking) return;
+                scrollTicking = true;
+                requestAnimationFrame(() => {
+                    scrollTicking = false;
+                    const sy = window.scrollY || 0;
+                    const bar = document.getElementById('med26-scroll-progress');
+                    const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+                    if (bar) bar.style.transform = `scaleX(${Math.min(1, Math.max(0, sy / docH))})`;
+                    if (!document.body.classList.contains('no-bg-motion') && window.innerWidth > 1024) {
+                        const wm = document.querySelector('#bg-Stage .med26-site-watermark');
+                        if (wm) wm.style.transform = `translate(-50%, calc(-50% + ${(sy * 0.08).toFixed(1)}px))`;
+                        const silk = document.querySelector('#bg-Stage .med26-silk-bg');
+                        if (silk) silk.style.transform = `translate3d(0, ${(-sy * 0.06).toFixed(1)}px, 0)`;
+                    }
+                });
+            }, { passive: true });
+        }
 
         const glow = document.getElementById('med26-site-cursor-glow');
         const isFine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -1893,7 +1896,9 @@
         }
 
         const _isTouchMobile = document.documentElement.classList.contains('is-ipad-or-touch') || window.innerWidth <= 1024;
-        if ('IntersectionObserver' in window) {
+        if (_isTouchMobile) {
+            document.querySelectorAll('.med26-reveal, footer .med26-footer-ribbon, #view-anki-custom .med26-obsidian-card').forEach(el => el.classList.add('is-visible'));
+        } else if ('IntersectionObserver' in window) {
             const io = new IntersectionObserver((entries) => {
                 entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('is-visible'); io.unobserve(en.target); } });
             }, { threshold: _isTouchMobile ? 0.03 : 0.06, rootMargin: _isTouchMobile ? '0px 0px -8px 0px' : '0px 0px -20px 0px' });

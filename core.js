@@ -1528,10 +1528,11 @@ function updateExamCountdown() {
     const dEl = document.getElementById('cd-days');
     if (!dEl) return;
     const diff = Math.max(0, new Date(FIXED_EXAM_DATE).getTime() - Date.now());
-    dEl.innerText = String(Math.floor(diff / 86400000)).padStart(2, '0');
-    document.getElementById('cd-hours').innerText = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
-    document.getElementById('cd-mins').innerText = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
-    document.getElementById('cd-secs').innerText = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+    const setIfChanged = (el, val) => { if (el && el.textContent !== val) el.textContent = val; };
+    setIfChanged(dEl, String(Math.floor(diff / 86400000)).padStart(2, '0'));
+    setIfChanged(document.getElementById('cd-hours'), String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0'));
+    setIfChanged(document.getElementById('cd-mins'), String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0'));
+    setIfChanged(document.getElementById('cd-secs'), String(Math.floor((diff % 60000) / 1000)).padStart(2, '0'));
 }
 setInterval(updateExamCountdown, 1000); updateExamCountdown();
 
@@ -3305,28 +3306,30 @@ window.addEventListener('DOMContentLoaded', () => {
         const timer = setTimeout(doSplit, 1380);
     }
 
-    // 1. شريط تقدّم التمرير العلوي + هيدر زجاجي متجاوب + بارالاكس ناعم للخلفية (60fps)
-    let scrollTicking = false;
-    window.addEventListener('scroll', () => {
-        if (scrollTicking) return;
-        scrollTicking = true;
-        requestAnimationFrame(() => {
-            scrollTicking = false;
-            const sy = window.scrollY || 0;
-            const bar = document.getElementById('med26-scroll-progress');
-            const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-            const pct = Math.min(1, Math.max(0, sy / docH));
-            if (bar) bar.style.transform = `scaleX(${pct})`;
-            // بارالاكس سلس للخلفية على الكمبيوتر غير اللمسي فقط (معطّل كلياً على الجوال والآيباد لمنع قفز الخلفية)
-            const _isTouchDev = document.documentElement.classList.contains('is-ipad-or-touch') || (navigator.maxTouchPoints > 0);
-            if (!document.body.classList.contains('no-bg-motion') && !_isTouchDev && window.innerWidth > 1024) {
-                const wm = document.querySelector('#bg-Stage .med26-site-watermark');
-                if (wm) wm.style.transform = `translate(-50%, calc(-50% + ${(sy * 0.08).toFixed(1)}px))`;
-                const silkA = document.querySelector('#bg-Stage .med26-silk-bg');
-                if (silkA) silkA.style.transform = `translate3d(0, ${(-sy * 0.06).toFixed(1)}px, 0)`;
-            }
-        });
-    }, { passive: true });
+    // 1. شريط تقدّم التمرير العلوي + بارالاكس ناعم للكمبيوتر فقط (صفر عمل JS أثناء التمرير على الجوال والآيباد لمنع هبوط الفريمات)
+    const _isTouchInitial = document.documentElement.classList.contains('is-ipad-or-touch');
+    if (!_isTouchInitial) {
+        let scrollTicking = false;
+        window.addEventListener('scroll', () => {
+            if (document.documentElement.classList.contains('is-ipad-or-touch')) return;
+            if (scrollTicking) return;
+            scrollTicking = true;
+            requestAnimationFrame(() => {
+                scrollTicking = false;
+                const sy = window.scrollY || 0;
+                const bar = document.getElementById('med26-scroll-progress');
+                const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+                const pct = Math.min(1, Math.max(0, sy / docH));
+                if (bar) bar.style.transform = `scaleX(${pct})`;
+                if (!document.body.classList.contains('no-bg-motion') && window.innerWidth > 1024) {
+                    const wm = document.querySelector('#bg-Stage .med26-site-watermark');
+                    if (wm) wm.style.transform = `translate(-50%, calc(-50% + ${(sy * 0.08).toFixed(1)}px))`;
+                    const silkA = document.querySelector('#bg-Stage .med26-silk-bg');
+                    if (silkA) silkA.style.transform = `translate3d(0, ${(-sy * 0.06).toFixed(1)}px, 0)`;
+                }
+            });
+        }, { passive: true });
+    }
 
     window.addEventListener('DOMContentLoaded', () => {
         mountThemedPageCurtain();
@@ -3361,9 +3364,11 @@ window.addEventListener('DOMContentLoaded', () => {
             document.addEventListener('mouseleave', () => { if (glow) glow.style.opacity = '0'; });
         }
 
-        // 3. أنيميشن التمرير الناعم (خفيف جداً وسلس 60fps على الجوال والآيباد والكمبيوتر)
+        // 3. أنيميشن التمرير الناعم للكمبيوتر فقط (إظهار فوري على الجوال والآيباد لتمرير 60-120fps بدون تقطيع)
         const _isTouchOrMobile = document.documentElement.classList.contains('is-ipad-or-touch') || window.innerWidth <= 1024;
-        if ('IntersectionObserver' in window) {
+        if (_isTouchOrMobile) {
+            document.querySelectorAll('.med26-reveal').forEach(el => el.classList.add('is-visible'));
+        } else if ('IntersectionObserver' in window) {
             const io = new IntersectionObserver((entries) => {
                 entries.forEach(en => {
                     if (en.isIntersecting) {
