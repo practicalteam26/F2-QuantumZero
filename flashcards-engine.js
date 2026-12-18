@@ -981,7 +981,7 @@
         if (document.getElementById('mq-custom-shuffle')?.checked) list.sort(() => Math.random() - 0.5);
         list = list.slice(0, parseInt(document.getElementById('mq-custom-limit')?.value || '9999', 10));
         mqFlashcardMode = !!document.getElementById('mq-custom-flashcard')?.checked;
-        mqCurrentList = list; mqCurrentIndex = 0; mqSessionResults = {}; mqCurrentStreak = 0;
+        mqCurrentList = list; mqCurrentIndex = 0; mqSessionResults = {};
         document.getElementById('mq-player-title').innerText = `🧩 جلسة مخصصة (${lecCount} ${CFG.lessonPlural} • ${list.length} بطاقة)`;
         updateMedQuestFlashcardBtnUI();
         document.getElementById('mq-session-summary').classList.add('hidden');
@@ -1037,7 +1037,7 @@
         if (!list.length) { window.med26Toast('لا توجد بطاقات مطابقة لاختيارك حالياً.'); return; }
         if (opts.shuffle || document.getElementById('mq-opt-shuffle')?.checked) list = [...list].sort(() => Math.random() - 0.5);
         mqFlashcardMode = !!(opts.flashcard || document.getElementById('mq-opt-flashcard')?.checked);
-        mqCurrentList = list; mqCurrentIndex = 0; mqSessionResults = {}; mqCurrentStreak = 0;
+        mqCurrentList = list; mqCurrentIndex = 0; mqSessionResults = {};
 
         const titleEl = document.getElementById('mq-player-title');
         if (titleEl) {
@@ -1115,7 +1115,8 @@
     }
 
     // Scoreboard unified sync
-    let mqCurrentStreak = 0, mqPendingSbSyncCount = 0;
+    let mqCurrentStreak = parseInt(localStorage.getItem('med26_live_streak') || '0', 10) || 0, mqPendingSbSyncCount = 0;
+    function isLeaderboardHidden() { return localStorage.getItem('med26_lb_hidden') === '1'; }
     let pageSbPlayers = [], pageSbFetching = false, pageSbLastFetch = 0;
     function getPageSolvedCount() {
         const saved = parseInt(localStorage.getItem('med26_total_solved_count') || '0', 10);
@@ -1164,7 +1165,7 @@
         _mqSbDebounceTimer = setTimeout(() => { syncAnkiProgressToScoreboard(true); }, 1200);
     }
     function flushUnifiedScoreboardOnLeave() {
-        if (mqPendingSbSyncCount <= 0 && localStorage.getItem('med26_sb_dirty') !== '1') return;
+        if (isLeaderboardHidden() || (mqPendingSbSyncCount <= 0 && localStorage.getItem('med26_sb_dirty') !== '1')) return;
         const rawUser = (localStorage.getItem('med26_username') || '').trim();
         const fbKey = (localStorage.getItem(PAGE_SB_CFG.fbKeyStore) || '').trim();
         if (!rawUser || rawUser === 'طالب MED26' || !fbKey) return;
@@ -1201,7 +1202,7 @@
                 const allObj = (await res.json()) || {};
                 pageSbPlayers = Object.entries(allObj)
                     .filter(([k, v]) => !k.startsWith('_') && v && typeof v === 'object' && v.name)
-                    .map(([k, v]) => ({ _key: k, name: String(v.name), solved: Number(v.solved) || 0, bestStreak: Number(v.bestStreak) || 0 }));
+                    .map(([k, v]) => ({ _key: k, name: String(v.name), solved: Number(v.solved) || 0, bestStreak: Number(v.bestStreak) || 0, hidden: !!v.hidden }));
                 localStorage.setItem(PAGE_SB_CFG.cacheKey, JSON.stringify(pageSbPlayers));
                 localStorage.setItem(PAGE_SB_CFG.cacheTsKey, String(Date.now()));
             }
@@ -1210,6 +1211,7 @@
         return pageSbPlayers;
     }
     async function syncAnkiProgressToScoreboard(forcePush = false) {
+        if (isLeaderboardHidden()) return;
         if (!forcePush && mqPendingSbSyncCount < 5) return;
         const rawUser = (localStorage.getItem('med26_username') || '').trim();
         if (!rawUser || rawUser === 'طالب MED26') return;
@@ -1250,7 +1252,7 @@
             }
             localStorage.setItem(PAGE_SB_CFG.solvedKey, String(mySolved));
             localStorage.setItem(PAGE_SB_CFG.streakKey, String(myBestStreak));
-            const payload = { name: rawUser, solved: mySolved, bestStreak: myBestStreak, updatedAt: Date.now() };
+            const payload = { name: rawUser, solved: mySolved, bestStreak: myBestStreak, hidden: false, updatedAt: Date.now() };
             const putRes = await fetch(`${FB_URL}/${PAGE_SB_CFG.fbNode}/${encodeURIComponent(fbKey)}.json`, {
                 method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
             });
@@ -1265,7 +1267,43 @@
             localStorage.setItem(PAGE_SB_CFG.cacheTsKey, String(Date.now()));
         } catch (e) {}
     }
+    function updateAnkiPrivacyBtnUI() {
+        const hidden = isLeaderboardHidden();
+        const btn = document.getElementById('anki-sb-privacy-toggle-btn');
+        if (btn) {
+            btn.innerText = hidden ? '🙈 ظهوري: مخفي' : '👁️ ظهوري: مفعّل';
+            btn.style.borderColor = hidden ? 'rgba(244, 63, 94, 0.55)' : 'rgba(16, 185, 129, 0.50)';
+            btn.style.color = hidden ? '#fda4af' : '#6ee7b7';
+        }
+    }
+    async function toggleAnkiLeaderboardPrivacy() {
+        const nextHidden = !isLeaderboardHidden();
+        if (nextHidden) localStorage.setItem('med26_lb_hidden', '1');
+        else localStorage.removeItem('med26_lb_hidden');
+        updateAnkiPrivacyBtnUI();
+        const rawUser = (localStorage.getItem('med26_username') || '').trim();
+        const lowName = rawUser.toLowerCase();
+        const fbKey = (localStorage.getItem(PAGE_SB_CFG.fbKeyStore) || '').trim();
+        const idx = pageSbPlayers.findIndex(p => p && ((fbKey && p._key === fbKey) || (lowName && String(p.name || '').trim().toLowerCase() === lowName)));
+        if (idx !== -1) {
+            pageSbPlayers[idx].hidden = nextHidden;
+            localStorage.setItem(PAGE_SB_CFG.cacheKey, JSON.stringify(pageSbPlayers));
+        }
+        if (rawUser && rawUser !== 'طالب MED26' && fbKey) {
+            try {
+                await fetch(`${FB_URL}/${PAGE_SB_CFG.fbNode}/${encodeURIComponent(fbKey)}.json`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ hidden: nextHidden, updatedAt: Date.now() })
+                });
+            } catch (e) {}
+            if (!nextHidden) syncAnkiProgressToScoreboard(true);
+        }
+        buildAnkiScoreboardHTML();
+    }
     function buildAnkiScoreboardHTML() {
+        updateAnkiPrivacyBtnUI();
+        const amHidden = isLeaderboardHidden();
         const user = (localStorage.getItem('med26_username') || '').trim() || 'طالب MED26';
         const uLow = user.toLowerCase();
         const uEl = document.getElementById('anki-sb-current-user'), con = document.getElementById('anki-scoreboard-lists'), stripEl = document.getElementById('anki-sb-my-summary');
@@ -1274,10 +1312,11 @@
         const mySolved = getPageSolvedCount(), myBestS = getPageBestStreak();
         const dedupMap = new Map();
         (Array.isArray(pageSbPlayers) ? pageSbPlayers : []).forEach(p => {
-            if (!p || !p.name) return;
+            if (!p || !p.name || p.hidden) return;
             const cleanName = String(p.name).trim();
             if (!cleanName) return;
             const k = cleanName.toLowerCase();
+            if (amHidden && k === uLow) return;
             const prev = dedupMap.get(k);
             const s = Number(p.solved) || 0, b = Number(p.bestStreak) || 0;
             if (!prev) dedupMap.set(k, { name: cleanName, solved: s, bestStreak: b });
@@ -1290,12 +1329,12 @@
         const buildUnifiedBoard = (field, myVal) => {
             const out = allPlayers
                 .map(p => {
-                    const isMe = p.name.toLowerCase() === uLow;
+                    const isMe = !amHidden && p.name.toLowerCase() === uLow;
                     const val = isMe ? Math.max(Number(p[field]) || 0, myVal) : (Number(p[field]) || 0);
                     return { name: p.name, val, me: isMe };
                 })
                 .filter(i => i.val > 0);
-            if (myVal > 0 && !out.some(i => i.me)) out.push({ name: user, val: myVal, me: true });
+            if (!amHidden && myVal > 0 && !out.some(i => i.me)) out.push({ name: user, val: myVal, me: true });
             out.sort((a, z) => z.val - a.val);
             return out;
         };
@@ -1306,10 +1345,11 @@
         const myStreakItem = streakRankList.find(i => i.me);
         const displayMyBestS = myStreakItem ? Math.max(myBestS, myStreakItem.val) : myBestS;
         if (stripEl) {
-            stripEl.innerHTML = `
-                <div class="med26-sb-my-tile"><div class="text-lg sm:text-2xl font-black text-[var(--gold-bright)]" dir="ltr">${myRankIdx !== -1 ? `#${myRankIdx + 1}` : '—'}</div><div class="text-[10.5px] text-[var(--text-muted)] font-extrabold mt-0.5">🏆 ترتيبك الموحّد</div></div>
-                <div class="med26-sb-my-tile"><div class="text-lg sm:text-2xl font-black text-white" dir="ltr">${displayMySolved}</div><div class="text-[10.5px] text-[var(--text-muted)] font-extrabold mt-0.5">✅ مجموع أسئلتك</div></div>
-                <div class="med26-sb-my-tile"><div class="text-lg sm:text-2xl font-black text-[var(--gold-bright)]" dir="ltr">🔥 ${displayMyBestS}</div><div class="text-[10.5px] text-[var(--text-muted)] font-extrabold mt-0.5">⚡ أعلى سلسلة</div></div>`;
+            stripEl.innerHTML = amHidden
+                ? `<div class="col-span-full rounded-2xl bg-rose-500/10 border border-rose-400/35 px-4 py-3 text-xs sm:text-sm font-bold text-rose-200 flex flex-wrap items-center justify-between gap-2"><span>🙈 اسمك وتقدمك مخفيّان حالياً عن قائمة المتصدرين (لن تُحتسب أسئلة جديدة أو ستريك جديد حتى تعيد التفعيل).</span><button type="button" onclick="toggleAnkiLeaderboardPrivacy()" class="med26-slim-pill px-3 py-1 text-xs font-black text-emerald-300 border-emerald-400/40">👁️ إعادة التفعيل الآن</button></div>`
+                : `<div class="med26-sb-my-tile"><div class="text-lg sm:text-2xl font-black text-[var(--gold-bright)]" dir="ltr">${myRankIdx !== -1 ? `#${myRankIdx + 1}` : '—'}</div><div class="text-[10.5px] text-[var(--text-muted)] font-extrabold mt-0.5">🏆 ترتيبك الموحّد</div></div>
+                   <div class="med26-sb-my-tile"><div class="text-lg sm:text-2xl font-black text-white" dir="ltr">${displayMySolved}</div><div class="text-[10.5px] text-[var(--text-muted)] font-extrabold mt-0.5">✅ مجموع أسئلتك</div></div>
+                   <div class="med26-sb-my-tile"><div class="text-lg sm:text-2xl font-black text-[var(--gold-bright)]" dir="ltr">🔥 ${displayMyBestS}</div><div class="text-[10.5px] text-[var(--text-muted)] font-extrabold mt-0.5">⚡ أعلى سلسلة</div></div>`;
         }
         const boards = [
             { title: PAGE_SB_CFG.solvedTitle, unit: 'سؤال', f: 'solved', my: displayMySolved },
@@ -1389,18 +1429,22 @@
             if (!mqMasteredIds.includes(card.id)) mqMasteredIds.push(card.id);
             mqMistakeIds = mqMistakeIds.filter(x => x !== card.id);
             if (newlySolved) {
-                const nextSolved = getPageSolvedCount() + 1;
-                localStorage.setItem(PAGE_SB_CFG.solvedKey, String(nextSolved));
                 mqCurrentStreak++;
-                const nextBestS = Math.max(getPageBestStreak(), mqCurrentStreak);
-                localStorage.setItem(PAGE_SB_CFG.streakKey, String(nextBestS));
-                updateUnifiedLocalScoreboardCache(nextSolved, nextBestS);
-                mqPendingSbSyncCount++;
-                scheduleUnifiedScoreboardSync();
+                localStorage.setItem('med26_live_streak', String(mqCurrentStreak));
+                if (!isLeaderboardHidden()) {
+                    const nextSolved = getPageSolvedCount() + 1;
+                    localStorage.setItem(PAGE_SB_CFG.solvedKey, String(nextSolved));
+                    const nextBestS = Math.max(getPageBestStreak(), mqCurrentStreak);
+                    localStorage.setItem(PAGE_SB_CFG.streakKey, String(nextBestS));
+                    updateUnifiedLocalScoreboardCache(nextSolved, nextBestS);
+                    mqPendingSbSyncCount++;
+                    scheduleUnifiedScoreboardSync();
+                }
             }
             playSoftChime([493.88, 659.25], 0.032, 0.08, 0.30);
         } else {
             mqCurrentStreak = 0;
+            localStorage.setItem('med26_live_streak', '0');
             if (!mqMistakeIds.includes(card.id)) mqMistakeIds.push(card.id);
             playSoftChime([293.66, 261.63], 0.028, 0.09, 0.28);
         }
@@ -1938,7 +1982,7 @@
         openCustomDeckBuilder, closeCustomDeckBuilder, toggleCustomSubject, syncSubCheckbox,
         mqCustomSelectAll, updateCustomDeckCount, launchMedQuestCustomDeck,
         launchMedQuestSearch, startMedQuestSession, exitMedQuestPlayer, toggleMedQuestFlashcardMode,
-        mqToggleBookmarkCurrent, mqReportCurrentCard, renderAnkiScoreboard, openAnkiScoreboard, changeAnkiUsername,
+        mqToggleBookmarkCurrent, mqReportCurrentCard, renderAnkiScoreboard, openAnkiScoreboard, toggleAnkiLeaderboardPrivacy, changeAnkiUsername,
         mqRateSm2, mqRevealFlashcardAnswer, mqPickMatch, mqRevealMatchSolution,
         mqPickWbTerm, mqClickWbSlot, mqResetWb, mqCheckWbAnswer, mqRevealWbSolution,
         mqPickOrderStep, mqRemoveOrderStep, mqResetOrderSteps, mqCheckOrderAnswer, mqRevealOrderSolution,

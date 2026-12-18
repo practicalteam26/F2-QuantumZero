@@ -843,7 +843,8 @@
                         </div>
                     </div>
                     <div class="flex flex-wrap gap-2">
-                        <button type="button" onclick="renderAnkiScoreboard(true)" class="med26-slim-pill px-3.5 py-2 text-xs font-extrabold">🔄 تحديث</button>
+                        <button type="button" id="anki-sb-privacy-toggle-btn" onclick="toggleAnkiLeaderboardPrivacy()" class="med26-slim-pill px-3.5 py-2 text-xs font-extrabold">👁️ ظهوري: مفعّل</button>
+                    <button type="button" onclick="renderAnkiScoreboard(true)" class="med26-slim-pill px-3.5 py-2 text-xs font-extrabold">🔄 تحديث</button>
                         <button type="button" onclick="changeAnkiUsername()" class="med26-slim-pill px-3.5 py-2 text-xs font-extrabold">✏️ تغيير اسمي</button>
                         <button type="button" onclick="setViewMode('dashboard')" class="gold-btn px-4 py-2 rounded-full text-xs font-black">⬅️ عودة لبطاقات النظري</button>
                     </div>
@@ -940,6 +941,6 @@
     </script>
     <script src="med26-tools.js?v=2"></script>
     <script src="med26-i18n.js?v=4"></script>
-    <script src="flashcards-engine.js?v=7"></script>
+    <script src="flashcards-engine.js?v=8"></script>
 </body>
 </html>

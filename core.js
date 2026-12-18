@@ -15,7 +15,9 @@ var isBlitzMode = false;
 var currentStationAnswered = false;
 var sessionResults = {};
 var sessionStartTime = Date.now();
-var currentStreak = 0;
+var currentStreak = parseInt(localStorage.getItem('med26_live_streak') || '0', 10) || 0;
+function isLeaderboardHidden() { return localStorage.getItem('med26_lb_hidden') === '1'; }
+window.isLeaderboardHidden = isLeaderboardHidden;
 var maxSessionStreak = 0;
 var currentAtlasFilter = 'ALL';
 var currentSpotStation = null;
@@ -1310,6 +1312,7 @@ window.resetLabChecklistWithConfirm = async function() {
                         </div>
                     </div>
                     <div class="flex flex-wrap gap-2">
+                        <button id="sb-privacy-toggle-btn" onclick="toggleLeaderboardPrivacy()" class="med26-slim-pill px-3.5 py-2 text-xs font-extrabold">👁️ ظهوري: مفعّل</button>
                         <button onclick="renderScoreboardLists(true)" class="med26-slim-pill px-3.5 py-2 text-xs font-extrabold">🔄 تحديث</button>
                         <button onclick="changeUsernamePrompt()" class="med26-slim-pill px-3.5 py-2 text-xs font-extrabold">✏️ تغيير اسمي</button>
                         <button onclick="switchView('home')" class="gold-btn px-4 py-2 rounded-full text-xs font-black">⬅️ عودة</button>
@@ -1812,7 +1815,70 @@ function scheduleCoreScoreboardSync() {
         if (typeof window.syncLiveScoreboard === 'function') window.syncLiveScoreboard(true, false);
     }, 1200);
 }
+function updateLeaderboardPrivacyBtnUI() {
+    const hidden = isLeaderboardHidden();
+    const btn = document.getElementById('sb-privacy-toggle-btn');
+    if (btn) {
+        btn.innerText = hidden ? '🙈 ظهوري: مخفي' : '👁️ ظهوري: مفعّل';
+        btn.style.borderColor = hidden ? 'rgba(244, 63, 94, 0.55)' : 'rgba(16, 185, 129, 0.50)';
+        btn.style.color = hidden ? '#fda4af' : '#6ee7b7';
+    }
+}
+window.updateLeaderboardPrivacyBtnUI = updateLeaderboardPrivacyBtnUI;
+
+async function toggleLeaderboardPrivacy() {
+    const nextHidden = !isLeaderboardHidden();
+    if (nextHidden) localStorage.setItem('med26_lb_hidden', '1');
+    else localStorage.removeItem('med26_lb_hidden');
+    updateLeaderboardPrivacyBtnUI();
+
+    const cfg = getTrackScoreboardCfg();
+    const rawUser = (localStorage.getItem('med26_username') || '').trim();
+    const lowName = rawUser.toLowerCase();
+    const fbKey = (localStorage.getItem(cfg.fbKeyStorage) || '').trim();
+
+    // Update local cache immediately
+    let list = Array.isArray(globalLivePlayers) && globalLivePlayers.length ? [...globalLivePlayers] : [];
+    if (!list.length) {
+        try { list = JSON.parse(localStorage.getItem(cfg.cacheKey) || '[]') || []; } catch (e) { list = []; }
+    }
+    const idx = list.findIndex(p => p && ((fbKey && p._key === fbKey) || (lowName && String(p.name || '').trim().toLowerCase() === lowName)));
+    if (idx !== -1) {
+        list[idx].hidden = nextHidden;
+        globalLivePlayers = list;
+        window.globalLivePlayers = list;
+        localStorage.setItem(cfg.cacheKey, JSON.stringify(list));
+    }
+
+    // Patch Firebase immediately so other students see the change right away
+    if (rawUser && rawUser !== 'طالب MED26') {
+        const keyToUse = fbKey || (typeof getUnifiedScoreboardKey === 'function' ? getUnifiedScoreboardKey(rawUser) : '');
+        if (keyToUse) {
+            try {
+                await fetch(`${FIREBASE_BASE_URL}/${cfg.fbNode}/${encodeURIComponent(keyToUse)}.json`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ hidden: nextHidden, updatedAt: Date.now() })
+                });
+            } catch (e) {}
+        }
+        if (!nextHidden && typeof window.syncLiveScoreboard === 'function') {
+            window.syncLiveScoreboard(true, false);
+        }
+    }
+
+    if (typeof med26Toast === 'function') {
+        med26Toast(nextHidden
+            ? '🙈 تم إخفاء اسمك وتقدمك من قائمة المتصدرين (لن تُحتسب أسئلة أو ستريك جديد حتى تعيد التفعيل).'
+            : '👁️ تم إظهار اسمك وتفعيل احتساب تقدمك في قائمة المتصدرين من جديد!',
+            nextHidden ? 'amber' : 'emerald');
+    }
+    if (typeof renderScoreboardUI === 'function') renderScoreboardUI();
+}
+window.toggleLeaderboardPrivacy = toggleLeaderboardPrivacy;
+
 function incrementTotalSolvedCount() {
+    if (isLeaderboardHidden()) return parseInt(localStorage.getItem('med26_total_solved_count') || '0', 10);
     const next = getTotalSolvedCount() + 1;
     localStorage.setItem('med26_total_solved_count', String(next));
     const bestS = getUnifiedBestStreak();
@@ -2202,7 +2268,7 @@ function launchCustomTraining() {
     if (document.getElementById('custom-shuffle')?.checked) list = [...list].sort(() => Math.random() - 0.5);
     activeVsOpponent = null; is1v1CreatorMode = false;
     currentList = list.slice(0, parseInt(document.getElementById('custom-limit')?.value || '999', 10));
-    currentIndex = 0; sessionResults = {}; sessionStartTime = Date.now(); currentStreak = 0; maxSessionStreak = 0; isBlitzMode = false;
+    currentIndex = 0; sessionResults = {}; sessionStartTime = Date.now(); maxSessionStreak = currentStreak; isBlitzMode = false;
     activeTimerSeconds = parseInt(document.getElementById('custom-timer')?.value || '0', 10);
     isExamSimulator = activeTimerSeconds > 0; updateStreakUI();
     document.getElementById('trainer-title').innerText = `🎯 تدريب مخصص (${currentList.length} محطة)`;
@@ -2221,7 +2287,7 @@ function launchCustomFriendChallenge() {
 
 function startTraining(opts = {}) {
     clearInterval(timerInterval); activeVsOpponent = null; is1v1CreatorMode = false;
-    isExamSimulator = false; isBlitzMode = false; sessionResults = {}; sessionStartTime = Date.now(); currentStreak = 0; maxSessionStreak = 0; updateStreakUI();
+    isExamSimulator = false; isBlitzMode = false; sessionResults = {}; sessionStartTime = Date.now(); maxSessionStreak = currentStreak; updateStreakUI();
     if (opts.category === 'practice') { document.getElementById('no-practice-subject').innerText = opts.subject ? `قسم التدريبات العملية • ${opts.subject}` : 'قسم التدريبات العملية • MED26'; switchView('no-practice'); return; }
     activeTimerSeconds = opts.timer || 0;
     if (opts.source === 'mistakes') {
@@ -2247,7 +2313,7 @@ function startExamSimulator(customList = null, customTitle = null, vsOpts = null
     activeVsOpponent = vsOpts?.opponent || null;
     is1v1CreatorMode = !!vsOpts?.creatorMode;
     currentList = customList || [...questionsDB].sort(() => Math.random() - 0.5).slice(0, 18);
-    currentIndex = 0; activeTimerSeconds = 90; isExamSimulator = true; isBlitzMode = false; sessionResults = {}; sessionStartTime = Date.now(); currentStreak = 0; maxSessionStreak = 0; updateStreakUI();
+    currentIndex = 0; activeTimerSeconds = 90; isExamSimulator = true; isBlitzMode = false; sessionResults = {}; sessionStartTime = Date.now(); maxSessionStreak = currentStreak; updateStreakUI();
     document.getElementById('trainer-title').innerText = customTitle || '⏱️ محاكي الـ OSPE الفعلي (18 محطة • من 20 درجة)';
     switchView('trainer'); updateVsLiveBanner(); playExamStartSound();
     document.getElementById('exam-timer-box').classList.remove('hidden'); document.getElementById('exam-timer-box').classList.add('flex');
@@ -2256,7 +2322,7 @@ function startExamSimulator(customList = null, customTitle = null, vsOpts = null
 function startBlitzMode() {
     clearInterval(timerInterval); activeVsOpponent = null; is1v1CreatorMode = false;
     currentList = questionsDB.filter(q => q.type === 'mcq').sort(() => Math.random() - 0.5).slice(0, 25);
-    currentIndex = 0; isBlitzMode = true; isExamSimulator = true; activeTimerSeconds = 60; timeLeft = 60; currentStreak = 0; maxSessionStreak = 0; sessionResults = {}; sessionStartTime = Date.now(); updateStreakUI();
+    currentIndex = 0; isBlitzMode = true; isExamSimulator = true; activeTimerSeconds = 60; timeLeft = 60; maxSessionStreak = currentStreak; sessionResults = {}; sessionStartTime = Date.now(); updateStreakUI();
     document.getElementById('trainer-title').innerText = '⚡ تحدي الـ Blitz السريع (25 سؤال في 60 ثانية)';
     switchView('trainer'); updateVsLiveBanner(); playExamStartSound();
     document.getElementById('exam-timer-box').classList.remove('hidden'); document.getElementById('exam-timer-box').classList.add('flex');
@@ -2512,10 +2578,13 @@ function markQuestion(isMastered, autoAdvance = true) {
 
     if (isMastered) {
         currentStreak++;
+        localStorage.setItem('med26_live_streak', String(currentStreak));
         if (currentStreak > maxSessionStreak) maxSessionStreak = currentStreak;
-        const nextBestS = getUnifiedBestStreak();
-        localStorage.setItem('med26_best_streak', String(nextBestS));
-        updateUnifiedCoreScoreboardCache(getTotalSolvedCount(), nextBestS);
+        if (!isLeaderboardHidden()) {
+            const nextBestS = getUnifiedBestStreak();
+            localStorage.setItem('med26_best_streak', String(nextBestS));
+            updateUnifiedCoreScoreboardCache(getTotalSolvedCount(), nextBestS);
+        }
 
         if (smartMistakesMap[idKey]) {
             smartMistakesMap[idKey].streak = (smartMistakesMap[idKey].streak || 0) + 1;
@@ -2532,6 +2601,7 @@ function markQuestion(isMastered, autoAdvance = true) {
         }
     } else {
         currentStreak = 0;
+        localStorage.setItem('med26_live_streak', '0');
         const prevMisses = smartMistakesMap[idKey]?.misses || 0;
         smartMistakesMap[idKey] = { streak: 0, misses: prevMisses + 1, lastSeen: Date.now() };
         showSmartMistakeToast('🎯 أُضيف لقسم «مراجعة أخطائي» (0/2)', 'rose');
@@ -2739,7 +2809,7 @@ function recordScoreboardStats() {
         parseInt(localStorage.getItem('med26_isl2_best_streak') || '0', 10),
         parseInt(localStorage.getItem('med26_ai_best_streak') || '0', 10)
     );
-    if (maxSessionStreak > bestPrev) localStorage.setItem('med26_best_streak', String(maxSessionStreak));
+    if (!isLeaderboardHidden() && maxSessionStreak > bestPrev) localStorage.setItem('med26_best_streak', String(maxSessionStreak));
     localStorage.removeItem('med26_best_sim_time');
     localStorage.removeItem('med26_challenge_wins');
     if (typeof window.syncLiveScoreboard === 'function') window.syncLiveScoreboard(true);
@@ -3019,13 +3089,16 @@ function buildScoreboardHTML() {
         currentStreak
     );
 
+    updateLeaderboardPrivacyBtnUI();
+    const amHidden = isLeaderboardHidden();
     const uLow = user.trim().toLowerCase();
     const dedupMap = new Map();
     (Array.isArray(globalLivePlayers) ? globalLivePlayers : []).forEach(p => {
-        if (!p || !p.name) return;
+        if (!p || !p.name || p.hidden) return;
         const cleanName = String(p.name).trim();
         if (!cleanName) return;
         const k = cleanName.toLowerCase();
+        if (amHidden && k === uLow) return;
         const prev = dedupMap.get(k);
         const s = Number(p.solved) || 0, b = Number(p.bestStreak) || 0;
         if (!prev) dedupMap.set(k, { name: cleanName, solved: s, bestStreak: b });
@@ -3038,12 +3111,12 @@ function buildScoreboardHTML() {
     const buildUnifiedBoard = (field, myVal, desc = true) => {
         const out = allPlayers
             .map(p => {
-                const isMe = p.name.toLowerCase() === uLow;
+                const isMe = !amHidden && p.name.toLowerCase() === uLow;
                 const val = isMe ? Math.max(Number(p[field]) || 0, myVal) : (Number(p[field]) || 0);
                 return { name: p.name, val, me: isMe };
             })
             .filter(i => i.val > 0);
-        if (myVal > 0 && !out.some(i => i.me)) out.push({ name: user, val: myVal, me: true });
+        if (!amHidden && myVal > 0 && !out.some(i => i.me)) out.push({ name: user, val: myVal, me: true });
         out.sort((a, z) => desc ? z.val - a.val : a.val - z.val);
         return out;
     };
@@ -3056,10 +3129,11 @@ function buildScoreboardHTML() {
     const displayMyBestS = myStreakItem ? Math.max(myBestS, myStreakItem.val) : myBestS;
 
     if (stripEl) {
-        stripEl.innerHTML = `
-            <div class="med26-sb-my-tile"><div class="text-lg sm:text-2xl font-black text-[var(--gold-bright)]" dir="ltr">${myRankStr}</div><div class="text-[10.5px] text-[var(--text-muted)] font-extrabold mt-0.5">🏆 ترتيبك الموحّد</div></div>
-            <div class="med26-sb-my-tile"><div class="text-lg sm:text-2xl font-black text-white" dir="ltr">${displayMySolved}</div><div class="text-[10.5px] text-[var(--text-muted)] font-extrabold mt-0.5">✅ مجموع أسئلتك</div></div>
-            <div class="med26-sb-my-tile"><div class="text-lg sm:text-2xl font-black text-[var(--gold-bright)]" dir="ltr">🔥 ${displayMyBestS}</div><div class="text-[10.5px] text-[var(--text-muted)] font-extrabold mt-0.5">⚡ أعلى سلسلة</div></div>`;
+        stripEl.innerHTML = amHidden
+            ? `<div class="col-span-full rounded-2xl bg-rose-500/10 border border-rose-400/35 px-4 py-3 text-xs sm:text-sm font-bold text-rose-200 flex flex-wrap items-center justify-between gap-2"><span>🙈 اسمك وتقدمك مخفيّان حالياً عن قائمة المتصدرين (لن تُحتسب أسئلة جديدة أو ستريك جديد حتى تعيد التفعيل).</span><button type="button" onclick="toggleLeaderboardPrivacy()" class="med26-slim-pill px-3 py-1 text-xs font-black text-emerald-300 border-emerald-400/40">👁️ إعادة التفعيل الآن</button></div>`
+            : `<div class="med26-sb-my-tile"><div class="text-lg sm:text-2xl font-black text-[var(--gold-bright)]" dir="ltr">${myRankStr}</div><div class="text-[10.5px] text-[var(--text-muted)] font-extrabold mt-0.5">🏆 ترتيبك الموحّد</div></div>
+               <div class="med26-sb-my-tile"><div class="text-lg sm:text-2xl font-black text-white" dir="ltr">${displayMySolved}</div><div class="text-[10.5px] text-[var(--text-muted)] font-extrabold mt-0.5">✅ مجموع أسئلتك</div></div>
+               <div class="med26-sb-my-tile"><div class="text-lg sm:text-2xl font-black text-[var(--gold-bright)]" dir="ltr">🔥 ${displayMyBestS}</div><div class="text-[10.5px] text-[var(--text-muted)] font-extrabold mt-0.5">⚡ أعلى سلسلة</div></div>`;
     }
 
     const boards = [

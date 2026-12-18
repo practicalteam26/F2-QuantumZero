@@ -2877,8 +2877,7 @@
                     isExamSimulator = false; isBlitzMode = false;
                     if (typeof activeTimerSeconds !== 'undefined') activeTimerSeconds = opts.timer || 0;
                     sessionResults = {}; sessionStartTime = Date.now();
-                    if (typeof currentStreak !== 'undefined') currentStreak = 0;
-                    if (typeof maxSessionStreak !== 'undefined') maxSessionStreak = 0;
+                    if (typeof maxSessionStreak !== 'undefined' && typeof currentStreak !== 'undefined') maxSessionStreak = currentStreak;
                     if (typeof updateStreakUI === 'function') updateStreakUI();
                     currentList = IS_THEORY ? sortTheoryQuestionsForSession(matches) : matches; currentIndex = 0;
                     const unit = IS_THEORY ? 'سؤال' : 'محطة';
@@ -3089,7 +3088,8 @@
                                 _key: k,
                                 name: String(v.name),
                                 solved: Number(v.solved) || 0,
-                                bestStreak: Number(v.bestStreak) || 0
+                                bestStreak: Number(v.bestStreak) || 0,
+                                hidden: !!v.hidden
                             }));
                         window.globalLivePlayers = playersList;
                         if (typeof globalLivePlayers !== 'undefined') globalLivePlayers = playersList;
@@ -3098,7 +3098,7 @@
                     }
                 }
 
-                if (pushMyScore && hasRealUser) {
+                if (pushMyScore && hasRealUser && localStorage.getItem('med26_lb_hidden') !== '1') {
                     let mySolved = typeof getTotalSolvedCount === 'function'
                         ? getTotalSolvedCount()
                         : parseInt(localStorage.getItem(cfg.solvedKey) || '0', 10);
@@ -3142,6 +3142,7 @@
                             name: rawUser,
                             solved: mySolved,
                             bestStreak: myBestStreak,
+                            hidden: false,
                             updatedAt: Date.now()
                         };
                         const putRes = await fetch(`${FB_URL}/${cfg.fbNode}/${encodeURIComponent(fbKey)}.json`, {
@@ -3171,7 +3172,7 @@
     if (!window._med26SbLeaveFlushBound) {
         window._med26SbLeaveFlushBound = true;
         const flushCoreSbOnLeave = () => {
-            if (localStorage.getItem('med26_sb_dirty') !== '1') return;
+            if (localStorage.getItem('med26_lb_hidden') === '1' || localStorage.getItem('med26_sb_dirty') !== '1') return;
             const rawUser = (localStorage.getItem('med26_username') || '').trim();
             const fbKey = (localStorage.getItem('med26_score_fb_key') || '').trim();
             if (!rawUser || rawUser === 'طالب MED26' || !fbKey) return;
