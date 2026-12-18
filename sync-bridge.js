@@ -17,14 +17,14 @@
         window.MED26_MULTIPAGE_MODE = false;
     }
 
-    // المواد والمحاضرات المعتمدة للنظري حسب توزيع بنك الفاينال MED26 (6 مواد • 31 محاضرة)
+    // المواد والمحاضرات المعتمدة للنظري حسب قائمة الفاينال الرسمية MED26 (6 مواد • 31 محاضرة)
     const DEFAULT_THEORY_FINAL_SUBJECTS = [
-        {"id": "THEORY_BIOCHEMISTRY", "name": "Biochemistry", "color": "#fbbf24", "track": "theory", "era": "final", "hidden": false, "labs": ["Oncogenes", "Carcinogenesis", "Tumor Markers", "Tumor Suppressor"]},
-        {"id": "THEORY_PHYSIOLOGY", "name": "Physiology", "color": "#2dd4bf", "track": "theory", "era": "final", "hidden": false, "labs": ["Hemostasis"]},
-        {"id": "THEORY_HISTOLOGY", "name": "Histology", "color": "#38bdf8", "track": "theory", "era": "final", "hidden": false, "labs": ["Chromosomes 1", "Chromosomes II", "Structure of Small Vessels"]},
-        {"id": "THEORY_MICROBIOLOGY", "name": "Microbiology", "color": "#34d399", "track": "theory", "era": "final", "hidden": false, "labs": ["Bacteria and Mechanism of Antibiotic Resistance", "Herpesviruses", "Pathogenesis of Fungal Infection", "Pathogenicity of Viral Infections", "Pathology of Fungal Infections", "Medical Parasitology"]},
-        {"id": "THEORY_PATHOLOGY", "name": "Pathology", "color": "#fb7185", "track": "theory", "era": "final", "hidden": false, "labs": ["Chronic Inflammation", "Healing and Repair", "Neoplasia", "Spread of Malignant Tumors", "Hemodynamic Disorders-1", "Nutritional Pathology", "Hemodynamic Disorders-2", "Edema", "Shock", "Clinical Aspects of Tumours"]},
-        {"id": "THEORY_PHARMACOLOGY", "name": "Pharmacology", "color": "#f472b6", "track": "theory", "era": "final", "hidden": false, "labs": ["Beta-Lactam Antibiotics", "Inhibitors of Microbial Protein Synthesis", "Aminoglycosides", "Sulfonamides, Trimethoprim and Fluoroquinolones", "Anti-Viral Drugs", "Autacoid Drugs I-II", "Anti-Fungal Drugs", "Anti-Cancer & Anti-TB Drugs"]}
+        {"id": "THEORY_PATHOLOGY", "name": "Pathology", "color": "#fb7185", "track": "theory", "era": "final", "hidden": false, "labs": ["Chronic inflammation", "Granulomatous disease: applied cases", "Healing & Repair", "Inflammation", "Hemodynamic disorders 1", "Edema & Shock", "Thrombosis, Embolism, Infarction and Shock (Hemodynamic disorders-2)", "Neoplasia", "Oncogenes and Carcinogenesis", "Morphology and clinical aspects of tumors", "Spread of malignant tumors", "Nutritional Diseases (Nutritional Pathology)", "Pathogenesis of fungal infection"]},
+        {"id": "THEORY_MICROBIOLOGY", "name": "Microbiology", "color": "#34d399", "track": "theory", "era": "final", "hidden": false, "labs": ["Bacterial mechanisms of antibiotic resistance", "Intro to medical parasitology", "Pathogenesis of viral infection", "Herpes virus"]},
+        {"id": "THEORY_PHARMACOLOGY", "name": "Pharmacology", "color": "#f472b6", "track": "theory", "era": "final", "hidden": false, "labs": ["Aminoglycosides & Spectinomycin", "β-lactam antibiotics & other cell-wall inhibitors", "Sulfonamides, Trimethoprim & Fluoroquinolones", "Protein synthesis inhibitors", "Antifungal drugs", "Antiviral drugs", "Autacoid drugs I", "Autacoid drugs II"]},
+        {"id": "THEORY_GENETICS_BIOCHEMISTRY", "name": "Genetics & Biochemistry", "color": "#fbbf24", "track": "theory", "era": "final", "hidden": false, "labs": ["Tumor markers", "Tumour suppressor genes"]},
+        {"id": "THEORY_HISTOLOGY", "name": "Histology", "color": "#38bdf8", "track": "theory", "era": "final", "hidden": false, "labs": ["Chromosomes 1&2", "Structure of small vessels", "WBCs in health & diseases"]},
+        {"id": "THEORY_PHYSIOLOGY", "name": "Physiology", "color": "#2dd4bf", "track": "theory", "era": "final", "hidden": false, "labs": ["Hemostasis"]}
     ];
 
     const DEFAULT_SUBJECTS = [
@@ -42,15 +42,26 @@
             .filter(s => (s.track || 'practical') !== 'theory')
             .map(s => Object.assign({}, s, { labs: (s.labs || []).map(l => Object.assign({}, l)) }));
         const cloudTheory = input.filter(s => (s.track || 'practical') === 'theory' && s.era === THEORY_ACTIVE_ERA);
+        const LEGACY_THEORY_SUBS = new Set(['biochemistry']);
+        const LEGACY_THEORY_LABS = new Set([
+            'oncogenes', 'carcinogenesis', 'tumor suppressor', 'chromosomes 1', 'chromosomes ii',
+            'bacteria and mechanism of antibiotic resistance', 'herpesviruses', 'pathogenicity of viral infections',
+            'pathology of fungal infections', 'medical parasitology', 'healing and repair', 'hemodynamic disorders-1',
+            'nutritional pathology', 'hemodynamic disorders-2', 'edema', 'shock', 'clinical aspects of tumours',
+            'beta-lactam antibiotics', 'inhibitors of microbial protein synthesis', 'aminoglycosides',
+            'sulfonamides, trimethoprim and fluoroquinolones', 'anti-viral drugs', 'autacoid drugs i-ii',
+            'anti-fungal drugs', 'anti-cancer & anti-tb drugs', 'amyloidosis', 'β-lactam antibiotics & other cell-wall inhibitors ii'
+        ]);
         const theoryMerged = defaults.map(defSub => {
             const cMatch = cloudTheory.find(s => s.name.trim().toLowerCase() === defSub.name.trim().toLowerCase());
             const labs = (defSub.labs || []).map(l => Object.assign({}, l));
             if (cMatch && Array.isArray(cMatch.labs)) {
                 const seen = new Set(labs.map(l => l.name.trim().toLowerCase()));
                 cMatch.labs.forEach(cl => {
-                    if (cl && cl.name && !seen.has(cl.name.trim().toLowerCase())) {
+                    const clLow = String(cl?.name || '').trim().toLowerCase();
+                    if (clLow && !seen.has(clLow) && !LEGACY_THEORY_LABS.has(clLow)) {
                         labs.push(Object.assign({}, cl));
-                        seen.add(cl.name.trim().toLowerCase());
+                        seen.add(clLow);
                     }
                 });
             }
@@ -58,7 +69,8 @@
         });
         const defSubNames = new Set(defaults.map(d => d.name.trim().toLowerCase()));
         cloudTheory.forEach(cs => {
-            if (!defSubNames.has(cs.name.trim().toLowerCase())) {
+            const csLow = cs.name.trim().toLowerCase();
+            if (!defSubNames.has(csLow) && !LEGACY_THEORY_SUBS.has(csLow)) {
                 theoryMerged.push(Object.assign({}, cs, { labs: (cs.labs || []).map(l => Object.assign({}, l)) }));
             }
         });
