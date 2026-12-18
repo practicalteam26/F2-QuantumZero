@@ -19,10 +19,10 @@
 
     // المواد والمحاضرات المعتمدة للنظري حسب قائمة الفاينال الرسمية MED26 (6 مواد • 31 محاضرة)
     const DEFAULT_THEORY_FINAL_SUBJECTS = [
-        {"id": "THEORY_PATHOLOGY", "name": "Pathology", "color": "#fb7185", "track": "theory", "era": "final", "hidden": false, "labs": ["Chronic inflammation", "Granulomatous disease: applied cases", "Healing & Repair", "Inflammation", "Hemodynamic disorders 1", "Edema & Shock", "Thrombosis, Embolism, Infarction and Shock (Hemodynamic disorders-2)", "Neoplasia", "Oncogenes and Carcinogenesis", "Morphology and clinical aspects of tumors", "Spread of malignant tumors", "Nutritional Diseases (Nutritional Pathology)", "Pathogenesis of fungal infection"]},
+        {"id": "THEORY_PATHOLOGY", "name": "Pathology", "color": "#fb7185", "track": "theory", "era": "final", "hidden": false, "labs": ["Chronic inflammation", "Granulomatous disease: applied cases", "Healing & Repair", "Inflammation", "Hemodynamic disorders 1", "Edema & Shock", "Thrombosis, Embolism, Infarction and Shock (Hemodynamic disorders-2)", "Neoplasia", "Morphology and clinical aspects of tumors", "Spread of malignant tumors", "Nutritional Diseases (Nutritional Pathology)", "Pathogenesis of fungal infection"]},
         {"id": "THEORY_MICROBIOLOGY", "name": "Microbiology", "color": "#34d399", "track": "theory", "era": "final", "hidden": false, "labs": ["Bacterial mechanisms of antibiotic resistance", "Intro to medical parasitology", "Pathogenesis of viral infection", "Herpes virus"]},
         {"id": "THEORY_PHARMACOLOGY", "name": "Pharmacology", "color": "#f472b6", "track": "theory", "era": "final", "hidden": false, "labs": ["Aminoglycosides & Spectinomycin", "β-lactam antibiotics & other cell-wall inhibitors", "Sulfonamides, Trimethoprim & Fluoroquinolones", "Protein synthesis inhibitors", "Antifungal drugs", "Antiviral drugs", "Autacoid drugs I", "Autacoid drugs II"]},
-        {"id": "THEORY_GENETICS_BIOCHEMISTRY", "name": "Genetics & Biochemistry", "color": "#fbbf24", "track": "theory", "era": "final", "hidden": false, "labs": ["Tumor markers", "Tumour suppressor genes"]},
+        {"id": "THEORY_BIOCHEMISTRY", "name": "Biochemistry", "color": "#fbbf24", "track": "theory", "era": "final", "hidden": false, "labs": ["Oncogenes and Carcinogenesis", "Tumor markers", "Tumour suppressor genes"]},
         {"id": "THEORY_HISTOLOGY", "name": "Histology", "color": "#38bdf8", "track": "theory", "era": "final", "hidden": false, "labs": ["Chromosomes 1&2", "Structure of small vessels", "WBCs in health & diseases"]},
         {"id": "THEORY_PHYSIOLOGY", "name": "Physiology", "color": "#2dd4bf", "track": "theory", "era": "final", "hidden": false, "labs": ["Hemostasis"]}
     ];
@@ -42,7 +42,7 @@
             .filter(s => (s.track || 'practical') !== 'theory')
             .map(s => Object.assign({}, s, { labs: (s.labs || []).map(l => Object.assign({}, l)) }));
         const cloudTheory = input.filter(s => (s.track || 'practical') === 'theory' && s.era === THEORY_ACTIVE_ERA);
-        const LEGACY_THEORY_SUBS = new Set(['biochemistry']);
+        const LEGACY_THEORY_SUBS = new Set(['genetics & biochemistry']);
         const LEGACY_THEORY_LABS = new Set([
             'oncogenes', 'carcinogenesis', 'tumor suppressor', 'chromosomes 1', 'chromosomes ii',
             'bacteria and mechanism of antibiotic resistance', 'herpesviruses', 'pathogenicity of viral infections',
