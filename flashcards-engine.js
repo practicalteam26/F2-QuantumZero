@@ -1086,20 +1086,37 @@
         const prog = document.getElementById('trainer-top-progress-bar');
         if (prog && mqCurrentList.length) prog.style.width = `${Math.min(100, Math.round(((mqCurrentIndex + 1) / mqCurrentList.length) * 100))}%`;
     }
-    function mqUpdateBookmarkUI(id) {
+    function mqUpdateBookmarkUI(id, animate = false) {
         const fav = mqBookmarkIds.includes(id);
         const ic1 = document.getElementById('mq-bookmark-icon'), b1 = document.getElementById('mq-bookmark-btn');
         const ic2 = document.getElementById('mq-sticky-fav-icon'), b2 = document.getElementById('mq-sticky-fav-btn');
         if (ic1) ic1.innerText = fav ? '⭐' : '☆';
-        if (b1) b1.classList.toggle('active', fav);
+        if (b1) {
+            b1.classList.toggle('active', fav);
+            b1.classList.toggle('is-bookmarked', fav);
+            const lbl = b1.querySelector('span:last-child');
+            if (lbl && lbl !== ic1) lbl.innerText = fav ? 'في المفضلة' : 'المفضلة';
+            if (animate) { b1.classList.remove('fav-pop'); void b1.offsetWidth; b1.classList.add('fav-pop'); }
+        }
         if (ic2) ic2.innerText = fav ? '⭐' : '☆';
-        if (b2) b2.classList.toggle('active', fav);
+        if (b2) {
+            b2.classList.toggle('active', fav);
+            b2.classList.toggle('is-bookmarked', fav);
+            if (animate) { b2.classList.remove('fav-pop'); void b2.offsetWidth; b2.classList.add('fav-pop'); }
+        }
     }
     function mqToggleBookmarkCurrent() {
         const c = mqCurrentList[mqCurrentIndex]; if (!c) return;
-        mqBookmarkIds = mqBookmarkIds.includes(c.id) ? mqBookmarkIds.filter(x => x !== c.id) : [...mqBookmarkIds, c.id];
+        const willBeFav = !mqBookmarkIds.includes(c.id);
+        mqBookmarkIds = willBeFav ? [...mqBookmarkIds, c.id] : mqBookmarkIds.filter(x => x !== c.id);
         mqSaveProgress();
-        mqUpdateBookmarkUI(c.id);
+        mqUpdateBookmarkUI(c.id, true);
+        if (typeof playSoftChime === 'function') {
+            playSoftChime(willBeFav ? [587.33, 880] : [440, 349.23], 0.032, 0.06, 0.22);
+        }
+        if (typeof window.med26Toast === 'function') {
+            window.med26Toast(willBeFav ? '⭐ تم حفظ البطاقة في المفضلة' : 'تمت إزالة البطاقة من المفضلة', willBeFav ? 'success' : 'info', 1800);
+        }
     }
     function mqReportCurrentCard() {
         const c = mqCurrentList[mqCurrentIndex];

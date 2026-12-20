@@ -5392,3 +5392,101 @@ html.is-ipad-or-touch footer {
         transform: none !important;
     }
 }
+
+
+/* ============================================================================================
+   6. أنيميشن ظهور/اختفاء إشعار الستريك (كل 10 أسئلة فقط) + تفاعل واضح لزر المفضلة
+   ============================================================================================ */
+@keyframes med26StreakToastIn {
+    0%   { opacity: 0; transform: translate3d(-50%, -18px, 0) scale(0.92); }
+    65%  { opacity: 1; transform: translate3d(-50%, 3px, 0) scale(1.03); }
+    100% { opacity: 1; transform: translate3d(-50%, 0, 0) scale(1); }
+}
+@keyframes med26StreakToastOut {
+    0%   { opacity: 1; transform: translate3d(-50%, 0, 0) scale(1); }
+    100% { opacity: 0; transform: translate3d(-50%, -16px, 0) scale(0.94); }
+}
+#streak-badge.streak-toast-in {
+    animation: med26StreakToastIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+}
+#streak-badge.streak-toast-out {
+    animation: med26StreakToastOut 0.26s ease forwards !important;
+}
+
+/* تفاعل زر المفضلة (نبضة فورية + تمييز ذهبي واضح ومختلف عن حالة التمرير في كل الثيمات) */
+@keyframes med26FavPop {
+    0%   { transform: scale(1); }
+    35%  { transform: scale(1.16); }
+    70%  { transform: scale(0.95); }
+    100% { transform: scale(1); }
+}
+@keyframes med26FavStarPop {
+    0%   { transform: scale(0.75) rotate(-18deg); }
+    55%  { transform: scale(1.32) rotate(10deg); }
+    100% { transform: scale(1) rotate(0deg); }
+}
+.fav-pop {
+    animation: med26FavPop 0.38s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.fav-pop #bookmark-icon,
+.fav-pop #mob-sticky-fav-icon,
+.fav-pop #mq-bookmark-icon,
+.fav-pop #mq-sticky-fav-icon {
+    display: inline-flex;
+    animation: med26FavStarPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* الحالة المفعّلة لزر المفضلة: لون ذهبي واضح ومضيء يميّزه فوراً حتى أثناء وقوف المؤشر عليه */
+html body #bookmark-btn.is-bookmarked,
+html body #mob-sticky-fav-btn.is-bookmarked,
+html body #mq-bookmark-btn.is-bookmarked,
+html body #mq-sticky-fav-btn.is-bookmarked {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.28) 0%, rgba(217, 119, 6, 0.22) 100%) !important;
+    border-color: rgba(251, 191, 36, 0.85) !important;
+    color: #fde68a !important;
+    box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.35), 0 6px 18px -6px rgba(245, 158, 11, 0.55) !important;
+    font-weight: 900 !important;
+}
+html body #bookmark-btn.is-bookmarked *,
+html body #mob-sticky-fav-btn.is-bookmarked *,
+html body #mq-bookmark-btn.is-bookmarked *,
+html body #mq-sticky-fav-btn.is-bookmarked * {
+    color: #fde68a !important;
+}
+html body #bookmark-btn.is-bookmarked .med26-ico,
+html body #mob-sticky-fav-btn.is-bookmarked .med26-ico,
+html body #mq-bookmark-btn.is-bookmarked .med26-ico,
+html body #mq-sticky-fav-btn.is-bookmarked .med26-ico {
+    color: #fbbf24 !important;
+}
+html body #bookmark-btn.is-bookmarked .med26-ico svg path,
+html body #mob-sticky-fav-btn.is-bookmarked .med26-ico svg path,
+html body #mq-bookmark-btn.is-bookmarked .med26-ico svg path,
+html body #mq-sticky-fav-btn.is-bookmarked .med26-ico svg path {
+    fill: #fbbf24 !important;
+    fill-opacity: 1 !important;
+    stroke: #fbbf24 !important;
+}
+html body.light-mode #bookmark-btn.is-bookmarked,
+html body.light-mode #mob-sticky-fav-btn.is-bookmarked,
+html body.light-mode #mq-bookmark-btn.is-bookmarked,
+html body.light-mode #mq-sticky-fav-btn.is-bookmarked {
+    background: linear-gradient(135deg, rgba(254, 243, 199, 0.96) 0%, rgba(253, 230, 138, 0.92) 100%) !important;
+    border-color: #d97706 !important;
+    color: #92400e !important;
+    box-shadow: 0 4px 14px -4px rgba(217, 119, 6, 0.40) !important;
+}
+html body.light-mode #bookmark-btn.is-bookmarked *,
+html body.light-mode #mob-sticky-fav-btn.is-bookmarked *,
+html body.light-mode #mq-bookmark-btn.is-bookmarked *,
+html body.light-mode #mq-sticky-fav-btn.is-bookmarked * {
+    color: #92400e !important;
+}
+html body.light-mode #bookmark-btn.is-bookmarked .med26-ico svg path,
+html body.light-mode #mob-sticky-fav-btn.is-bookmarked .med26-ico svg path,
+html body.light-mode #mq-bookmark-btn.is-bookmarked .med26-ico svg path,
+html body.light-mode #mq-sticky-fav-btn.is-bookmarked .med26-ico svg path {
+    fill: #d97706 !important;
+    fill-opacity: 1 !important;
+    stroke: #d97706 !important;
+}

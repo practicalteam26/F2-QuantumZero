@@ -1218,7 +1218,7 @@ window.resetLabChecklistWithConfirm = async function() {
                     </div>
                     <div id="q-sim-hidden-badge" class="hidden items-center gap-2 bg-amber-500/15 border border-amber-400/40 text-amber-200 px-3 py-1 rounded-xl text-xs font-extrabold">🔒 محطة اختبار محاكي (تم إخفاء المادة واللاب لمنع حرق الإجابة)</div>
                     <div class="flex items-center gap-1.5 sm:gap-2">
-                        <button id="bookmark-btn" onclick="toggleBookmarkCurrent()" class="pill-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1"><span id="bookmark-icon">☆</span><span class="hidden sm:inline">المفضلة</span></button>
+                        <button id="bookmark-btn" onclick="toggleBookmarkCurrent()" class="pill-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1"><span id="bookmark-icon">☆</span><span id="bookmark-label" class="hidden sm:inline">المفضلة</span></button>
                         <button id="station-smart-report-btn" type="button" onclick="reportCurrentStation()" class="pill-btn med26-report-trigger-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1" title="بلّغ عن خطأ في هذا السؤال"><span>🐞</span><span class="hidden sm:inline">بلّغ عن خطأ</span></button>
                         <button onclick="copyStationLink()" class="pill-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1"><span>🔗</span><span id="copy-link-text" class="hidden sm:inline">نسخ رابط السؤال</span></button>
                         <img data-logo alt="MED26" class="h-7 sm:h-9 opacity-85 hidden sm:block">
@@ -1996,7 +1996,16 @@ function updateStatsUI() {
 
 }
 function updateSubjectCardsLabColors() { fixTheorySubjectCardTopBorders(); }
-function updateStreakUI() {
+var _streakToastHideTimer = null, _streakToastFadeTimer = null;
+function hideStreakBadgeNow() {
+    clearTimeout(_streakToastHideTimer);
+    clearTimeout(_streakToastFadeTimer);
+    const b = document.getElementById('streak-badge');
+    if (!b) return;
+    b.classList.remove('flex', 'streak-toast-in', 'streak-toast-out');
+    b.classList.add('hidden');
+}
+function updateStreakUI(triggerMilestone = false) {
     const sc = document.getElementById('station-card');
     if (sc) {
         sc.classList.remove('streak-glow-1', 'streak-glow-2', 'streak-glow-3');
@@ -2006,11 +2015,28 @@ function updateStreakUI() {
     }
     const b = document.getElementById('streak-badge'), t = document.getElementById('streak-text');
     if (!b || !t) return;
-    if (currentStreak >= 3) {
-        const title = currentStreak >= 15 ? 'أسطورة MED26 💎' : currentStreak >= 12 ? 'دكتور المستقبل 👑' : currentStreak >= 9 ? 'وحش العملي 🌟' : currentStreak >= 6 ? 'تركيز عالي ⚡' : 'بداية قوية!';
-        t.innerText = `🔥 ${currentStreak} إجابات صحيحة متتالية • ${title}`;
-        b.classList.remove('hidden'); b.classList.add('flex');
-    } else { b.classList.add('hidden'); b.classList.remove('flex'); }
+    if (!triggerMilestone) {
+        if (currentStreak === 0) hideStreakBadgeNow();
+        return;
+    }
+    if (currentStreak >= 10 && currentStreak % 10 === 0) {
+        const title = currentStreak >= 50 ? 'أسطورة خالدة 👑' : currentStreak >= 30 ? 'أسطورة MED26 💎' : currentStreak >= 20 ? 'دكتور المستقبل 👑' : 'وحش السلسلة ⚡';
+        t.innerText = `🔥 ${currentStreak} إجابة صحيحة متتالية • ${title}`;
+        clearTimeout(_streakToastHideTimer);
+        clearTimeout(_streakToastFadeTimer);
+        b.classList.remove('hidden', 'streak-toast-out', 'streak-toast-in');
+        b.classList.add('flex');
+        void b.offsetWidth;
+        b.classList.add('streak-toast-in');
+        _streakToastHideTimer = setTimeout(() => {
+            b.classList.remove('streak-toast-in');
+            b.classList.add('streak-toast-out');
+            _streakToastFadeTimer = setTimeout(() => {
+                b.classList.add('hidden');
+                b.classList.remove('flex', 'streak-toast-out');
+            }, 280);
+        }, 2600);
+    }
 }
 function saveLastSessionState() {
     if (document.getElementById('view-trainer')?.classList.contains('hidden') || !currentList[currentIndex]) return;
@@ -2270,7 +2296,7 @@ function launchCustomTraining() {
     currentList = list.slice(0, parseInt(document.getElementById('custom-limit')?.value || '999', 10));
     currentIndex = 0; sessionResults = {}; sessionStartTime = Date.now(); maxSessionStreak = currentStreak; isBlitzMode = false;
     activeTimerSeconds = parseInt(document.getElementById('custom-timer')?.value || '0', 10);
-    isExamSimulator = activeTimerSeconds > 0; updateStreakUI();
+    isExamSimulator = activeTimerSeconds > 0; hideStreakBadgeNow(); updateStreakUI(false);
     document.getElementById('trainer-title').innerText = `🎯 تدريب مخصص (${currentList.length} محطة)`;
     switchView('trainer'); updateVsLiveBanner(); playExamStartSound();
     if (activeTimerSeconds > 0) { document.getElementById('exam-timer-box').classList.remove('hidden'); document.getElementById('exam-timer-box').classList.add('flex'); resetStationTimer(); }
@@ -2287,7 +2313,7 @@ function launchCustomFriendChallenge() {
 
 function startTraining(opts = {}) {
     clearInterval(timerInterval); activeVsOpponent = null; is1v1CreatorMode = false;
-    isExamSimulator = false; isBlitzMode = false; sessionResults = {}; sessionStartTime = Date.now(); maxSessionStreak = currentStreak; updateStreakUI();
+    isExamSimulator = false; isBlitzMode = false; sessionResults = {}; sessionStartTime = Date.now(); maxSessionStreak = currentStreak; hideStreakBadgeNow(); updateStreakUI(false);
     if (opts.category === 'practice') { document.getElementById('no-practice-subject').innerText = opts.subject ? `قسم التدريبات العملية • ${opts.subject}` : 'قسم التدريبات العملية • MED26'; switchView('no-practice'); return; }
     activeTimerSeconds = opts.timer || 0;
     if (opts.source === 'mistakes') {
@@ -2313,7 +2339,7 @@ function startExamSimulator(customList = null, customTitle = null, vsOpts = null
     activeVsOpponent = vsOpts?.opponent || null;
     is1v1CreatorMode = !!vsOpts?.creatorMode;
     currentList = customList || [...questionsDB].sort(() => Math.random() - 0.5).slice(0, 18);
-    currentIndex = 0; activeTimerSeconds = 90; isExamSimulator = true; isBlitzMode = false; sessionResults = {}; sessionStartTime = Date.now(); maxSessionStreak = currentStreak; updateStreakUI();
+    currentIndex = 0; activeTimerSeconds = 90; isExamSimulator = true; isBlitzMode = false; sessionResults = {}; sessionStartTime = Date.now(); maxSessionStreak = currentStreak; hideStreakBadgeNow(); updateStreakUI(false);
     document.getElementById('trainer-title').innerText = customTitle || '⏱️ محاكي الـ OSPE الفعلي (18 محطة • من 20 درجة)';
     switchView('trainer'); updateVsLiveBanner(); playExamStartSound();
     document.getElementById('exam-timer-box').classList.remove('hidden'); document.getElementById('exam-timer-box').classList.add('flex');
@@ -2322,7 +2348,7 @@ function startExamSimulator(customList = null, customTitle = null, vsOpts = null
 function startBlitzMode() {
     clearInterval(timerInterval); activeVsOpponent = null; is1v1CreatorMode = false;
     currentList = questionsDB.filter(q => q.type === 'mcq').sort(() => Math.random() - 0.5).slice(0, 25);
-    currentIndex = 0; isBlitzMode = true; isExamSimulator = true; activeTimerSeconds = 60; timeLeft = 60; maxSessionStreak = currentStreak; sessionResults = {}; sessionStartTime = Date.now(); updateStreakUI();
+    currentIndex = 0; isBlitzMode = true; isExamSimulator = true; activeTimerSeconds = 60; timeLeft = 60; maxSessionStreak = currentStreak; sessionResults = {}; sessionStartTime = Date.now(); hideStreakBadgeNow(); updateStreakUI(false);
     document.getElementById('trainer-title').innerText = '⚡ تحدي الـ Blitz السريع (25 سؤال في 60 ثانية)';
     switchView('trainer'); updateVsLiveBanner(); playExamStartSound();
     document.getElementById('exam-timer-box').classList.remove('hidden'); document.getElementById('exam-timer-box').classList.add('flex');
@@ -2608,7 +2634,7 @@ function markQuestion(isMastered, autoAdvance = true) {
     }
 
     syncSmartMistakesStorage();
-    updateStreakUI();
+    updateStreakUI(isMastered);
     localStorage.setItem('med26_f2_mastered', JSON.stringify(masteredIds));
     updateStatsUI();
     renderStationNavigator();
@@ -2616,18 +2642,45 @@ function markQuestion(isMastered, autoAdvance = true) {
     if (autoAdvance) nextQuestion();
 }
 
-function updateBookmarkBtnUI(id) {
+function updateBookmarkBtnUI(id, animate = false) {
     const fav = bookmarkIds.includes(id);
     const bi = document.getElementById('bookmark-icon'); if (bi) bi.innerText = fav ? '⭐' : '☆';
-    document.getElementById('bookmark-btn')?.classList.toggle('active', fav);
+    const bl = document.getElementById('bookmark-label'); if (bl) bl.innerText = fav ? 'في المفضلة' : 'المفضلة';
+    const bBtn = document.getElementById('bookmark-btn');
+    if (bBtn) {
+        bBtn.classList.toggle('active', fav);
+        bBtn.classList.toggle('is-bookmarked', fav);
+        if (animate) {
+            bBtn.classList.remove('fav-pop');
+            void bBtn.offsetWidth;
+            bBtn.classList.add('fav-pop');
+        }
+    }
     const mbi = document.getElementById('mob-sticky-fav-icon'); if (mbi) mbi.innerText = fav ? '⭐' : '☆';
-    document.getElementById('mob-sticky-fav-btn')?.classList.toggle('active', fav);
+    const mBtn = document.getElementById('mob-sticky-fav-btn');
+    if (mBtn) {
+        mBtn.classList.toggle('active', fav);
+        mBtn.classList.toggle('is-bookmarked', fav);
+        if (animate) {
+            mBtn.classList.remove('fav-pop');
+            void mBtn.offsetWidth;
+            mBtn.classList.add('fav-pop');
+        }
+    }
 }
 function toggleBookmarkCurrent() {
     const id = currentList[currentIndex]?.id; if (!id) return;
-    bookmarkIds = bookmarkIds.includes(id) ? bookmarkIds.filter(x => x !== id) : [...bookmarkIds, id];
+    const willBeFav = !bookmarkIds.includes(id);
+    bookmarkIds = willBeFav ? [...bookmarkIds, id] : bookmarkIds.filter(x => x !== id);
     localStorage.setItem('med26_f2_bookmarks', JSON.stringify(bookmarkIds));
-    updateBookmarkBtnUI(id); updateStatsUI();
+    updateBookmarkBtnUI(id, true);
+    updateStatsUI();
+    if (typeof playToneSequence === 'function') {
+        playToneSequence(willBeFav ? [587.33, 880] : [440, 349.23], 'sine', 0.032, 0.06, 0.22);
+    }
+    if (typeof window.med26Toast === 'function') {
+        window.med26Toast(willBeFav ? '⭐ تم حفظ السؤال في المفضلة' : 'تمت إزالة السؤال من المفضلة', willBeFav ? 'success' : 'info', 1800);
+    }
 }
 function copyStationLink() {
     const q = currentList[currentIndex]; if (!q) return;
