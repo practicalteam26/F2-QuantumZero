@@ -1613,16 +1613,23 @@
             document.body.appendChild(modal);
         }
 
-        const copyBtn = document.querySelector('#station-card button[onclick="copyStationLink()"]');
-        if (copyBtn && copyBtn.parentElement && !document.getElementById('report-err-btn')) {
-            const repBtn = document.createElement('button');
-            repBtn.id = 'report-err-btn';
-            repBtn.type = 'button';
-            repBtn.onclick = openStudentReportModal;
-            repBtn.className = 'pill-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold text-rose-300 border-rose-400/40 flex items-center gap-1';
-            repBtn.title = 'بلّغ عن خطأ في هذا السؤال';
-            repBtn.innerHTML = '<span>🚩</span><span class="hidden sm:inline">بلّغ عن خطأ</span>';
-            copyBtn.parentElement.insertBefore(repBtn, copyBtn);
+        // منع تكرار زر التبليغ: إذا كان زر التبليغ الأساسي (#station-smart-report-btn) موجوداً في core.js، لا نُنشئ زراً ثانياً ونحذف أي نسخة مكررة
+        const existingNativeRepBtn = document.getElementById('station-smart-report-btn');
+        const oldDupRepBtn = document.getElementById('report-err-btn');
+        if (existingNativeRepBtn) {
+            if (oldDupRepBtn) oldDupRepBtn.remove();
+        } else {
+            const copyBtn = document.querySelector('#station-card button[onclick="copyStationLink()"]');
+            if (copyBtn && copyBtn.parentElement && !oldDupRepBtn) {
+                const repBtn = document.createElement('button');
+                repBtn.id = 'report-err-btn';
+                repBtn.type = 'button';
+                repBtn.onclick = openStudentReportModal;
+                repBtn.className = 'pill-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold text-rose-300 border-rose-400/40 flex items-center gap-1';
+                repBtn.title = 'بلّغ عن خطأ في هذا السؤال';
+                repBtn.innerHTML = '<span>🚩</span><span class="hidden sm:inline">بلّغ عن خطأ</span>';
+                copyBtn.parentElement.insertBefore(repBtn, copyBtn);
+            }
         }
     }
 
