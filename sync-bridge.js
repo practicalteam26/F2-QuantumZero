@@ -28,7 +28,7 @@
     ];
 
     const DEFAULT_SUBJECTS = [
-        { id: 'MICROBIOLOGY', name: 'MICROBIOLOGY', color: '#10b981', track: 'practical', hidden: false, labs: ['Gram-positive Bacteria', 'Gram-negative Bacteria', 'Antibiotic Susceptibility', 'Molecular Techniques', 'Parasitic Diseases'] },
+        { id: 'MICROBIOLOGY', name: 'MICROBIOLOGY', color: '#10b981', track: 'practical', hidden: false, labs: ['Gram-positive Bacteria', 'Gram-negative Bacteria', 'Antibiotic Susceptibility', 'Molecular Techniques', 'Laboratory Identification of Fungal Infections'] },
         { id: 'PATHOLOGY', name: 'PATHOLOGY', color: '#f43f5e', track: 'practical', hidden: false, labs: ['Cell injury & Adaptation', 'Inflammation', 'Hemodynamic Disorders', 'Neoplasia'] },
         { id: 'HISTOLOGY', name: 'HISTOLOGY', color: '#a855f7', track: 'practical', hidden: false, labs: ['Loose Connective Tissues', 'Small Blood Vessels'] },
         { id: 'SURGERY', name: 'SURGERY', color: '#0ea5e9', track: 'practical', hidden: false, labs: ['Breast Cancer'] },
@@ -40,7 +40,23 @@
         const input = Array.isArray(activeNormalized) ? activeNormalized : [];
         const practicalOnly = input
             .filter(s => (s.track || 'practical') !== 'theory')
-            .map(s => Object.assign({}, s, { labs: (s.labs || []).map(l => Object.assign({}, l)) }));
+            .map(s => {
+                const isMicro = String(s.name || '').trim().toLowerCase() === 'microbiology';
+                const seenLabs = new Set();
+                const mappedLabs = [];
+                (s.labs || []).forEach(l => {
+                    const copy = Object.assign({}, l);
+                    if (isMicro && String(copy.name || '').trim().toLowerCase().includes('parasit')) {
+                        copy.name = 'Laboratory Identification of Fungal Infections';
+                    }
+                    const low = String(copy.name || '').trim().toLowerCase();
+                    if (low && !seenLabs.has(low)) {
+                        seenLabs.add(low);
+                        mappedLabs.push(copy);
+                    }
+                });
+                return Object.assign({}, s, { labs: mappedLabs });
+            });
         const cloudTheory = input.filter(s => (s.track || 'practical') === 'theory' && s.era === THEORY_ACTIVE_ERA);
         const LEGACY_THEORY_SUBS = new Set(['genetics & biochemistry']);
         const LEGACY_THEORY_LABS = new Set([
@@ -2026,6 +2042,13 @@
                 const safeLab = en.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
                 const safeKey = en.key.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
                 const isOpen = en.key === expandedCompLabKey;
+                const isNoCompLab = !IS_THEORY && en.compCount === 0 && en.name.trim().toLowerCase().includes('laboratory identification of fungal');
+                const compBadgeHtml = isNoCompLab
+                    ? `<span class="px-2 py-0.5 rounded-full bg-black/35 border border-white/15 text-[var(--text-muted)]">📌 لا توجد تجميعات</span>`
+                    : `<span class="px-2 py-0.5 rounded-full bg-black/35 border border-[#cfa96b]/30 text-[#ebd2a4]">📌 تجميعات: ${en.compCount}</span>`;
+                const compBtnHtml = isNoCompLab
+                    ? `<button type="button" disabled class="comp-lec-action-btn is-comp opacity-55 cursor-not-allowed"><span>📌 لا توجد تجميعات</span></button>`
+                    : `<button type="button" onclick="startTraining({subject:'${safeSubAttr}', lab:'${safeLab}', category:'compilation'})" class="comp-lec-action-btn is-comp"><span>📌 التجميعات (${en.compCount})</span></button>`;
                 return `
                     <div data-lab-key="${en.key.replace(/"/g, '&quot;')}"
                         class="comp-lec-item ${isOpen ? 'is-open' : ''} ${en.isDone ? 'is-done' : ''}"
@@ -2038,7 +2061,7 @@
                                     <span class="text-[10px] font-black shrink-0" style="color:${en.isDone ? '#34d399' : subColor}">${en.doneLab}/${en.allCount} ${itemUnit}</span>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold text-[var(--text-muted)]">
-                                    <span class="px-2 py-0.5 rounded-full bg-black/35 border border-[#cfa96b]/30 text-[#ebd2a4]">📌 تجميعات: ${en.compCount}</span>
+                                    ${compBadgeHtml}
                                     <span class="px-2 py-0.5 rounded-full bg-black/35 border border-sky-400/25 text-sky-200">🧪 تدريبات: ${en.pracCount}</span>
                                     ${en.isDone ? `<span class="text-emerald-400 font-extrabold">• ✓ مكتمل</span>` : ''}
                                 </div>
@@ -2054,9 +2077,7 @@
                                     <button type="button" onclick="startTraining({subject:'${safeSubAttr}', lab:'${safeLab}', category:'all'})" class="comp-lec-action-btn is-primary">
                                         <span>▶ الكل (${en.allCount})</span>
                                     </button>
-                                    <button type="button" onclick="startTraining({subject:'${safeSubAttr}', lab:'${safeLab}', category:'compilation'})" class="comp-lec-action-btn is-comp">
-                                        <span>📌 التجميعات (${en.compCount})</span>
-                                    </button>
+                                    ${compBtnHtml}
                                     <button type="button" onclick="startTraining({subject:'${safeSubAttr}', lab:'${safeLab}', category:'practice'})" class="comp-lec-action-btn is-prac">
                                         <span>🧪 التدريبات (${en.pracCount})</span>
                                     </button>
@@ -2509,13 +2530,24 @@
         }
     }
 
+    function isRemovedPracticalFungalCompilation(q) {
+        if (!q || (q.track && q.track !== 'practical')) return false;
+        const subLow = String(q.subject || '').trim().toLowerCase();
+        const labLow = String(q.lab || '').trim().toLowerCase();
+        const catLow = String(q.category || 'compilation').trim().toLowerCase();
+        return subLow === 'microbiology' && catLow === 'compilation' && (labLow.includes('parasit') || labLow.includes('laboratory identification of fungal'));
+    }
     function mergeDynamicStationsInPlace(list) {
-        if (!Array.isArray(list) || !list.length) return;
         const qArr = getQuestionsArray();
+        for (let i = qArr.length - 1; i >= 0; i--) {
+            if (isRemovedPracticalFungalCompilation(qArr[i])) qArr.splice(i, 1);
+        }
+        if (!Array.isArray(list) || !list.length) return;
         list.forEach(st => {
             if (!st || !st.id) return;
             if ((st.track || 'practical') === 'theory' && st.era !== THEORY_ACTIVE_ERA) return;
             if (window.MED26_DELETED_IDS.has(Number(st.id))) return;
+            if (isRemovedPracticalFungalCompilation(st)) return;
             const idx = qArr.findIndex(q => q.id === st.id);
             if (idx !== -1) qArr[idx] = st;
             else qArr.push(st);
