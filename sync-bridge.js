@@ -3088,13 +3088,26 @@
     hookCoreTrainingFunctions();
 
 
-    // ================= 11. مزامنة لوحة المتصدرين الموحّدة (العملي + النظري + أنكي — بدون bestTime أو wins) =================
+    // ================= 11. مزامنة لوحة المتصدرين الموحّدة (متوافقة 100% مع قواعد Firebase token عبر PATCH) =================
+    function buildSafeScoreboardKey(userName) {
+        const tok = typeof getMyDeviceToken === 'function' ? getMyDeviceToken() : (localStorage.getItem('med26_device_token') || String(Math.floor(1000 + Math.random() * 9000)));
+        if (!localStorage.getItem('med26_device_token')) localStorage.setItem('med26_device_token', tok);
+        let safeName = String(userName || 'student').replace(/[.#$\[\]\/\s]+/g, '_').replace(/^_+/, '').slice(0, 32);
+        if (!safeName) safeName = 'student';
+        return `${safeName}_${tok}`;
+    }
+    window.buildSafeScoreboardKey = buildSafeScoreboardKey;
+
     function getUnifiedScoreboardKey(userName) {
         const cachedKey = (localStorage.getItem('med26_score_fb_key') || '').trim();
-        if (cachedKey) return cachedKey;
-        const tok = typeof getMyDeviceToken === 'function' ? getMyDeviceToken() : (localStorage.getItem('med26_device_token') || '0000');
-        const safeName = String(userName || 'student').replace(/[.#$\[\]\/\s]+/g, '_').slice(0, 32);
-        return `${safeName}_${tok}`;
+        if (cachedKey && !cachedKey.startsWith('_')) return cachedKey;
+        return buildSafeScoreboardKey(userName);
+    }
+    window.getUnifiedScoreboardKey = getUnifiedScoreboardKey;
+
+    function clampScoreNum(v, maxVal) {
+        const n = Math.floor(Number(v) || 0);
+        return Math.max(0, Math.min(maxVal, n));
     }
 
     function installCleanScoreboardSync() {
@@ -3108,11 +3121,13 @@
                     cacheTsKey: 'med26_scoreboard_cache_ts',
                     fbKeyStorage: 'med26_score_fb_key'
                 };
-                const rawUser = (localStorage.getItem('med26_username') || '').trim();
+                const rawUser = (localStorage.getItem('med26_username') || '').trim().slice(0, 60);
                 const hasRealUser = !!(rawUser && rawUser !== 'طالب MED26');
                 let allObj = null;
 
                 let fbKeyCached = (localStorage.getItem(cfg.fbKeyStorage) || '').trim();
+                if (fbKeyCached.startsWith('_')) fbKeyCached = '';
+
                 const needFullFetch = forceFetch
                     || (!fbKeyCached && pushMyScore && hasRealUser)
                     || (!pushMyScore && (!Array.isArray(window.globalLivePlayers) || !window.globalLivePlayers.length));
@@ -3120,6 +3135,7 @@
                 if (needFullFetch) {
                     const res = await fetch(`${FB_URL}/${cfg.fbNode}.json?t=${Date.now()}`, { cache: 'no-store' });
                     if (res.ok) {
+                        window._med26LastSbError = '';
                         allObj = (await res.json()) || {};
                         const playersList = Object.entries(allObj)
                             .filter(([k, v]) => !k.startsWith('_') && v && typeof v === 'object' && v.name)
@@ -3133,7 +3149,10 @@
                         window.globalLivePlayers = playersList;
                         if (typeof globalLivePlayers !== 'undefined') globalLivePlayers = playersList;
                         localStorage.setItem(cfg.cacheKey, JSON.stringify(playersList));
+                        // تحديث طابع وقت الكاش فقط عند سحب القائمة الكاملة بنجاح
                         localStorage.setItem(cfg.cacheTsKey, String(Date.now()));
+                    } else {
+                        window._med26LastSbError = `HTTP ${res.status}`;
                     }
                 }
 
@@ -3150,14 +3169,22 @@
                         typeof currentStreak !== 'undefined' ? (Number(currentStreak) || 0) : 0
                     );
 
+                    const myToken = typeof getMyDeviceToken === 'function'
+                        ? getMyDeviceToken()
+                        : (localStorage.getItem('med26_device_token') || String(Math.floor(1000 + Math.random() * 9000)));
                     let fbKey = fbKeyCached;
+                    let existingRecord = null;
                     const lowName = rawUser.toLowerCase();
+
                     if (allObj && typeof allObj === 'object') {
-                        const matchEntry = Object.entries(allObj).find(([k, v]) => !k.startsWith('_') && v && String(v.name || '').trim().toLowerCase() === lowName);
+                        const byKey = fbKey && allObj[fbKey] ? [fbKey, allObj[fbKey]] : null;
+                        const byName = Object.entries(allObj).find(([k, v]) => !k.startsWith('_') && v && String(v.name || '').trim().toLowerCase() === lowName);
+                        const matchEntry = byKey || byName;
                         if (matchEntry) {
                             fbKey = matchEntry[0];
-                            mySolved = Math.max(mySolved, Number(matchEntry[1].solved) || 0);
-                            myBestStreak = Math.max(myBestStreak, Number(matchEntry[1].bestStreak) || 0);
+                            existingRecord = matchEntry[1];
+                            mySolved = Math.max(mySolved, Number(existingRecord.solved) || 0);
+                            myBestStreak = Math.max(myBestStreak, Number(existingRecord.bestStreak) || 0);
                         }
                     } else if (fbKey) {
                         try {
@@ -3165,46 +3192,80 @@
                             if (rMe.ok) {
                                 const cur = await rMe.json();
                                 if (cur && typeof cur === 'object') {
+                                    existingRecord = cur;
                                     mySolved = Math.max(mySolved, Number(cur.solved) || 0);
                                     myBestStreak = Math.max(myBestStreak, Number(cur.bestStreak) || 0);
                                 }
                             }
                         } catch (e) {}
                     }
-                    if (!fbKey) fbKey = getUnifiedScoreboardKey(rawUser);
+
+                    if (!fbKey || fbKey.startsWith('_')) fbKey = buildSafeScoreboardKey(rawUser);
+                    mySolved = clampScoreNum(mySolved, 50000);
+                    myBestStreak = clampScoreNum(myBestStreak, 5000);
+
                     localStorage.setItem(cfg.fbKeyStorage, fbKey);
                     localStorage.setItem(cfg.solvedKey, String(mySolved));
                     localStorage.setItem(cfg.streakKey, String(myBestStreak));
 
                     if (mySolved > 0 || myBestStreak > 0) {
-                        const cleanPayload = {
+                        // استخدام PATCH لحفظ الحقل token القديم داخل Firebase تلقائياً وعدم مخالفة قاعدة الأمان
+                        const patchPayload = {
                             name: rawUser,
                             solved: mySolved,
                             bestStreak: myBestStreak,
                             hidden: false,
                             updatedAt: Date.now()
                         };
-                        const putRes = await fetch(`${FB_URL}/${cfg.fbNode}/${encodeURIComponent(fbKey)}.json`, {
-                            method: 'PUT',
+                        if (!existingRecord || !existingRecord.token) {
+                            patchPayload.token = myToken;
+                        }
+
+                        let putRes = await fetch(`${FB_URL}/${cfg.fbNode}/${encodeURIComponent(fbKey)}.json`, {
+                            method: 'PATCH',
                             headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(cleanPayload)
+                            body: JSON.stringify(patchPayload)
                         });
-                        if (putRes && putRes.ok) localStorage.removeItem('med26_sb_dirty');
+
+                        // خطة إنقاذ: لو كان المفتاح القديم محجوزاً بتوكن مختلف أو تعذر الكتابة عليه، ننشئ مفتاحاً جديداً آمناً للجهاز
+                        if (!putRes || !putRes.ok) {
+                            const fallbackKey = buildSafeScoreboardKey(rawUser);
+                            if (fallbackKey !== fbKey) {
+                                fbKey = fallbackKey;
+                                localStorage.setItem(cfg.fbKeyStorage, fbKey);
+                                patchPayload.token = myToken;
+                                putRes = await fetch(`${FB_URL}/${cfg.fbNode}/${encodeURIComponent(fbKey)}.json`, {
+                                    method: 'PATCH',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify(patchPayload)
+                                });
+                            }
+                        }
+
+                        if (putRes && putRes.ok) {
+                            localStorage.removeItem('med26_sb_dirty');
+                            window._med26LastSbError = '';
+                        } else {
+                            window._med26LastSbError = putRes ? `HTTP ${putRes.status}` : 'NETWORK';
+                        }
 
                         let list = Array.isArray(window.globalLivePlayers) && window.globalLivePlayers.length ? [...window.globalLivePlayers] : [];
                         if (!list.length) {
                             try { list = JSON.parse(localStorage.getItem(cfg.cacheKey) || '[]') || []; } catch (e) { list = []; }
                         }
                         const idx = list.findIndex(p => p && (p._key === fbKey || String(p.name || '').trim().toLowerCase() === lowName));
-                        if (idx !== -1) list[idx] = { _key: fbKey, ...cleanPayload };
-                        else list.push({ _key: fbKey, ...cleanPayload });
+                        const localItem = { _key: fbKey, name: rawUser, solved: mySolved, bestStreak: myBestStreak, hidden: false, updatedAt: patchPayload.updatedAt };
+                        if (idx !== -1) list[idx] = localItem;
+                        else list.push(localItem);
                         window.globalLivePlayers = list;
                         if (typeof globalLivePlayers !== 'undefined') globalLivePlayers = list;
                         localStorage.setItem(cfg.cacheKey, JSON.stringify(list));
-                        localStorage.setItem(cfg.cacheTsKey, String(Date.now()));
+                        // ملاحظة مهمة: لا نحدّث cacheTsKey هنا حتى لا يمنع سحب تحديثات باقي الطلاب!
                     }
                 }
-            } catch (e) {}
+            } catch (e) {
+                window._med26LastSbError = 'NETWORK';
+            }
         };
     }
     installCleanScoreboardSync();
@@ -3212,21 +3273,21 @@
         window._med26SbLeaveFlushBound = true;
         const flushCoreSbOnLeave = () => {
             if (localStorage.getItem('med26_lb_hidden') === '1' || localStorage.getItem('med26_sb_dirty') !== '1') return;
-            const rawUser = (localStorage.getItem('med26_username') || '').trim();
+            const rawUser = (localStorage.getItem('med26_username') || '').trim().slice(0, 60);
             const fbKey = (localStorage.getItem('med26_score_fb_key') || '').trim();
-            if (!rawUser || rawUser === 'طالب MED26' || !fbKey) return;
-            const mySolved = typeof getTotalSolvedCount === 'function'
+            if (!rawUser || rawUser === 'طالب MED26' || !fbKey || fbKey.startsWith('_')) return;
+            const mySolved = clampScoreNum(typeof getTotalSolvedCount === 'function'
                 ? getTotalSolvedCount()
-                : parseInt(localStorage.getItem('med26_total_solved_count') || '0', 10);
-            const myBestStreak = typeof getUnifiedBestStreak === 'function'
+                : parseInt(localStorage.getItem('med26_total_solved_count') || '0', 10), 50000);
+            const myBestStreak = clampScoreNum(typeof getUnifiedBestStreak === 'function'
                 ? getUnifiedBestStreak()
-                : parseInt(localStorage.getItem('med26_best_streak') || '0', 10);
+                : parseInt(localStorage.getItem('med26_best_streak') || '0', 10), 5000);
             if (mySolved <= 0 && myBestStreak <= 0) return;
             try {
                 fetch(`${FB_URL}/scores/${encodeURIComponent(fbKey)}.json`, {
-                    method: 'PUT',
+                    method: 'PATCH',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ name: rawUser, solved: mySolved, bestStreak: myBestStreak, updatedAt: Date.now() }),
+                    body: JSON.stringify({ name: rawUser, solved: mySolved, bestStreak: myBestStreak, hidden: false, updatedAt: Date.now() }),
                     keepalive: true
                 });
                 localStorage.removeItem('med26_sb_dirty');

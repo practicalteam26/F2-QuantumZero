@@ -1850,20 +1850,21 @@ async function toggleLeaderboardPrivacy() {
         localStorage.setItem(cfg.cacheKey, JSON.stringify(list));
     }
 
-    // Patch Firebase immediately so other students see the change right away
+    // Patch Firebase immediately so other students see the change right away (including `name` for RTDB rules)
     if (rawUser && rawUser !== 'طالب MED26') {
         const keyToUse = fbKey || (typeof getUnifiedScoreboardKey === 'function' ? getUnifiedScoreboardKey(rawUser) : '');
-        if (keyToUse) {
+        if (keyToUse && !keyToUse.startsWith('_')) {
+            localStorage.setItem(cfg.fbKeyStorage, keyToUse);
             try {
                 await fetch(`${FIREBASE_BASE_URL}/${cfg.fbNode}/${encodeURIComponent(keyToUse)}.json`, {
                     method: 'PATCH',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ hidden: nextHidden, updatedAt: Date.now() })
+                    body: JSON.stringify({ name: rawUser.slice(0, 60), hidden: nextHidden, updatedAt: Date.now() })
                 });
             } catch (e) {}
         }
         if (!nextHidden && typeof window.syncLiveScoreboard === 'function') {
-            window.syncLiveScoreboard(true, false);
+            window.syncLiveScoreboard(true, true);
         }
     }
 
@@ -3182,11 +3183,14 @@ function buildScoreboardHTML() {
     const displayMyBestS = myStreakItem ? Math.max(myBestS, myStreakItem.val) : myBestS;
 
     if (stripEl) {
-        stripEl.innerHTML = amHidden
+        const sbErrBanner = window._med26LastSbError
+            ? `<div class="col-span-full rounded-xl bg-amber-500/15 border border-amber-400/40 px-3.5 py-2 text-[11px] font-bold text-amber-200 flex items-center justify-between gap-2"><span>⚠️ تعذّر تحديث الترتيب السحابي حالياً (${esc(window._med26LastSbError)}) — تُعرض آخر نسخة محفوظة.</span><button type="button" onclick="renderScoreboardLists(true)" class="med26-slim-pill px-2.5 py-0.5 text-[11px]">🔄 إعادة المحاولة</button></div>`
+            : '';
+        stripEl.innerHTML = sbErrBanner + (amHidden
             ? `<div class="col-span-full rounded-2xl bg-rose-500/10 border border-rose-400/35 px-4 py-3 text-xs sm:text-sm font-bold text-rose-200 flex flex-wrap items-center justify-between gap-2"><span>🙈 اسمك وتقدمك مخفيّان حالياً عن قائمة المتصدرين (لن تُحتسب أسئلة جديدة أو ستريك جديد حتى تعيد التفعيل).</span><button type="button" onclick="toggleLeaderboardPrivacy()" class="med26-slim-pill px-3 py-1 text-xs font-black text-emerald-300 border-emerald-400/40">👁️ إعادة التفعيل الآن</button></div>`
             : `<div class="med26-sb-my-tile"><div class="text-lg sm:text-2xl font-black text-[var(--gold-bright)]" dir="ltr">${myRankStr}</div><div class="text-[10.5px] text-[var(--text-muted)] font-extrabold mt-0.5">🏆 ترتيبك الموحّد</div></div>
                <div class="med26-sb-my-tile"><div class="text-lg sm:text-2xl font-black text-white" dir="ltr">${displayMySolved}</div><div class="text-[10.5px] text-[var(--text-muted)] font-extrabold mt-0.5">✅ مجموع أسئلتك</div></div>
-               <div class="med26-sb-my-tile"><div class="text-lg sm:text-2xl font-black text-[var(--gold-bright)]" dir="ltr">🔥 ${displayMyBestS}</div><div class="text-[10.5px] text-[var(--text-muted)] font-extrabold mt-0.5">⚡ أعلى سلسلة</div></div>`;
+               <div class="med26-sb-my-tile"><div class="text-lg sm:text-2xl font-black text-[var(--gold-bright)]" dir="ltr">🔥 ${displayMyBestS}</div><div class="text-[10.5px] text-[var(--text-muted)] font-extrabold mt-0.5">⚡ أعلى سلسلة</div></div>`);
     }
 
     const boards = [
@@ -3233,7 +3237,7 @@ function buildScoreboardHTML() {
 async function renderScoreboardLists(forceRefresh = false) {
     const cfg = getTrackScoreboardCfg();
     const con = document.getElementById('scoreboard-four-lists');
-    const CACHE_TTL_MS = 300000;
+    const CACHE_TTL_MS = 45000;
     try {
         const cached = JSON.parse(localStorage.getItem(cfg.cacheKey) || 'null');
         if (Array.isArray(cached) && cached.length) globalLivePlayers = cached;
@@ -3248,11 +3252,17 @@ async function renderScoreboardLists(forceRefresh = false) {
         buildScoreboardHTML();
     }
     if (needFetch) {
-        isFetchingScores = true; lastScoreboardFetchTime = Date.now();
-        try { if (typeof window.syncLiveScoreboard === 'function') await window.syncLiveScoreboard(true, true); } catch (e) {}
+        isFetchingScores = true;
+        try {
+            if (typeof window.syncLiveScoreboard === 'function') await window.syncLiveScoreboard(true, true);
+            lastScoreboardFetchTime = Date.now();
+        } catch (e) {
+            window._med26LastSbError = 'NETWORK';
+        } finally {
+            isFetchingScores = false;
+        }
         buildScoreboardHTML();
         updateStatsUI();
-        isFetchingScores = false;
     }
 }
 function openAiTutor() { document.getElementById('ai-tutor-drawer')?.classList.remove('drawer-closed'); if (typeof window.updateAiTutorStationContext === 'function') window.updateAiTutorStationContext(); }
@@ -3272,7 +3282,6 @@ async function changeUsernamePrompt() {
     if (!next || !next.trim()) return;
     const clean = next.trim().slice(0, 32);
     localStorage.setItem('med26_username', clean);
-    localStorage.removeItem('med26_score_fb_key');
     localStorage.setItem('med26_sb_dirty', '1');
     if (typeof med26Toast === 'function') med26Toast(`✅ تم تحديث اسمك إلى: ${clean}`, 'success');
     updateStatsUI();

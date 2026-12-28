@@ -1181,17 +1181,25 @@
         clearTimeout(_mqSbDebounceTimer);
         _mqSbDebounceTimer = setTimeout(() => { syncAnkiProgressToScoreboard(true); }, 1200);
     }
+    function buildSafeAnkiSbKey(userName) {
+        let tok = localStorage.getItem('med26_device_token');
+        if (!tok) { tok = String(Math.floor(1000 + Math.random() * 9000)); localStorage.setItem('med26_device_token', tok); }
+        let safeName = String(userName || 'student').replace(/[.#$\[\]\/\s]+/g, '_').replace(/^_+/, '').slice(0, 32);
+        if (!safeName) safeName = 'student';
+        return `${safeName}_${tok}`;
+    }
     function flushUnifiedScoreboardOnLeave() {
         if (isLeaderboardHidden() || (mqPendingSbSyncCount <= 0 && localStorage.getItem('med26_sb_dirty') !== '1')) return;
-        const rawUser = (localStorage.getItem('med26_username') || '').trim();
+        const rawUser = (localStorage.getItem('med26_username') || '').trim().slice(0, 60);
         const fbKey = (localStorage.getItem(PAGE_SB_CFG.fbKeyStore) || '').trim();
-        if (!rawUser || rawUser === 'طالب MED26' || !fbKey) return;
-        const mySolved = getPageSolvedCount(), myBestStreak = getPageBestStreak();
+        if (!rawUser || rawUser === 'طالب MED26' || !fbKey || fbKey.startsWith('_')) return;
+        const mySolved = Math.max(0, Math.min(50000, Math.floor(getPageSolvedCount() || 0)));
+        const myBestStreak = Math.max(0, Math.min(5000, Math.floor(getPageBestStreak() || 0)));
         if (mySolved <= 0 && myBestStreak <= 0) return;
-        const payload = { name: rawUser, solved: mySolved, bestStreak: myBestStreak, updatedAt: Date.now() };
+        const payload = { name: rawUser, solved: mySolved, bestStreak: myBestStreak, hidden: false, updatedAt: Date.now() };
         try {
             fetch(`${FB_URL}/${PAGE_SB_CFG.fbNode}/${encodeURIComponent(fbKey)}.json`, {
-                method: 'PUT',
+                method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),
                 keepalive: true
@@ -1205,17 +1213,18 @@
         if (document.visibilityState === 'hidden') flushUnifiedScoreboardOnLeave();
     });
     async function fetchPageScoreboardPlayers(forceFetch = false) {
-        const CACHE_TTL_MS = 300000;
+        const CACHE_TTL_MS = 45000;
         if (!pageSbPlayers.length) {
             try { const cached = JSON.parse(localStorage.getItem(PAGE_SB_CFG.cacheKey) || 'null'); if (Array.isArray(cached) && cached.length) pageSbPlayers = cached; } catch (e) {}
         }
         const lastTs = Math.max(pageSbLastFetch, parseInt(localStorage.getItem(PAGE_SB_CFG.cacheTsKey) || '0', 10));
         if (!forceFetch && pageSbPlayers.length && (Date.now() - lastTs < CACHE_TTL_MS)) return pageSbPlayers;
         if (pageSbFetching) return pageSbPlayers;
-        pageSbFetching = true; pageSbLastFetch = Date.now();
+        pageSbFetching = true;
         try {
             const res = await fetch(`${FB_URL}/${PAGE_SB_CFG.fbNode}.json?t=${Date.now()}`, { cache: 'no-store' });
             if (res.ok) {
+                pageSbLastFetch = Date.now();
                 const allObj = (await res.json()) || {};
                 pageSbPlayers = Object.entries(allObj)
                     .filter(([k, v]) => !k.startsWith('_') && v && typeof v === 'object' && v.name)
@@ -1224,19 +1233,21 @@
                 localStorage.setItem(PAGE_SB_CFG.cacheTsKey, String(Date.now()));
             }
         } catch (e) {}
-        pageSbFetching = false;
+        finally { pageSbFetching = false; }
         return pageSbPlayers;
     }
     async function syncAnkiProgressToScoreboard(forcePush = false) {
         if (isLeaderboardHidden()) return;
         if (!forcePush && mqPendingSbSyncCount < 5) return;
-        const rawUser = (localStorage.getItem('med26_username') || '').trim();
+        const rawUser = (localStorage.getItem('med26_username') || '').trim().slice(0, 60);
         if (!rawUser || rawUser === 'طالب MED26') return;
         mqPendingSbSyncCount = 0;
         try {
             let mySolved = getPageSolvedCount(), myBestStreak = getPageBestStreak();
             if (mySolved <= 0 && myBestStreak <= 0) return;
             let fbKey = (localStorage.getItem(PAGE_SB_CFG.fbKeyStore) || '').trim();
+            if (fbKey.startsWith('_')) fbKey = '';
+            let existingRec = null;
             const lowName = rawUser.toLowerCase();
             if (!fbKey) {
                 const res = await fetch(`${FB_URL}/${PAGE_SB_CFG.fbNode}.json?t=${Date.now()}`, { cache: 'no-store' });
@@ -1245,15 +1256,12 @@
                     const match = Object.entries(allObj).find(([k, v]) => !k.startsWith('_') && v && String(v.name || '').trim().toLowerCase() === lowName);
                     if (match) {
                         fbKey = match[0];
-                        mySolved = Math.max(mySolved, Number(match[1].solved) || 0);
-                        myBestStreak = Math.max(myBestStreak, Number(match[1].bestStreak) || 0);
+                        existingRec = match[1];
+                        mySolved = Math.max(mySolved, Number(existingRec.solved) || 0);
+                        myBestStreak = Math.max(myBestStreak, Number(existingRec.bestStreak) || 0);
                     }
                 }
-                if (!fbKey) {
-                    let tok = localStorage.getItem('med26_device_token');
-                    if (!tok) { tok = String(Math.floor(1000 + Math.random() * 9000)); localStorage.setItem('med26_device_token', tok); }
-                    fbKey = `${rawUser.replace(/[.#$\[\]\/\s]+/g, '_').slice(0, 32)}_${tok}`;
-                }
+                if (!fbKey || fbKey.startsWith('_')) fbKey = buildSafeAnkiSbKey(rawUser);
                 localStorage.setItem(PAGE_SB_CFG.fbKeyStore, fbKey);
             } else {
                 try {
@@ -1261,27 +1269,44 @@
                     if (rMe.ok) {
                         const cur = await rMe.json();
                         if (cur && typeof cur === 'object') {
+                            existingRec = cur;
                             mySolved = Math.max(mySolved, Number(cur.solved) || 0);
                             myBestStreak = Math.max(myBestStreak, Number(cur.bestStreak) || 0);
                         }
                     }
                 } catch (e) {}
             }
+            mySolved = Math.max(0, Math.min(50000, Math.floor(mySolved || 0)));
+            myBestStreak = Math.max(0, Math.min(5000, Math.floor(myBestStreak || 0)));
             localStorage.setItem(PAGE_SB_CFG.solvedKey, String(mySolved));
             localStorage.setItem(PAGE_SB_CFG.streakKey, String(myBestStreak));
+            let tok = localStorage.getItem('med26_device_token');
+            if (!tok) { tok = String(Math.floor(1000 + Math.random() * 9000)); localStorage.setItem('med26_device_token', tok); }
             const payload = { name: rawUser, solved: mySolved, bestStreak: myBestStreak, hidden: false, updatedAt: Date.now() };
-            const putRes = await fetch(`${FB_URL}/${PAGE_SB_CFG.fbNode}/${encodeURIComponent(fbKey)}.json`, {
-                method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+            if (!existingRec || !existingRec.token) payload.token = tok;
+            let putRes = await fetch(`${FB_URL}/${PAGE_SB_CFG.fbNode}/${encodeURIComponent(fbKey)}.json`, {
+                method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
             });
+            if (!putRes || !putRes.ok) {
+                const fallbackKey = buildSafeAnkiSbKey(rawUser);
+                if (fallbackKey !== fbKey) {
+                    fbKey = fallbackKey;
+                    localStorage.setItem(PAGE_SB_CFG.fbKeyStore, fbKey);
+                    payload.token = tok;
+                    putRes = await fetch(`${FB_URL}/${PAGE_SB_CFG.fbNode}/${encodeURIComponent(fbKey)}.json`, {
+                        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+                    });
+                }
+            }
             if (putRes && putRes.ok) localStorage.removeItem('med26_sb_dirty');
             if (!pageSbPlayers.length) {
                 try { const cached = JSON.parse(localStorage.getItem(PAGE_SB_CFG.cacheKey) || 'null'); if (Array.isArray(cached) && cached.length) pageSbPlayers = cached; } catch (e) {}
             }
             const idx = pageSbPlayers.findIndex(p => p && (p._key === fbKey || String(p.name || '').trim().toLowerCase() === lowName));
-            if (idx !== -1) pageSbPlayers[idx] = { _key: fbKey, ...payload };
-            else pageSbPlayers.push({ _key: fbKey, ...payload });
+            const localItem = { _key: fbKey, name: rawUser, solved: mySolved, bestStreak: myBestStreak, hidden: false, updatedAt: payload.updatedAt };
+            if (idx !== -1) pageSbPlayers[idx] = localItem;
+            else pageSbPlayers.push(localItem);
             localStorage.setItem(PAGE_SB_CFG.cacheKey, JSON.stringify(pageSbPlayers));
-            localStorage.setItem(PAGE_SB_CFG.cacheTsKey, String(Date.now()));
         } catch (e) {}
     }
     function updateAnkiPrivacyBtnUI() {
@@ -1306,15 +1331,17 @@
             pageSbPlayers[idx].hidden = nextHidden;
             localStorage.setItem(PAGE_SB_CFG.cacheKey, JSON.stringify(pageSbPlayers));
         }
-        if (rawUser && rawUser !== 'طالب MED26' && fbKey) {
+        if (rawUser && rawUser !== 'طالب MED26') {
+            const keyToUse = (fbKey && !fbKey.startsWith('_')) ? fbKey : buildSafeAnkiSbKey(rawUser);
+            localStorage.setItem(PAGE_SB_CFG.fbKeyStore, keyToUse);
             try {
-                await fetch(`${FB_URL}/${PAGE_SB_CFG.fbNode}/${encodeURIComponent(fbKey)}.json`, {
+                await fetch(`${FB_URL}/${PAGE_SB_CFG.fbNode}/${encodeURIComponent(keyToUse)}.json`, {
                     method: 'PATCH',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ hidden: nextHidden, updatedAt: Date.now() })
+                    body: JSON.stringify({ name: rawUser.slice(0, 60), hidden: nextHidden, updatedAt: Date.now() })
                 });
             } catch (e) {}
-            if (!nextHidden) syncAnkiProgressToScoreboard(true);
+            if (!nextHidden) await syncAnkiProgressToScoreboard(true);
         }
         buildAnkiScoreboardHTML();
     }
@@ -1416,7 +1443,7 @@
         if (!next || !next.trim()) return;
         const clean = next.trim().slice(0, 32);
         localStorage.setItem('med26_username', clean);
-        localStorage.removeItem(PAGE_SB_CFG.fbKeyStore);
+        localStorage.setItem('med26_sb_dirty', '1');
         window.med26Toast(`✅ تم تحديث اسمك إلى: ${clean}`, 'success');
         await renderAnkiScoreboard(true);
     }
