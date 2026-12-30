@@ -11,6 +11,7 @@ var timerInterval = null;
 var timeLeft = 90;
 var activeTimerSeconds = 0;
 var isExamSimulator = false;
+var isTheoryMock40Mode = false;
 var isBlitzMode = false;
 var currentStationAnswered = false;
 var sessionResults = {};
@@ -843,10 +844,13 @@ window.resetLabChecklistWithConfirm = async function() {
 
                     <div class="pt-3 border-t border-white/10 flex flex-wrap items-center gap-1.5">
                         <button onclick="switchView('custom')" class="med26-slim-pill text-[11px]">🎯 تدريب مخصص</button>
-                        <button onclick="startExamSimulator()" class="med26-slim-pill text-[11px]">⏱️ المحاكي (18)</button>
+                        ${isTheoryPage
+                            ? `<button onclick="openTheoryShortsModal()" class="med26-slim-pill text-[11px] !border-amber-400/50 !text-amber-200">✍️ تدريب الشورت</button>
+                               <button onclick="startTheoryMock40Simulator()" class="med26-slim-pill text-[11px] !border-rose-400/60 !text-rose-200">⏱️ اختبار محاكي (40 درجة)</button>`
+                            : `<button onclick="startExamSimulator()" class="med26-slim-pill text-[11px]">⏱️ المحاكي (18)</button>`}
                         <button onclick="startBlitzMode()" class="med26-slim-pill text-[11px]">⚡ تحدي 60ث</button>
                         <button onclick="createDirectFriendChallenge()" class="med26-slim-pill text-[11px]">⚔️ تحدي 1v1</button>
-                        <button onclick="switchView('atlas')" class="med26-slim-pill text-[11px]">🖼️ الأطلس</button>
+                        ${isTheoryPage ? '' : `<button onclick="switchView('atlas')" class="med26-slim-pill text-[11px]">🖼️ الأطلس</button>`}
                     </div>
                 </div>
 
@@ -875,23 +879,23 @@ window.resetLabChecklistWithConfirm = async function() {
                     </button>
 
                     <div class="grid grid-cols-3 gap-2">
+                        <div onclick="openTheoryShortsModal()" class="bg-amber-500/10 border border-amber-400/40 hover:border-amber-300 rounded-xl p-2.5 text-center cursor-pointer transition">
+                            <div class="text-sm font-black text-amber-300">✍️ الشورت</div>
+                            <div id="home-theory-shorts-count" class="text-[10px] text-amber-100/90 font-extrabold mt-0.5">تدريب الكتابة</div>
+                        </div>
+                        <div onclick="startTheoryMock40Simulator()" class="bg-rose-500/15 border border-rose-400/50 hover:border-rose-300 rounded-xl p-2.5 text-center cursor-pointer transition">
+                            <div class="text-sm font-black text-rose-200">⏱️ محاكي 40</div>
+                            <div class="text-[10px] text-rose-100/90 font-extrabold mt-0.5">60 MCQ + 5 كتابة</div>
+                        </div>
                         <div onclick="switchView('custom')" class="bg-black/30 border border-white/10 hover:border-rose-400/50 rounded-xl p-2.5 text-center cursor-pointer transition">
-                            <div class="text-sm font-black text-white">📚</div>
+                            <div class="text-sm font-black text-emerald-300">🎯 مخصص</div>
                             <div class="text-[10px] text-[var(--text-muted)] font-extrabold mt-0.5">دمج المحاضرات</div>
-                        </div>
-                        <div onclick="switchView('custom')" class="bg-black/30 border border-white/10 hover:border-rose-400/50 rounded-xl p-2.5 text-center cursor-pointer transition">
-                            <div class="text-sm font-black text-rose-300">🔀 ⏱️</div>
-                            <div class="text-[10px] text-[var(--text-muted)] font-extrabold mt-0.5">خلط ومؤقت</div>
-                        </div>
-                        <div onclick="switchView('custom')" class="bg-black/30 border border-white/10 hover:border-rose-400/50 rounded-xl p-2.5 text-center cursor-pointer transition">
-                            <div class="text-sm font-black text-emerald-300">⚔️</div>
-                            <div class="text-[10px] text-[var(--text-muted)] font-extrabold mt-0.5">تحدي 1v1</div>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                        <button type="button" onclick="switchView('custom')" class="sm:col-span-8 gold-btn py-3 px-4 rounded-2xl text-xs sm:text-sm font-black flex items-center justify-center gap-2 shadow-xl"><span>🚀</span><span>افتح منشئ التدريب المخصص</span></button>
-                        <button type="button" onclick="startTraining({highYield:true})" class="sm:col-span-4 med26-slim-pill !rounded-2xl py-3 px-3 text-xs font-extrabold flex items-center justify-center gap-1.5"><span>🔥</span><span>المتكررة</span></button>
+                        <button type="button" onclick="startTheoryMock40Simulator()" class="sm:col-span-7 gold-btn py-3 px-3.5 rounded-2xl text-xs sm:text-sm font-black flex items-center justify-center gap-2 shadow-xl"><span>🎓</span><span>اختبار محاكي (40 درجة)</span></button>
+                        <button type="button" onclick="openTheoryShortsModal()" class="sm:col-span-5 med26-slim-pill !rounded-2xl !border-amber-400/55 !text-amber-200 py-3 px-3 text-xs font-black flex items-center justify-center gap-1.5"><span>✍️</span><span>تدريب الشورت</span></button>
                     </div>
                 </div>` : ''}
             </div>
@@ -1274,6 +1278,14 @@ window.resetLabChecklistWithConfirm = async function() {
                                         <button onclick="handleSpacedRepetition('easy')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-2.5 px-3 rounded-xl text-xs sm:text-sm">🟢 عرفته صح (أتقنته)</button>
                                         <button onclick="handleSpacedRepetition('medium')" class="bg-amber-600 hover:bg-amber-500 text-white font-extrabold py-2.5 px-3 rounded-xl text-xs sm:text-sm">🟡 متوسط (أعده آخر الجلسة)</button>
                                         <button onclick="handleSpacedRepetition('hard')" class="bg-red-600 hover:bg-red-500 text-white font-extrabold py-2.5 px-3 rounded-xl text-xs sm:text-sm">🔴 صعب / راجعني فيه</button>
+                                    </div>
+                                </div>
+                                <div id="mock40-short-grade-controls" class="hidden med26-mock40-grade-wrap">
+                                    <div class="med26-mock40-grade-title">✍️ تقييم درجة سؤال الكتابة (الشورت) من 2 درجة في الاختبار المحاكي:</div>
+                                    <div class="med26-mock40-grade-grid">
+                                        <button type="button" onclick="handleMock40ShortGrade(2)" class="med26-mock40-gbtn is-full">✅ إجابة كاملة (+2 / 2)</button>
+                                        <button type="button" onclick="handleMock40ShortGrade(1)" class="med26-mock40-gbtn is-half">⚠️ نصف الدرجة (+1 / 2)</button>
+                                        <button type="button" onclick="handleMock40ShortGrade(0)" class="med26-mock40-gbtn is-zero">❌ غير صحيحة (0 / 2)</button>
                                     </div>
                                 </div>
                             </div>
@@ -2061,7 +2073,7 @@ function resumeLastSession() {
         if (list.length) {
             activeVsOpponent = null; is1v1CreatorMode = false;
             currentList = list; currentIndex = Math.min(st.index || 0, list.length - 1);
-            isExamSimulator = false; isBlitzMode = false; activeTimerSeconds = 0; sessionResults = {}; sessionStartTime = Date.now();
+            isTheoryMock40Mode = false; isExamSimulator = false; isBlitzMode = false; activeTimerSeconds = 0; sessionResults = {}; sessionStartTime = Date.now();
             document.getElementById('trainer-title').innerText = st.title || 'استئناف الجلسة';
             switchView('trainer'); updateVsLiveBanner(); renderQuestion(); return;
         }
@@ -2166,7 +2178,7 @@ function acceptDisclaimer() {
         const idx = questionsDB.findIndex(q => q.id === stId);
         if (idx !== -1) {
             activeVsOpponent = null; is1v1CreatorMode = false;
-            currentList = [...questionsDB]; currentIndex = idx; isExamSimulator = false; isBlitzMode = false; activeTimerSeconds = 0; sessionResults = {}; sessionStartTime = Date.now();
+            currentList = [...questionsDB]; currentIndex = idx; isTheoryMock40Mode = false; isExamSimulator = false; isBlitzMode = false; activeTimerSeconds = 0; sessionResults = {}; sessionStartTime = Date.now();
             document.getElementById('trainer-title').innerText = '🔗 محطة مشتركة';
             switchView('trainer'); updateVsLiveBanner(); renderQuestion();
         }
@@ -2261,7 +2273,7 @@ function openStationFromAtlas(qId) {
     const idx = questionsDB.findIndex(q => q.id === qId);
     if (idx === -1) return;
     activeVsOpponent = null; is1v1CreatorMode = false;
-    currentList = [...questionsDB]; currentIndex = idx; isExamSimulator = false; isBlitzMode = false; activeTimerSeconds = 0; sessionResults = {}; sessionStartTime = Date.now();
+    currentList = [...questionsDB]; currentIndex = idx; isTheoryMock40Mode = false; isExamSimulator = false; isBlitzMode = false; activeTimerSeconds = 0; sessionResults = {}; sessionStartTime = Date.now();
     document.getElementById('trainer-title').innerText = '🖼️ تدريب من الأطلس البصري';
     switchView('trainer'); updateVsLiveBanner(); renderQuestion();
 }
@@ -2297,7 +2309,7 @@ function launchCustomTraining() {
     currentList = list.slice(0, parseInt(document.getElementById('custom-limit')?.value || '999', 10));
     currentIndex = 0; sessionResults = {}; sessionStartTime = Date.now(); maxSessionStreak = currentStreak; isBlitzMode = false;
     activeTimerSeconds = parseInt(document.getElementById('custom-timer')?.value || '0', 10);
-    isExamSimulator = activeTimerSeconds > 0; hideStreakBadgeNow(); updateStreakUI(false);
+    isTheoryMock40Mode = false; isExamSimulator = activeTimerSeconds > 0; hideStreakBadgeNow(); updateStreakUI(false);
     document.getElementById('trainer-title').innerText = `🎯 تدريب مخصص (${currentList.length} محطة)`;
     switchView('trainer'); updateVsLiveBanner(); playExamStartSound();
     if (activeTimerSeconds > 0) { document.getElementById('exam-timer-box').classList.remove('hidden'); document.getElementById('exam-timer-box').classList.add('flex'); resetStationTimer(); }
@@ -2314,7 +2326,7 @@ function launchCustomFriendChallenge() {
 
 function startTraining(opts = {}) {
     clearInterval(timerInterval); activeVsOpponent = null; is1v1CreatorMode = false;
-    isExamSimulator = false; isBlitzMode = false; sessionResults = {}; sessionStartTime = Date.now(); maxSessionStreak = currentStreak; hideStreakBadgeNow(); updateStreakUI(false);
+    isTheoryMock40Mode = false; isExamSimulator = false; isBlitzMode = false; sessionResults = {}; sessionStartTime = Date.now(); maxSessionStreak = currentStreak; hideStreakBadgeNow(); updateStreakUI(false);
     if (opts.category === 'practice') { document.getElementById('no-practice-subject').innerText = opts.subject ? `قسم التدريبات العملية • ${opts.subject}` : 'قسم التدريبات العملية • MED26'; switchView('no-practice'); return; }
     activeTimerSeconds = opts.timer || 0;
     if (opts.source === 'mistakes') {
@@ -2340,7 +2352,7 @@ function startExamSimulator(customList = null, customTitle = null, vsOpts = null
     activeVsOpponent = vsOpts?.opponent || null;
     is1v1CreatorMode = !!vsOpts?.creatorMode;
     currentList = customList || [...questionsDB].sort(() => Math.random() - 0.5).slice(0, 18);
-    currentIndex = 0; activeTimerSeconds = 90; isExamSimulator = true; isBlitzMode = false; sessionResults = {}; sessionStartTime = Date.now(); maxSessionStreak = currentStreak; hideStreakBadgeNow(); updateStreakUI(false);
+    currentIndex = 0; activeTimerSeconds = 90; isTheoryMock40Mode = false; isExamSimulator = true; isBlitzMode = false; sessionResults = {}; sessionStartTime = Date.now(); maxSessionStreak = currentStreak; hideStreakBadgeNow(); updateStreakUI(false);
     document.getElementById('trainer-title').innerText = customTitle || '⏱️ محاكي الـ OSPE الفعلي (18 محطة • من 20 درجة)';
     switchView('trainer'); updateVsLiveBanner(); playExamStartSound();
     document.getElementById('exam-timer-box').classList.remove('hidden'); document.getElementById('exam-timer-box').classList.add('flex');
@@ -2349,15 +2361,277 @@ function startExamSimulator(customList = null, customTitle = null, vsOpts = null
 function startBlitzMode() {
     clearInterval(timerInterval); activeVsOpponent = null; is1v1CreatorMode = false;
     currentList = questionsDB.filter(q => q.type === 'mcq').sort(() => Math.random() - 0.5).slice(0, 25);
-    currentIndex = 0; isBlitzMode = true; isExamSimulator = true; activeTimerSeconds = 60; timeLeft = 60; maxSessionStreak = currentStreak; sessionResults = {}; sessionStartTime = Date.now(); hideStreakBadgeNow(); updateStreakUI(false);
+    currentIndex = 0; isTheoryMock40Mode = false; isBlitzMode = true; isExamSimulator = true; activeTimerSeconds = 60; timeLeft = 60; maxSessionStreak = currentStreak; sessionResults = {}; sessionStartTime = Date.now(); hideStreakBadgeNow(); updateStreakUI(false);
     document.getElementById('trainer-title').innerText = '⚡ تحدي الـ Blitz السريع (25 سؤال في 60 ثانية)';
     switchView('trainer'); updateVsLiveBanner(); playExamStartSound();
     document.getElementById('exam-timer-box').classList.remove('hidden'); document.getElementById('exam-timer-box').classList.add('flex');
     renderQuestion(); updateTimerDisplay();
     timerInterval = setInterval(() => { timeLeft--; updateTimerDisplay(); if (timeLeft <= 0) { clearInterval(timerInterval); playOspeBell(); showWeaknessReport(); } }, 1000);
 }
+
+function closeTheoryShortsModal() {
+    const m = document.getElementById('theory-shorts-modal');
+    if (m) {
+        m.classList.remove('is-open');
+        m.style.display = 'none';
+    }
+    document.body.style.overflow = '';
+}
+
+function getAllTheoryShortQuestions() {
+    const pool = typeof getTrackVisibleQuestions === 'function' ? getTrackVisibleQuestions() : (typeof questionsDB !== 'undefined' ? questionsDB : []);
+    return pool.filter(q => q && q.type !== 'mcq');
+}
+
+function getOfficialSixShortQuestions() {
+    return getAllTheoryShortQuestions().filter(q => OFFICIAL_SHORTS_LECTURES.some(spec => spec.subject === q.subject && spec.lab === q.lab));
+}
+
+function ensureTheoryShortsModalMounted() {
+    let modal = document.getElementById('theory-shorts-modal');
+    if (modal && modal.parentElement !== document.body) {
+        modal.remove();
+        modal = null;
+    }
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'theory-shorts-modal';
+        modal.className = 'med26-shorts-backdrop';
+        modal.setAttribute('dir', 'rtl');
+        modal.style.display = 'none';
+        modal.onclick = (e) => { if (e.target === modal) closeTheoryShortsModal(); };
+        modal.innerHTML = `
+            <div class="med26-shorts-dialog" onclick="event.stopPropagation()">
+                <div class="med26-shorts-head">
+                    <div class="med26-shorts-title-wrap">
+                        <span class="med26-shorts-icon">✍️</span>
+                        <div>
+                            <h3 class="med26-shorts-title">قائمة التدريب على الشورت (الكتابة / MEQ)</h3>
+                            <p id="shorts-modal-subtitle" class="med26-shorts-sub">اختر تدريباً شاملاً أو محاضرة محددة لأسئلة الكتابة والشورت</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="closeTheoryShortsModal()" class="med26-shorts-close-btn">✖ إغلاق</button>
+                </div>
+                <div id="theory-shorts-modal-body" class="med26-shorts-body"></div>
+            </div>`;
+        document.body.appendChild(modal);
+        if (!window._med26ShortsEscBound) {
+            window._med26ShortsEscBound = true;
+            document.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Escape') {
+                    const el = document.getElementById('theory-shorts-modal');
+                    if (el && el.style.display !== 'none') closeTheoryShortsModal();
+                }
+            });
+        }
+    }
+    return modal;
+}
+
+const OFFICIAL_SHORTS_LECTURES = [
+    { subject: 'Pathology',    lab: 'Healing & Repair',                                                     display: 'Healing & Repair' },
+    { subject: 'Pathology',    lab: 'Spread of malignant tumors',                                           display: 'Spread of Malignant Tumors' },
+    { subject: 'Biochemistry', lab: 'Oncogenes and Carcinogenesis',                                         display: 'Oncogenesis (Oncogenes & Carcinogenesis)' },
+    { subject: 'Microbiology', lab: 'Herpes virus',                                                         display: 'Herpesviruses' },
+    { subject: 'Pathology',    lab: 'Thrombosis, Embolism, Infarction and Shock (Hemodynamic disorders-2)', display: 'Infarction: Types and Outcomes' },
+    { subject: 'Pharmacology', lab: 'β-lactam antibiotics & other cell-wall inhibitors',                    display: 'Cephalosporins (β-lactam Cases)' }
+];
+
+function openTheoryShortsModal() {
+    const shorts = getOfficialSixShortQuestions();
+    if (!shorts.length) {
+        med26Toast('لا توجد أسئلة كتابة (شورت) متاحة حالياً ضمن المحاضرات الست.');
+        return;
+    }
+    const modal = ensureTheoryShortsModalMounted();
+    const body = document.getElementById('theory-shorts-modal-body');
+    const sub = document.getElementById('shorts-modal-subtitle');
+    if (!modal || !body) return;
+
+    const officialShorts = shorts.filter(q => q.id >= 13501 && q.id <= 13599);
+    const compShorts = shorts.filter(q => q.category === 'compilation');
+    const mockMeqs = shorts.filter(q => (q.id >= 13421 && q.id <= 13425) || q.id === 12308);
+    if (sub) sub.innerText = `المحاضرات الست فقط: ${shorts.length} سؤال (${officialShorts.length} تدريبات ملف الشورت + ${compShorts.length} تجميعات سابقة + ${mockMeqs.length} MEQ)`;
+
+    const groupsArr = OFFICIAL_SHORTS_LECTURES.map((spec, idx) => {
+        const items = shorts.filter(q => q.subject === spec.subject && q.lab === spec.lab);
+        const pracC = items.filter(q => q.category !== 'compilation').length;
+        const compC = items.filter(q => q.category === 'compilation').length;
+        return { ...spec, num: idx + 1, count: items.length, pracC, compC };
+    }).filter(g => g.count > 0);
+    const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    body.innerHTML = `
+        <div class="med26-shorts-top-grid">
+            <button type="button" onclick="startTheoryShortsTraining({mode:'all'})" class="med26-shorts-mode-card is-primary">
+                <div class="med26-shorts-mode-title">🚀 جميع أسئلة الشورت (شامل)</div>
+                <div class="med26-shorts-mode-meta">${shorts.length} سؤال ضمن المحاضرات الـ 6 (التدريبات + التجميعات + MEQ)</div>
+            </button>
+            ${compShorts.length ? `<button type="button" onclick="startTheoryShortsTraining({mode:'compilations'})" class="med26-shorts-mode-card is-emerald">
+                <div class="med26-shorts-mode-title">📌 تجميعات الشورت السابقة</div>
+                <div class="med26-shorts-mode-meta">${compShorts.length} سؤال كتابي ضمن المحاضرات الـ 6 فقط</div>
+            </button>` : ''}
+            ${officialShorts.length ? `<button type="button" onclick="startTheoryShortsTraining({mode:'official'})" class="med26-shorts-mode-card is-amber">
+                <div class="med26-shorts-mode-title">📄 تدريبات ملف الـ Shorts فقط</div>
+                <div class="med26-shorts-mode-meta">${officialShorts.length} سؤال (الـ 6 محاضرات المركّزة)</div>
+            </button>` : ''}
+            ${mockMeqs.length ? `<button type="button" onclick="startTheoryShortsTraining({mode:'mock_meq'})" class="med26-shorts-mode-card is-rose">
+                <div class="med26-shorts-mode-title">🎓 شورت الاختبار التجريبي</div>
+                <div class="med26-shorts-mode-meta">${mockMeqs.length} أسئلة MEQ ضمن المحاضرات الـ 6</div>
+            </button>` : ''}
+        </div>
+        <div class="med26-shorts-lec-section">
+            <div class="med26-shorts-sec-label">📚 محاضرات ملف الـ Shorts (شاملة التجميعات الشورت الخاصة بكل محاضرة):</div>
+            <div class="med26-shorts-lec-grid">
+                ${groupsArr.map(g => {
+                    const sAttr = g.subject.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                    const lAttr = g.lab.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                    const breakdown = g.compC > 0 ? `${g.pracC} تدريب • ${g.compC} تجميعات` : `${g.pracC} تدريب`;
+                    return `<button type="button" onclick="startTheoryShortsTraining({subject:'${sAttr}', lab:'${lAttr}'})" class="med26-shorts-lec-btn">
+                        <div class="med26-shorts-lec-info">
+                            <div class="med26-shorts-lec-sub">${g.num}. ${esc(g.subject)} • <span style="opacity:0.85">${breakdown}</span></div>
+                            <div class="med26-shorts-lec-name" dir="auto">${esc(g.display)}</div>
+                        </div>
+                        <span class="med26-shorts-lec-badge">${g.count} سؤال</span>
+                    </button>`;
+                }).join('')}
+            </div>
+        </div>`;
+
+    modal.style.display = 'flex';
+    modal.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+}
+window.openTheoryShortsModal = openTheoryShortsModal;
+window.closeTheoryShortsModal = closeTheoryShortsModal;
+
+function startTheoryShortsTraining(opts = {}) {
+    closeTheoryShortsModal();
+    clearInterval(timerInterval);
+    activeVsOpponent = null; is1v1CreatorMode = false;
+    let list = getOfficialSixShortQuestions();
+    let title = '✍️ تدريب الشورت الشامل';
+    if (opts.mode === 'official') {
+        list = list.filter(q => q.id >= 13501 && q.id <= 13599);
+        title = `📄 تدريبات ملف الـ Shorts (${list.length} سؤال)`;
+    } else if (opts.mode === 'compilations') {
+        list = list.filter(q => q.category === 'compilation');
+        title = `📌 تجميعات الشورت — المحاضرات الـ 6 (${list.length} سؤال)`;
+    } else if (opts.mode === 'mock_meq') {
+        list = list.filter(q => (q.id >= 13421 && q.id <= 13425) || q.id === 12308);
+        title = `🎓 شورت الاختبار التجريبي MEQ — المحاضرات الـ 6 (${list.length} أسئلة)`;
+    } else if (opts.subject && opts.lab) {
+        list = list.filter(q => q.subject === opts.subject && q.lab === opts.lab);
+        // ترتيب التدريبات أولاً ثم تجميعات الشورت الخاصة بالمحاضرة
+        list.sort((a, b) => (a.category === 'compilation' ? 1 : 0) - (b.category === 'compilation' ? 1 : 0));
+        title = `✍️ شورت: ${opts.subject} — ${opts.lab} (${list.length})`;
+    } else {
+        // الوضع الشامل للمحاضرات الست فقط: تدريبات ملف الـ Shorts + تجميعات الشورت + شورت الموك
+        list.sort((a, b) => {
+            const rank = q => (q.id >= 13501 && q.id <= 13599) ? 0 : (q.category === 'compilation' ? 1 : 2);
+            return rank(a) - rank(b);
+        });
+        title = `🚀 تدريب الشورت الشامل — المحاضرات الـ 6 (${list.length} سؤال)`;
+    }
+    if (!list.length) { med26Toast('لا توجد أسئلة شورت مطابقة حالياً.'); return; }
+    currentList = list; currentIndex = 0; activeTimerSeconds = 0;
+    isExamSimulator = false; isTheoryMock40Mode = false; isBlitzMode = false;
+    sessionResults = {}; sessionStartTime = Date.now(); maxSessionStreak = currentStreak;
+    hideStreakBadgeNow(); updateStreakUI(false);
+    document.getElementById('exam-timer-box')?.classList.add('hidden');
+    document.getElementById('trainer-title').innerText = title;
+    switchView('trainer'); updateVsLiveBanner(); playExamStartSound(); renderQuestion();
+}
+window.startTheoryShortsTraining = startTheoryShortsTraining;
+
+function startTheoryMock40Simulator() {
+    clearInterval(timerInterval);
+    activeVsOpponent = null; is1v1CreatorMode = false;
+    const pool = typeof getTrackVisibleQuestions === 'function' ? getTrackVisibleQuestions() : (typeof questionsDB !== 'undefined' ? questionsDB : []);
+    const allMcqs = pool.filter(q => q && q.type === 'mcq');
+    const allShorts = pool.filter(q => q && q.type !== 'mcq');
+    if (!allMcqs.length) { med26Toast('لا توجد أسئلة MCQs منشورة في القسم النظري لبدء الاختبار المحاكي!'); return; }
+
+    // 1. اختيار 60 سؤال MCQ بتوزيع متوازن يشمل جميع المواد الـ 6
+    const bySub = {};
+    allMcqs.forEach(q => { (bySub[q.subject] = bySub[q.subject] || []).push(q); });
+    Object.keys(bySub).forEach(s => bySub[s].sort(() => Math.random() - 0.5));
+    const targetMcqCount = Math.min(60, allMcqs.length);
+    const chosenMcqs = [];
+    const chosenIds = new Set();
+    const subs = Object.keys(bySub);
+    subs.forEach(s => {
+        const share = Math.max(2, Math.round((bySub[s].length / allMcqs.length) * targetMcqCount));
+        bySub[s].slice(0, share).forEach(q => {
+            if (chosenMcqs.length < targetMcqCount && !chosenIds.has(q.id)) {
+                chosenMcqs.push(q); chosenIds.add(q.id);
+            }
+        });
+    });
+    if (chosenMcqs.length < targetMcqCount) {
+        allMcqs.filter(q => !chosenIds.has(q.id)).sort(() => Math.random() - 0.5)
+            .slice(0, targetMcqCount - chosenMcqs.length).forEach(q => { chosenMcqs.push(q); chosenIds.add(q.id); });
+    }
+    chosenMcqs.sort(() => Math.random() - 0.5);
+
+    // 2. اختيار 5 أسئلة كتابة (شورت/MEQ) متنوعة المحاضرات (الأولوية لملف Shorts والـ Mock MEQs)
+    const targetShortCount = Math.min(5, allShorts.length);
+    const prioShorts = allShorts.filter(q => q.id >= 13421 || q.id === 12308).sort(() => Math.random() - 0.5);
+    const otherShorts = allShorts.filter(q => q.id < 13421 && q.id !== 12308).sort(() => Math.random() - 0.5);
+    const shortPool = [...prioShorts, ...otherShorts];
+    const chosenShorts = [];
+    const usedShortLabs = new Set();
+    for (const sq of shortPool) {
+        if (chosenShorts.length >= targetShortCount) break;
+        if (!usedShortLabs.has(sq.lab)) { chosenShorts.push(sq); usedShortLabs.add(sq.lab); }
+    }
+    for (const sq of shortPool) {
+        if (chosenShorts.length >= targetShortCount) break;
+        if (!chosenShorts.includes(sq)) chosenShorts.push(sq);
+    }
+
+    currentList = [...chosenMcqs, ...chosenShorts];
+    currentIndex = 0;
+    isExamSimulator = true;
+    isTheoryMock40Mode = true;
+    isBlitzMode = false;
+    activeTimerSeconds = 5400; // 90 دقيقة للاختبار الكامل (60 MCQ + 5 كتابة)
+    timeLeft = 5400;
+    sessionResults = {};
+    sessionStartTime = Date.now();
+    maxSessionStreak = currentStreak;
+    hideStreakBadgeNow(); updateStreakUI(false);
+
+    document.getElementById('trainer-title').innerText = `🎓 اختبار محاكي (${chosenMcqs.length} MCQ • 30 درجة + ${chosenShorts.length} كتابة • 10 درجات = 40 درجة)`;
+    switchView('trainer'); updateVsLiveBanner(); playExamStartSound();
+    const tBox = document.getElementById('exam-timer-box');
+    if (tBox) { tBox.classList.remove('hidden'); tBox.classList.add('flex'); }
+    renderQuestion(); updateTimerDisplay();
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerDisplay();
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            playOspeBell();
+            showWeaknessReport();
+        }
+    }, 1000);
+}
+window.startTheoryMock40Simulator = startTheoryMock40Simulator;
+
+function handleMock40ShortGrade(pts) {
+    const q = currentList[currentIndex];
+    if (!q) return;
+    const isOk = pts >= 1;
+    if (pts === 2) incrementTotalSolvedCount();
+    markQuestion(isOk, false);
+    sessionResults[q.id] = { correct: isOk, q, points: pts, maxPoints: 2, isShort: true };
+    renderStationNavigator();
+    nextQuestion();
+}
+window.handleMock40ShortGrade = handleMock40ShortGrade;
 function resetStationTimer() {
-    if (isBlitzMode) return;
+    if (isBlitzMode || isTheoryMock40Mode) return;
     clearInterval(timerInterval); if (activeTimerSeconds <= 0) return;
     timeLeft = activeTimerSeconds; updateTimerDisplay();
     timerInterval = setInterval(() => {
@@ -2434,7 +2708,17 @@ function renderQuestion() {
 
     document.getElementById('q-meta-badges').classList.toggle('hidden', isExamSimulator);
     const simB = document.getElementById('q-sim-hidden-badge');
-    simB.classList.toggle('hidden', !isExamSimulator); if (isExamSimulator) simB.classList.add('flex');
+    simB.classList.toggle('hidden', !isExamSimulator);
+    if (isExamSimulator) {
+        simB.classList.add('flex');
+        if (isTheoryMock40Mode) {
+            simB.innerHTML = q.type === 'mcq'
+                ? '<span>📝 قسم الاختيارات (MCQ) • 0.5 درجة للسؤال</span>'
+                : '<span>✍️ قسم الكتابة (الشورت) • 2 درجة للسؤال</span>';
+        } else {
+            simB.innerHTML = '<span>⏱️ وضع الاختبار المحاكي (البيانات مخفية حتى كشف الإجابة)</span>';
+        }
+    }
 
     updateBookmarkBtnUI(q.id);
     document.getElementById('q-text').innerText = q.q;
@@ -2503,7 +2787,9 @@ function renderQuestion() {
         mcqBox.classList.add('hidden');
     }
 
-    document.getElementById('flashcard-srs-controls')?.classList.toggle('hidden', q.type === 'mcq');
+    const showMock40Grade = isTheoryMock40Mode && q.type !== 'mcq';
+    document.getElementById('flashcard-srs-controls')?.classList.toggle('hidden', q.type === 'mcq' || showMock40Grade);
+    document.getElementById('mock40-short-grade-controls')?.classList.toggle('hidden', !showMock40Grade);
     updateStationMistakeBadge(q.id);
     updateTopProgressBar();
     saveLastSessionState(); rotateGlobalAdhkar(); renderStationNavigator(); preloadNextStationImages(currentIndex);
@@ -2601,7 +2887,9 @@ function markQuestion(isMastered, autoAdvance = true) {
     currentStationAnswered = true;
     const q = currentList[currentIndex]; if (!q) return;
     const idKey = String(q.id);
-    sessionResults[q.id] = { correct: isMastered, q };
+    sessionResults[q.id] = isTheoryMock40Mode
+        ? { correct: isMastered, q, points: q.type === 'mcq' ? (isMastered ? 0.5 : 0) : (isMastered ? 2 : 0), maxPoints: q.type === 'mcq' ? 0.5 : 2, isShort: q.type !== 'mcq' }
+        : { correct: isMastered, q };
 
     if (isMastered) {
         currentStreak++;
@@ -2874,22 +3162,59 @@ function showWeaknessReport() {
     const entries = Object.values(sessionResults); if (!entries.length) { switchView('home'); return; }
     playExamFinishSound(); recordScoreboardStats();
     const total = isExamSimulator ? currentList.length : entries.length, ok = entries.filter(e => e.correct).length;
-    const pct = Math.round((ok / Math.max(1, total)) * 100), sc20 = Math.round(((ok / Math.max(1, total)) * 20) * 10) / 10;
     const sec = Math.max(1, Math.floor((Date.now() - sessionStartTime) / 1000));
+    let mock40SummaryHtml = '';
 
-    lastFinishedSessionSummary = { ok, total, sec, streak: maxSessionStreak };
-    renderVsArenaResult(lastFinishedSessionSummary);
+    if (isTheoryMock40Mode) {
+        const mcqTotal = currentList.filter(q => q && q.type === 'mcq').length;
+        const shortTotal = currentList.filter(q => q && q.type !== 'mcq').length;
+        const mcqEntries = entries.filter(e => e.q && e.q.type === 'mcq');
+        const shortEntries = entries.filter(e => e.q && e.q.type !== 'mcq');
+        const mcqOk = mcqEntries.filter(e => e.correct).length;
+        const mcqPts = Math.round((mcqOk * 0.5) * 10) / 10;
+        const mcqMax = Math.round((mcqTotal * 0.5) * 10) / 10;
+        const shortPts = Math.round(shortEntries.reduce((s, e) => s + (typeof e.points === 'number' ? e.points : (e.correct ? 2 : 0)), 0) * 10) / 10;
+        const shortMax = shortTotal * 2;
+        const totalPts = Math.round((mcqPts + shortPts) * 10) / 10;
+        const maxPts = Math.round((mcqMax + shortMax) * 10) / 10;
+        const pct40 = Math.round((totalPts / Math.max(1, maxPts)) * 100);
 
-    document.getElementById('scorecard-mode-label').innerText = isBlitzMode ? '⚡ تحدي 60 ثانية' : (activeVsOpponent ? `⚔️ 1v1 ضد ${activeVsOpponent.n}` : is1v1CreatorMode ? `⚔️ تحدي 1v1 (${total} محطة)` : isExamSimulator ? `⏱️ المحاكي (${total} محطة)` : `📊 تقرير (${total} محطة)`);
-    document.getElementById('report-score-20').innerText = `${sc20} / 20`;
-    document.getElementById('report-score-badge').innerText = `نسبة الإتقان: ${pct}% (${ok} من ${total})`;
-    document.getElementById('sc-correct').innerText = `${ok}/${total}`;
-    document.getElementById('sc-streak').innerText = `🔥 ${maxSessionStreak}`;
-    document.getElementById('sc-time').innerText = formatSecMMSS(sec);
+        lastFinishedSessionSummary = { ok, total, sec, streak: maxSessionStreak };
+        renderVsArenaResult(lastFinishedSessionSummary);
+
+        document.getElementById('scorecard-mode-label').innerText = `🎓 الاختبار المحاكي النظري (${mcqTotal} MCQ + ${shortTotal} كتابة • من ${maxPts} درجة)`;
+        document.getElementById('report-score-20').innerText = `${totalPts} / ${maxPts}`;
+        document.getElementById('report-score-badge').innerText = `الاختيارات: ${mcqPts}/${mcqMax} (${mcqOk}/${mcqTotal}) • الكتابة (الشورت): ${shortPts}/${shortMax} • النسبة: ${pct40}%`;
+        document.getElementById('sc-correct').innerText = `${mcqPts}/${mcqMax} + ${shortPts}/${shortMax}`;
+        document.getElementById('sc-streak').innerText = `🔥 ${maxSessionStreak}`;
+        document.getElementById('sc-time').innerText = formatSecMMSS(sec);
+
+        mock40SummaryHtml = `<div class="med26-mock40-report-grid">
+            <div class="med26-mock40-report-tile is-mcq">
+                <div><div class="med26-mock40-rt-title">📝 قسم الاختيارات (MCQs)</div><div class="med26-mock40-rt-sub">أجبت صح على ${mcqOk} من ${mcqTotal} سؤال (0.5 درجة لكل سؤال)</div></div>
+                <span class="med26-mock40-rt-score" dir="ltr">${mcqPts} / ${mcqMax}</span>
+            </div>
+            <div class="med26-mock40-report-tile is-short">
+                <div><div class="med26-mock40-rt-title">✍️ قسم الكتابة (الشورت / MEQ)</div><div class="med26-mock40-rt-sub">تم تقييم ${shortEntries.length} من ${shortTotal} أسئلة (2 درجة لكل سؤال)</div></div>
+                <span class="med26-mock40-rt-score" dir="ltr">${shortPts} / ${shortMax}</span>
+            </div>
+        </div>`;
+    } else {
+        const pct = Math.round((ok / Math.max(1, total)) * 100), sc20 = Math.round(((ok / Math.max(1, total)) * 20) * 10) / 10;
+        lastFinishedSessionSummary = { ok, total, sec, streak: maxSessionStreak };
+        renderVsArenaResult(lastFinishedSessionSummary);
+
+        document.getElementById('scorecard-mode-label').innerText = isBlitzMode ? '⚡ تحدي 60 ثانية' : (activeVsOpponent ? `⚔️ 1v1 ضد ${activeVsOpponent.n}` : is1v1CreatorMode ? `⚔️ تحدي 1v1 (${total} محطة)` : isExamSimulator ? `⏱️ المحاكي (${total} محطة)` : `📊 تقرير (${total} محطة)`);
+        document.getElementById('report-score-20').innerText = `${sc20} / 20`;
+        document.getElementById('report-score-badge').innerText = `نسبة الإتقان: ${pct}% (${ok} من ${total})`;
+        document.getElementById('sc-correct').innerText = `${ok}/${total}`;
+        document.getElementById('sc-streak').innerText = `🔥 ${maxSessionStreak}`;
+        document.getElementById('sc-time').innerText = formatSecMMSS(sec);
+    }
 
     const labs = {};
     entries.forEach(e => { const k = `${e.q.subject} • ${e.q.lab}`; if (!labs[k]) labs[k] = { t: 0, c: 0, s: e.q.subject, l: e.q.lab }; labs[k].t++; if (e.correct) labs[k].c++; });
-    document.getElementById('report-labs-breakdown').innerHTML = Object.entries(labs).sort((a, b) => (a[1].c / a[1].t) - (b[1].c / b[1].t)).map(([k, st]) => {
+    document.getElementById('report-labs-breakdown').innerHTML = mock40SummaryHtml + Object.entries(labs).sort((a, b) => (a[1].c / a[1].t) - (b[1].c / b[1].t)).map(([k, st]) => {
         const p = Math.round((st.c / st.t) * 100), w = p < 75;
         return `<div class="bg-[var(--bg-secondary)] border ${w ? 'border-red-400/50' : 'border-emerald-500/40'} rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
             <div><span class="text-xs sm:text-sm font-black ${w ? 'text-red-300' : 'text-emerald-300'}">${w ? '⚠️ يحتاج تركيز:' : '✅ متقن:'} ${k}</span><p class="text-xs text-[var(--text-muted)]">أجبت بشكل صحيح على ${st.c} من ${st.t} (${p}%)</p></div>
@@ -2903,7 +3228,7 @@ function showWeaknessReport() {
 function retrySessionMistakes() {
     const m = Object.values(sessionResults).filter(e => !e.correct).map(e => e.q); if (!m.length) return;
     activeVsOpponent = null; is1v1CreatorMode = false;
-    currentList = m; currentIndex = 0; activeTimerSeconds = 0; isExamSimulator = false; isBlitzMode = false; sessionResults = {}; sessionStartTime = Date.now();
+    currentList = m; currentIndex = 0; activeTimerSeconds = 0; isTheoryMock40Mode = false; isExamSimulator = false; isBlitzMode = false; sessionResults = {}; sessionStartTime = Date.now();
     document.getElementById('trainer-title').innerText = `🔄 مراجعة أخطاء الجلسة (${m.length})`;
     switchView('trainer'); updateVsLiveBanner(); playExamStartSound(); renderQuestion();
 }
@@ -3356,6 +3681,13 @@ function updateMedQuestStatsUI() {
         if (theoryTotalEl && typeof questionsDB !== 'undefined' && Array.isArray(questionsDB)) {
             const tCount = questionsDB.filter(q => q && q.track === 'theory').length;
             theoryTotalEl.innerText = `${tCount} سؤال`;
+        }
+        const theoryShortsEl = document.getElementById('home-theory-shorts-count');
+        if (theoryShortsEl && typeof questionsDB !== 'undefined' && Array.isArray(questionsDB)) {
+            const sCount = typeof getOfficialSixShortQuestions === 'function'
+                ? getOfficialSixShortQuestions().length
+                : questionsDB.filter(q => q && q.track === 'theory' && q.type !== 'mcq').length;
+            theoryShortsEl.innerText = `${sCount} سؤال كتابة`;
         }
     } catch (e) {}
 }

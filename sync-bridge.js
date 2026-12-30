@@ -2971,6 +2971,11 @@
         if (typeof origSim === 'function' && !origSim._v8Synced) {
             window.startExamSimulator = function(customList = null, customTitle = null, vsOpts = null) {
              try { mergeDynamicStationsInPlace(JSON.parse(localStorage.getItem('med26_dynamic_stations') || '[]')); } catch (e) {}
+             if (IS_THEORY && !customList && !vsOpts && typeof window.startTheoryMock40Simulator === 'function') {
+                 const r40 = window.startTheoryMock40Simulator();
+                 setTimeout(applyTheoryVisualAndTerminologyPass, 40);
+                 return r40;
+             }
              const pool = customList || getQuestionsArray().filter(window.isQuestionVisibleInTrack).sort(() => Math.random() - 0.5).slice(0, 18);
              if (!pool.length) { med26Toast('لا توجد أسئلة منشورة في هذا القسم لبدء المحاكي بعد!'); return; }
              const title = customTitle || (IS_THEORY ? `⏱️ محاكي الاختبار النظري (${pool.length} سؤال • من 20 درجة)` : null);

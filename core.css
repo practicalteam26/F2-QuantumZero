@@ -5490,3 +5490,304 @@ html body.light-mode #mq-sticky-fav-btn.is-bookmarked .med26-ico svg path {
     fill-opacity: 1 !important;
     stroke: #d97706 !important;
 }
+
+
+/* ================= نافذة التدريب على الشورت (الكتابة / MEQ) + أزرار تقييم المحاكي 40 ================= */
+.med26-shorts-backdrop {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 99990 !important;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(6, 4, 5, 0.88) !important;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    overflow-y: auto;
+}
+.med26-shorts-backdrop.is-open {
+    display: flex !important;
+}
+.med26-shorts-dialog {
+    position: relative;
+    z-index: 99995;
+    width: 100%;
+    max-width: 780px;
+    max-height: 86dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 26px;
+    background: linear-gradient(155deg, #1f0a12 0%, #100509 100%);
+    border: 1.5px solid rgba(251, 191, 36, 0.48);
+    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+}
+body[data-track="practical"] .med26-shorts-dialog {
+    background: linear-gradient(155deg, #1c1610 0%, #0d0b09 100%);
+}
+body.light-mode .med26-shorts-dialog {
+    background: linear-gradient(160deg, #ffffff 0%, #faf6f0 100%);
+    border-color: rgba(180, 120, 40, 0.42);
+    color: #1c1510;
+}
+.med26-shorts-head {
+    padding: 16px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: rgba(0, 0, 0, 0.42);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    flex-shrink: 0;
+}
+body.light-mode .med26-shorts-head {
+    background: rgba(245, 240, 232, 0.9);
+    border-bottom-color: rgba(140, 101, 40, 0.18);
+}
+.med26-shorts-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+.med26-shorts-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    background: rgba(245, 158, 11, 0.18);
+    border: 1px solid rgba(251, 191, 36, 0.50);
+    flex-shrink: 0;
+}
+.med26-shorts-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 900;
+    color: #ffffff;
+}
+body.light-mode .med26-shorts-title { color: #1c1510; }
+.med26-shorts-sub {
+    margin: 2px 0 0;
+    font-size: 12px;
+    font-weight: 700;
+    color: rgba(255, 240, 242, 0.72);
+}
+body.light-mode .med26-shorts-sub { color: #64584c; }
+.med26-shorts-close-btn {
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 900;
+    color: #fecdd3;
+    background: rgba(225, 29, 72, 0.22);
+    border: 1px solid rgba(251, 113, 133, 0.52);
+    cursor: pointer;
+    transition: transform 0.16s ease, background 0.16s ease;
+}
+.med26-shorts-close-btn:hover {
+    background: rgba(225, 29, 72, 0.38);
+    transform: translateY(-1px);
+}
+.med26-shorts-body {
+    padding: 18px 20px 22px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    -webkit-overflow-scrolling: touch;
+}
+.med26-shorts-top-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+@media (max-width: 640px) {
+    .med26-shorts-top-grid { grid-template-columns: 1fr; }
+}
+.med26-shorts-mode-card {
+    padding: 14px 15px;
+    border-radius: 16px;
+    text-align: right;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: transform 0.18s ease, filter 0.18s ease, border-color 0.18s ease;
+    border: 1.5px solid transparent;
+}
+.med26-shorts-mode-card:hover { transform: translateY(-2px); filter: brightness(1.08); }
+.med26-shorts-mode-card.is-primary {
+    background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
+    color: #ffffff;
+    box-shadow: 0 10px 26px -10px rgba(244, 63, 94, 0.65);
+}
+.med26-shorts-mode-card.is-amber {
+    background: rgba(245, 158, 11, 0.16);
+    border-color: rgba(251, 191, 36, 0.55);
+    color: #fde68a;
+}
+.med26-shorts-mode-card.is-rose {
+    background: rgba(244, 63, 94, 0.16);
+    border-color: rgba(251, 113, 133, 0.52);
+    color: #fecdd3;
+}
+body.light-mode .med26-shorts-mode-card.is-amber { color: #92400e; background: #fef3c7; }
+body.light-mode .med26-shorts-mode-card.is-rose { color: #9f1239; background: #ffe4e6; }
+.med26-shorts-mode-title { font-size: 13.5px; font-weight: 900; }
+.med26-shorts-mode-meta { font-size: 11px; font-weight: 700; opacity: 0.9; }
+
+.med26-shorts-lec-section {
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+body.light-mode .med26-shorts-lec-section { border-top-color: rgba(140, 101, 40, 0.18); }
+.med26-shorts-sec-label {
+    font-size: 12.5px;
+    font-weight: 900;
+    color: #fde68a;
+}
+body.light-mode .med26-shorts-sec-label { color: #9f1239; }
+.med26-shorts-lec-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+}
+@media (max-width: 640px) {
+    .med26-shorts-lec-grid { grid-template-columns: 1fr; }
+}
+.med26-shorts-lec-btn {
+    padding: 11px 13px;
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-align: right;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+.med26-shorts-lec-btn:hover {
+    background: rgba(251, 191, 36, 0.12);
+    border-color: rgba(251, 191, 36, 0.58);
+    transform: translateY(-1px);
+}
+body.light-mode .med26-shorts-lec-btn {
+    background: #ffffff;
+    border-color: rgba(140, 101, 40, 0.22);
+}
+.med26-shorts-lec-info { min-width: 0; flex: 1; }
+.med26-shorts-lec-sub {
+    font-size: 10.5px;
+    font-weight: 900;
+    color: #fda4af;
+}
+body.light-mode .med26-shorts-lec-sub { color: #be123c; }
+.med26-shorts-lec-name {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+body.light-mode .med26-shorts-lec-name { color: #1c1510; }
+.med26-shorts-lec-badge {
+    padding: 4px 10px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 900;
+    background: rgba(245, 158, 11, 0.18);
+    color: #fde68a;
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    flex-shrink: 0;
+}
+body.light-mode .med26-shorts-lec-badge { background: #fef3c7; color: #92400e; }
+
+/* أزرار تقييم سؤال الكتابة في المحاكي 40 درجة */
+.med26-mock40-grade-wrap {
+    margin-top: 12px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(251, 191, 36, 0.42);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.med26-mock40-grade-wrap.hidden { display: none !important; }
+.med26-mock40-grade-title {
+    font-size: 12.5px;
+    font-weight: 900;
+    color: #fde68a;
+    text-align: center;
+}
+.med26-mock40-grade-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+@media (max-width: 640px) {
+    .med26-mock40-grade-grid { grid-template-columns: 1fr; }
+}
+.med26-mock40-gbtn {
+    padding: 11px 12px;
+    border-radius: 12px;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 900;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+.med26-mock40-gbtn:hover { transform: translateY(-1px); filter: brightness(1.1); }
+.med26-mock40-gbtn.is-full { background: #059669; }
+.med26-mock40-gbtn.is-half { background: #d97706; }
+.med26-mock40-gbtn.is-zero { background: #e11d48; }
+
+/* بطاقتا تفصيل درجات المحاكي 40 في التقرير النهائي */
+.med26-mock40-report-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+}
+@media (max-width: 640px) {
+    .med26-mock40-report-grid { grid-template-columns: 1fr; }
+}
+.med26-mock40-report-tile {
+    padding: 15px 16px;
+    border-radius: 18px;
+    background: var(--bg-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.med26-mock40-report-tile.is-mcq { border: 1.5px solid rgba(251, 113, 133, 0.50); }
+.med26-mock40-report-tile.is-short { border: 1.5px solid rgba(251, 191, 36, 0.50); }
+.med26-mock40-rt-title { font-size: 13px; font-weight: 900; color: #ffffff; }
+body.light-mode .med26-mock40-rt-title { color: #1c1510; }
+.med26-mock40-rt-sub { font-size: 11px; font-weight: 700; color: var(--text-muted); margin-top: 3px; }
+.med26-mock40-rt-score {
+    padding: 6px 13px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 900;
+    color: #ffffff;
+    background: rgba(244, 63, 94, 0.24);
+    border: 1px solid rgba(251, 113, 133, 0.55);
+    flex-shrink: 0;
+}
+.med26-mock40-report-tile.is-short .med26-mock40-rt-score {
+    background: rgba(245, 158, 11, 0.24);
+    border-color: rgba(251, 191, 36, 0.55);
+}
