@@ -1113,10 +1113,11 @@ window.resetLabChecklistWithConfirm = async function() {
                             <span class="comp-section-kicker">02 • المصدر</span>
                             <h3 class="text-xs sm:text-sm font-black text-white">مصدر الأسئلة (Category)</h3>
                         </div>
-                        <div class="grid grid-cols-3 gap-2">
+                        <div class="${isTheoryPage ? 'comp-custom-cat-grid has-4' : 'grid grid-cols-3 gap-2'}">
                             <label class="med26-custom-chip"><input type="radio" name="custom-cat" value="all" checked onchange="updateCustomCount()" class="w-3.5 h-3.5"><span>الكل</span></label>
                             <label class="med26-custom-chip"><input type="radio" name="custom-cat" value="compilation" onchange="updateCustomCount()" class="w-3.5 h-3.5"><span>التجميعات</span></label>
                             <label class="med26-custom-chip"><input type="radio" name="custom-cat" value="practice" onchange="updateCustomCount()" class="w-3.5 h-3.5"><span>التدريبات</span></label>
+                            ${isTheoryPage ? `<label class="med26-custom-chip"><input type="radio" name="custom-cat" value="comprehensive" onchange="updateCustomCount()" class="w-3.5 h-3.5"><span>🌟 شاملة</span></label>` : ''}
                         </div>
                     </div>
 
@@ -2384,7 +2385,7 @@ function getAllTheoryShortQuestions() {
 }
 
 function getOfficialSixShortQuestions() {
-    return getAllTheoryShortQuestions().filter(q => OFFICIAL_SHORTS_LECTURES.some(spec => spec.subject === q.subject && spec.lab === q.lab));
+    return getAllTheoryShortQuestions().filter(q => q.category !== 'comprehensive' && OFFICIAL_SHORTS_LECTURES.some(spec => spec.subject === q.subject && spec.lab === q.lab));
 }
 
 function ensureTheoryShortsModalMounted() {
@@ -2704,7 +2705,7 @@ function renderQuestion() {
     document.getElementById('q-lab').innerText = q.lab;
     document.getElementById('q-year').innerText = `دفعة ${q.year}`;
     document.getElementById('q-highyield').classList.toggle('hidden', !q.highYield);
-    document.getElementById('q-compilation-tag').innerText = q.category === 'compilation' ? '📌 تجميعات سابقة موثقة' : '🧪 تدريب عملي';
+    document.getElementById('q-compilation-tag').innerText = q.category === 'compilation' ? '📌 تجميعات سابقة موثقة' : (q.category === 'comprehensive' ? '🌟 تدريبات شاملة' : '🧪 تدريب عملي');
 
     document.getElementById('q-meta-badges').classList.toggle('hidden', isExamSimulator);
     const simB = document.getElementById('q-sim-hidden-badge');

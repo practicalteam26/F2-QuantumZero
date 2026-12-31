@@ -5604,7 +5604,7 @@ body.light-mode .med26-shorts-sub { color: #64584c; }
 }
 .med26-shorts-top-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
 }
 @media (max-width: 640px) {
@@ -5627,6 +5627,12 @@ body.light-mode .med26-shorts-sub { color: #64584c; }
     color: #ffffff;
     box-shadow: 0 10px 26px -10px rgba(244, 63, 94, 0.65);
 }
+.med26-shorts-mode-card.is-emerald {
+    background: rgba(16, 185, 129, 0.16);
+    border-color: rgba(52, 211, 153, 0.55);
+    color: #a7f3d0;
+}
+body.light-mode .med26-shorts-mode-card.is-emerald { color: #065f46; background: #d1fae5; }
 .med26-shorts-mode-card.is-amber {
     background: rgba(245, 158, 11, 0.16);
     border-color: rgba(251, 191, 36, 0.55);
@@ -5790,4 +5796,72 @@ body.light-mode .med26-mock40-rt-title { color: #1c1510; }
 .med26-mock40-report-tile.is-short .med26-mock40-rt-score {
     background: rgba(245, 158, 11, 0.24);
     border-color: rgba(251, 191, 36, 0.55);
+}
+
+
+/* ================= خيار التدريبات الشاملة (زر رابع على اليسار في كل محاضرة + شارة وتنسيق متجاوب) ================= */
+.comp-lec-actions-grid.has-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+.comp-sub-actions-grid.has-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+.comp-custom-cat-grid.has-4 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+@media (max-width: 768px) {
+    .comp-lec-actions-grid.has-4,
+    .comp-sub-actions-grid.has-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+.comp-lec-action-btn.is-comp-prac {
+    color: #fde68a;
+    border-color: rgba(251, 191, 36, 0.45);
+    background: rgba(245, 158, 11, 0.12);
+}
+.comp-lec-action-btn.is-comp-prac:hover {
+    background: rgba(245, 158, 11, 0.24);
+    border-color: rgba(251, 191, 36, 0.78);
+}
+.comp-prac-mini-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(251, 191, 36, 0.38);
+    color: #fde68a;
+    font-weight: 800;
+}
+.comp-sub-comp-prac-btn {
+    color: #fde68a !important;
+    border-color: rgba(251, 191, 36, 0.48) !important;
+    background: rgba(245, 158, 11, 0.13) !important;
+}
+.comp-sub-comp-prac-btn:hover {
+    background: rgba(245, 158, 11, 0.25) !important;
+    border-color: rgba(251, 191, 36, 0.80) !important;
+}
+html body.amoled-mode .comp-lec-action-btn.is-comp-prac {
+    color: #fde68a;
+    border-color: rgba(251, 191, 36, 0.50);
+    background: rgba(245, 158, 11, 0.14);
+}
+html body.light-mode .comp-lec-action-btn.is-comp-prac,
+html body.light-mode .comp-sub-comp-prac-btn {
+    color: #92400e !important;
+    border-color: rgba(217, 119, 6, 0.45) !important;
+    background: #fef3c7 !important;
+}
+html body.light-mode .comp-prac-mini-badge {
+    color: #92400e;
+    border-color: rgba(217, 119, 6, 0.40);
+    background: #fef3c7;
 }

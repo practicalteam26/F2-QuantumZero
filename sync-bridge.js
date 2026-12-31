@@ -106,8 +106,9 @@
     function sortTheoryQuestionsForSession(list) {
         if (!Array.isArray(list)) return [];
         return list.map((q, idx) => ({ q, idx })).sort((a, b) => {
-            const aComp = String(a.q?.category || 'compilation').trim().toLowerCase() === 'compilation' ? 0 : 1;
-            const bComp = String(b.q?.category || 'compilation').trim().toLowerCase() === 'compilation' ? 0 : 1;
+            const catRank = (c) => { const s = String(c || 'compilation').trim().toLowerCase(); return s === 'compilation' ? 0 : (s === 'practice' ? 1 : 2); };
+            const aComp = catRank(a.q?.category);
+            const bComp = catRank(b.q?.category);
             if (aComp !== bComp) return aComp - bComp;
             if (aComp === 0) {
                 const ay = parseTheoryQuestionYear(a.q);
@@ -1996,17 +1997,19 @@
         const subQs = qArr.filter(q => String(q.subject || '').trim().toLowerCase() === subNameLow);
         const subCompQs = subQs.filter(q => String(q.category || 'compilation').trim().toLowerCase() === 'compilation');
         const subPracQs = subQs.filter(q => String(q.category || 'compilation').trim().toLowerCase() === 'practice');
+        const subCompPracQs = subQs.filter(q => String(q.category || 'compilation').trim().toLowerCase() === 'comprehensive');
         const doneSub = subQs.filter(q => (typeof masteredIds !== 'undefined') && masteredIds.includes(q.id)).length;
         const subPct = subQs.length ? Math.round((doneSub / subQs.length) * 100) : 0;
         const safeSubAttr = sub.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
         const searchLow = selectedCompLecSearch.trim().toLowerCase();
 
-        // بناء قائمة المحاضرات/اللابات مع حساب التجميعات والتدريبات لكل محاضرة بدقة
+        // بناء قائمة المحاضرات/اللابات مع حساب التجميعات والتدريبات والتدريبات الشاملة لكل محاضرة بدقة
         const labEntries = visibleLabs.map((labObj, lIdx) => {
             const labName = labObj.name;
             const labQs = subQs.filter(q => matchQuestionToLab(q, labName));
             const compQs = labQs.filter(q => String(q.category || 'compilation').trim().toLowerCase() === 'compilation');
             const pracQs = labQs.filter(q => String(q.category || 'compilation').trim().toLowerCase() === 'practice');
+            const compPracQs = labQs.filter(q => String(q.category || 'compilation').trim().toLowerCase() === 'comprehensive');
             const doneLab = labQs.filter(q => (typeof masteredIds !== 'undefined') && masteredIds.includes(q.id)).length;
             const labPct = labQs.length ? Math.round((doneLab / labQs.length) * 100) : 0;
             const clObj = labsArr.find(l => l.subject.trim().toLowerCase() === subNameLow && l.title.trim().toLowerCase() === labName.trim().toLowerCase());
@@ -2020,6 +2023,7 @@
                 allCount: labQs.length,
                 compCount: compQs.length,
                 pracCount: pracQs.length,
+                compPracCount: compPracQs.length,
                 doneLab,
                 labPct,
                 isDone
@@ -2030,6 +2034,7 @@
             if (searchLow && !en.name.toLowerCase().includes(searchLow)) return false;
             if (selectedCompCatFilter === 'compilation' && en.compCount === 0 && subCompQs.length > 0) return false;
             if (selectedCompCatFilter === 'practice' && en.pracCount === 0 && subPracQs.length > 0) return false;
+            if (selectedCompCatFilter === 'comprehensive' && en.compPracCount === 0 && subCompPracQs.length > 0) return false;
             return true;
         });
 
@@ -2063,6 +2068,7 @@
                                 <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold text-[var(--text-muted)]">
                                     ${compBadgeHtml}
                                     <span class="px-2 py-0.5 rounded-full bg-black/35 border border-sky-400/25 text-sky-200">🧪 تدريبات: ${en.pracCount}</span>
+                                    ${IS_THEORY ? `<span class="comp-prac-mini-badge">🌟 تدريبات شاملة: ${en.compPracCount}</span>` : ''}
                                     ${en.isDone ? `<span class="text-emerald-400 font-extrabold">• ✓ مكتمل</span>` : ''}
                                 </div>
                                 <div class="w-full h-1 bg-black/35 rounded-full overflow-hidden mt-1">
@@ -2073,7 +2079,7 @@
                         </button>
                         <div class="comp-lec-drawer">
                             <div class="comp-lec-drawer-inner">
-                                <div class="px-3.5 pb-3 pt-1 border-t border-white/10 grid grid-cols-3 gap-2">
+                                <div class="px-3.5 pb-3 pt-1 border-t border-white/10 ${IS_THEORY ? 'comp-lec-actions-grid has-4' : 'grid grid-cols-3 gap-2'}">
                                     <button type="button" onclick="startTraining({subject:'${safeSubAttr}', lab:'${safeLab}', category:'all'})" class="comp-lec-action-btn is-primary">
                                         <span>▶ الكل (${en.allCount})</span>
                                     </button>
@@ -2081,6 +2087,9 @@
                                     <button type="button" onclick="startTraining({subject:'${safeSubAttr}', lab:'${safeLab}', category:'practice'})" class="comp-lec-action-btn is-prac">
                                         <span>🧪 التدريبات (${en.pracCount})</span>
                                     </button>
+                                    ${IS_THEORY ? `<button type="button" onclick="startTraining({subject:'${safeSubAttr}', lab:'${safeLab}', category:'comprehensive'})" class="comp-lec-action-btn is-comp-prac">
+                                        <span>🌟 التدريبات الشاملة (${en.compPracCount})</span>
+                                    </button>` : ''}
                                 </div>
                             </div>
                         </div>
@@ -2107,7 +2116,7 @@
                             <h3 class="text-base sm:text-xl font-black text-white truncate">${sub.name}</h3>
                             <span class="med26-luxury-badge !py-0.5 !px-2.5 !text-[10px]">${visibleLabs.length} ${subTagWord}</span>
                         </div>
-                        <p class="text-[11px] text-[var(--text-muted)] font-semibold">${subQs.length} ${itemUnit} • ${subCompQs.length} تجميعات • ${subPracQs.length} تدريبات</p>
+                        <p class="text-[11px] text-[var(--text-muted)] font-semibold">${subQs.length} ${itemUnit} • ${subCompQs.length} تجميعات • ${subPracQs.length} تدريبات${IS_THEORY ? ` • ${subCompPracQs.length} تدريبات شاملة` : ''}</p>
                     </div>
                 </div>
                 <span class="text-xs sm:text-sm font-black px-3 py-1 rounded-full bg-black/45 border border-[#cfa96b]/35" style="color:${subColor}">${subPct}%</span>
@@ -2124,6 +2133,7 @@
                     <button type="button" onclick="window.setCompSubjectCatFilter('all')" class="comp-filter-tab ${selectedCompCatFilter === 'all' ? 'is-active' : ''}">الكل (${visibleLabs.length})</button>
                     <button type="button" onclick="window.setCompSubjectCatFilter('compilation')" class="comp-filter-tab ${selectedCompCatFilter === 'compilation' ? 'is-active' : ''}">📌 التجميعات (${subCompQs.length})</button>
                     <button type="button" onclick="window.setCompSubjectCatFilter('practice')" class="comp-filter-tab ${selectedCompCatFilter === 'practice' ? 'is-active' : ''}">🧪 التدريبات (${subPracQs.length})</button>
+                    ${IS_THEORY ? `<button type="button" onclick="window.setCompSubjectCatFilter('comprehensive')" class="comp-filter-tab ${selectedCompCatFilter === 'comprehensive' ? 'is-active' : ''}">🌟 التدريبات الشاملة (${subCompPracQs.length})</button>` : ''}
                 </div>
                 <input type="text" value="${selectedCompLecSearch.replace(/"/g, '&quot;')}" oninput="window.setCompLecSearchQuery(this.value)" placeholder="🔍 ابحث في ${subTagWord}..." class="w-full sm:w-48 bg-black/40 border border-white/10 rounded-full px-3 py-1 text-[11px] font-bold text-white placeholder:text-[#9e9484] focus:outline-none focus:border-[#ebd2a4]/60">
             </div>
@@ -2135,10 +2145,11 @@
             </div>
 
             <!-- أزرار البدء الشامل للمادة كاملة (مثبتة أسفل اللوحة دائماً) -->
-            <div class="mt-auto shrink-0 pt-3 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div class="mt-auto shrink-0 pt-3 border-t border-white/10 ${IS_THEORY ? 'comp-sub-actions-grid has-4' : 'grid grid-cols-1 sm:grid-cols-3 gap-2'}">
                 <button type="button" onclick="startTraining({subject:'${safeSubAttr}', category:'all'})" class="gold-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black text-center">▶ كل المادة (${subQs.length})</button>
                 <button type="button" onclick="startTraining({subject:'${safeSubAttr}', category:'compilation'})" class="med26-slim-pill !rounded-xl py-2.5 px-3 text-xs sm:text-sm font-extrabold text-center">📌 كل التجميعات (${subCompQs.length})</button>
                 <button type="button" onclick="startTraining({subject:'${safeSubAttr}', category:'practice'})" class="med26-slim-pill !rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold text-center">🧪 كل التدريبات (${subPracQs.length})</button>
+                ${IS_THEORY ? `<button type="button" onclick="startTraining({subject:'${safeSubAttr}', category:'comprehensive'})" class="med26-slim-pill comp-sub-comp-prac-btn !rounded-xl py-2.5 px-3 text-xs sm:text-sm font-black text-center">🌟 كل التدريبات الشاملة (${subCompPracQs.length})</button>` : ''}
             </div>
         `;
     }
@@ -2834,8 +2845,10 @@
 
             const compTagEl = document.getElementById('q-compilation-tag');
             if (compTagEl) {
-                const isComp = (q.category || 'compilation') === 'compilation';
-                compTagEl.innerText = isComp ? '📌 تجميعات سابقة موثقة' : (IS_THEORY ? '🧪 تدريب نظري' : '🧪 تدريب عملي');
+                const qCat = String(q.category || 'compilation').trim().toLowerCase();
+                compTagEl.innerText = qCat === 'compilation'
+                    ? '📌 تجميعات سابقة موثقة'
+                    : (qCat === 'comprehensive' ? '🌟 تدريبات شاملة' : (IS_THEORY ? '🧪 تدريب نظري' : '🧪 تدريب عملي'));
             }
 
             const aiBtn = document.getElementById('ai-floating-btn');
@@ -2895,7 +2908,7 @@
                 med26Toast(IS_THEORY ? '📖 لا توجد أسئلة نظري منشورة بعد — سيضيفها فريق التجميعات قريباً!' : 'لا توجد محطات مطابقة حالياً.');
                 return;
             }
-            if (opts.category === 'practice' || opts.category === 'compilation') {
+            if (opts.category === 'practice' || opts.category === 'compilation' || opts.category === 'comprehensive') {
                 const wantCat = opts.category;
                 const subLow = opts.subject ? String(opts.subject).trim().toLowerCase() : '';
                 const labLow = opts.lab ? String(opts.lab).trim().toLowerCase() : '';
@@ -2923,9 +2936,11 @@
                     const titleEl = document.getElementById('trainer-title');
                     if (titleEl) {
                         const scopeLbl = opts.lab ? `${opts.subject || ''} • ${opts.lab}` : (opts.subject || 'شاملة');
-                        titleEl.innerText = wantCat === 'practice'
-                            ? `🧪 تدريبات ${scopeLbl} (${matches.length} ${unit})`
-                            : `📌 تجميعات ${scopeLbl} (${matches.length} ${unit})`;
+                        titleEl.innerText = wantCat === 'comprehensive'
+                            ? `🌟 التدريبات الشاملة • ${scopeLbl} (${matches.length} ${unit})`
+                            : (wantCat === 'practice'
+                                ? `🧪 تدريبات ${scopeLbl} (${matches.length} ${unit})`
+                                : `📌 تجميعات ${scopeLbl} (${matches.length} ${unit})`);
                     }
                     switchView('trainer');
                     if (typeof updateVsLiveBanner === 'function') updateVsLiveBanner();
@@ -2935,6 +2950,10 @@
                     return;
                 }
 
+                if (wantCat === 'comprehensive') {
+                    med26Toast('🌟 لا توجد تدريبات شاملة مضافة لهذه المحاضرة بعد — ستُضاف قريباً!');
+                    return;
+                }
                 if (wantCat === 'practice') {
                     const noPracSub = document.getElementById('no-practice-subject');
                     if (noPracSub) {

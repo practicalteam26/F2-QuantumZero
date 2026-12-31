@@ -780,6 +780,7 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
                         <select id="ext-category" onchange="onDefaultCategoryChange(this.value)" class="w-full h-10 bg-slate-900 border border-slate-700 rounded-xl px-3 font-black text-emerald-300">
                             <option value="compilation">📌 قسم التجميعات السابقة (Compilations)</option>
                             <option value="practice">🧪 قسم التدريبات العملية (Practice)</option>
+                            <option value="comprehensive">🌟 قسم التدريبات الشاملة (Comprehensive)</option>
                         </select>
                     </div>
                     <div class="flex flex-col justify-between">
@@ -955,6 +956,7 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
                     <select id="qbank-cat" onchange="qbankVisibleLimit=100;renderQuestionBankList()" class="lg:col-span-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-bold text-white">
                         <option value="ALL">التجميعات + التدريبات</option>
                         <option value="practice">🧪 التدريبات فقط</option>
+                        <option value="comprehensive">🌟 التدريبات الشاملة فقط</option>
                         <option value="compilation">📌 التجميعات فقط</option>
                     </select>
                     <select id="qbank-kind" onchange="qbankVisibleLimit=100;renderQuestionBankList()" class="hidden lg:col-span-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-bold text-white">
@@ -1038,6 +1040,7 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
                         <label class="block text-[11px] text-sky-300 mb-1 truncate">القسم (Category):</label>
                         <select id="sv-category" onchange="syncSvPreviewBadges()" class="w-full h-10 bg-slate-800 border border-slate-600 rounded-xl px-2.5 text-sky-300 font-black">
                             <option value="practice">🧪 تدريب عملي</option>
+                            <option value="comprehensive">🌟 تدريبات شاملة</option>
                             <option value="compilation">📌 تجميعات سابقة</option>
                         </select>
                     </div>
@@ -1447,7 +1450,7 @@ Answer: A" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 
     </div>
     <script src="data.js?v=2"></script>
     <script src="practical-practice-data.js?v=1"></script>
-    <script src="theory-data.js?v=18"></script>
+    <script src="theory-data.js?v=19"></script>
     <script src="medquest-data.js"></script>
     <script src="islamic2-data.js"></script>
     <script src="ai-data.js"></script>
